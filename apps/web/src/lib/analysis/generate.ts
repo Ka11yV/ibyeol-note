@@ -21,7 +21,7 @@ import {
 } from "./schema";
 import { buildTranscript, renderTranscript, type TranscriptMessage } from "./transcript";
 import {
-  enforceConsistency, findBannedAdviceDetailed, findGarbledFields, materializeReport, pathKey, replaceField, textFields,
+  enforceConsistency, findBannedAdviceDetailed, findGarbledFields, findJargonFields, materializeReport, pathKey, replaceField, textFields,
   type FieldPath,
 } from "./validate";
 
@@ -70,6 +70,9 @@ type Issue = { path: FieldPath; problem: RepairItem["problem"]; label: string };
 export function findIssues(out: AnalysisOutputLLMT): { issues: Issue[]; bannedHits: ReturnType<typeof findBannedAdviceDetailed> } {
   const issues = new Map<string, Issue>();
   for (const g of findGarbledFields(out)) issues.set(pathKey(g.path), { path: g.path, problem: "broken", label: "garbled_text" });
+  for (const j of findJargonFields(out)) {
+    if (!issues.has(pathKey(j.path))) issues.set(pathKey(j.path), { path: j.path, problem: "jargon", label: "jargon" });
+  }
   const bannedHits = findBannedAdviceDetailed(out);
   for (const h of bannedHits) {
     const k = pathKey(h.path);

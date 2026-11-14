@@ -119,7 +119,7 @@ export function ReportView({ report }: { report: ReportT }) {
         })}
       </Section>
 
-      <Section title="고트만 관계 연구로 본 대화" sub="존 고트만이 수천 쌍의 커플을 관찰해 찾은 지표들이에요. 수치는 코딩 결과를 그대로 센 값이에요.">
+      <Section title="고트만 관계 연구로 본 대화" sub="존 고트만이 수천 쌍의 커플을 관찰해 찾은 지표들이에요. 수치는 대화 속 말들을 행동별로 분류해 그대로 센 값이에요.">
         <div className="grid grid-cols-2 gap-2">
           <Stat
             label="긍정 : 부정 상호작용"
