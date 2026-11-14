@@ -1,0 +1,10 @@
+# Cloudflare Email Worker. 실제 바인딩/시크릿은 M6에서 확정한다.
+name = "reconnect-email-worker"
+main = "src/worker.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# M1 스켈레톤은 KV를 쓰지만, M6에서 Next.js 내부 API(공유 시크릿 서명) 호출로 교체 예정.
+# [[kv_namespaces]]
+# binding = "INBOX"
+# id = "<kv-id>"
