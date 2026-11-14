@@ -170,6 +170,19 @@ export function findGarbledFields(out: Pick<AnalysisOutputLLMT, "summary" | "rep
   return hits;
 }
 
+// ───────── 사용자가 모르는 분석 작업 용어 ─────────
+
+const JARGON = /코딩|코더|전사본|표본|코드/;
+
+export function findJargonFields(out: Pick<AnalysisOutputLLMT, "summary" | "report">): { path: FieldPath; snippet: string }[] {
+  const hits: { path: FieldPath; snippet: string }[] = [];
+  for (const { path, text } of textFields({ summary: out.summary, report: out.report })) {
+    const m = text.match(JARGON);
+    if (m) hits.push({ path, snippet: text.slice(Math.max(0, (m.index ?? 0) - 15), (m.index ?? 0) + m[0].length + 15) });
+  }
+  return hits;
+}
+
 /** 출력 문장 중 깨진 것의 앞부분을 돌려준다 */
 export function findGarbledText(out: Pick<AnalysisOutputLLMT, "summary" | "report">): string[] {
   return findGarbledFields(out).map((h) => h.snippet);

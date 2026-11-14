@@ -83,6 +83,16 @@ describe("generateAnalysis (2단계)", () => {
     expect(r.output.report.formulation.overview).toBe("두 사람은 조금씩 멀어졌습니다.");
   });
 
+  it("분석 용어(코딩·전사본)는 쉬운 말로 고침", async () => {
+    const bad = analysisOutput();
+    bad.report.formulation.keyObservations[0] = "전사본 코딩에서 긍정 코드는 내가 73개였습니다.";
+    const f = fake({ analysis: [ok(bad)], repair: [ok({ fixes: [{ id: "f1", text: "분석한 대화에서 내 긍정적인 반응은 73번이었습니다." }] })] });
+    const r = await generateAnalysis(request(), f);
+    expect(r.meta).toMatchObject({ analysisAttempts: 1, repairCalls: 1, failures: ["analysis:jargon"] });
+    expect(calls(f, "relationship_repair")[0].turns[0].content).toContain('problem="jargon"');
+    expect(r.output.report.formulation.keyObservations[0]).toBe("분석한 대화에서 내 긍정적인 반응은 73번이었습니다.");
+  });
+
   it("고쳐도 계속 걸리면 전체를 다시 쓰게 함", async () => {
     const bad = analysisOutput();
     bad.report.actionPlan[0].detail = "상대가 질투하게 만들어 보세요.";

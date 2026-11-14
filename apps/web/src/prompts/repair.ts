@@ -11,10 +11,12 @@ export const REPAIR_SYSTEM_PROMPT = `당신은 관계 심리 리포트의 교정
 - advice(권하면 안 되는 조언): 반복 연락, 질투 유발, 죄책감 자극, 차단 우회, SNS 감시, 지인을 통한 압박을 권하지 않도록 고칩니다.
   상대의 자율성을 존중하는 대안(한 번의 짧은 연락 후 기다리기, 내 감정 정리 등)으로 바꿉니다.
   과거 행동을 설명하는 문장이었다면 권유로 읽히지 않게 "~했던 모습", "~하게 되었어요"처럼 설명임이 분명하게 씁니다.
+- jargon(분석 용어): "코딩", "코드", "코더", "전사본", "표본" 같은 분석 작업 용어를 쉬운 말로 바꿉니다.
+  예: "전사본 코딩에서 긍정 코드는 73개" → "분석한 대화에서 긍정적인 반응은 73번", "표본 구간" → "분석한 대화 구간".
 - guarantee(재회 보장): 재회를 약속하거나 확률을 숫자로 말하지 않고 "가능성을 높이는 방법"으로 씁니다.
 - 모든 id를 빠짐없이 한 번씩 돌려줍니다. 반드시 주어진 JSON 스키마로만 응답합니다.`;
 
-export interface RepairItem { id: string; problem: "broken" | "advice" | "guarantee"; text: string }
+export interface RepairItem { id: string; problem: "broken" | "advice" | "guarantee" | "jargon"; text: string }
 
 export function buildRepairInput(items: RepairItem[]): string {
   return `<fields>
