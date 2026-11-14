@@ -1,0 +1,16 @@
+{
+  "name": "reconnect",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm --filter web dev",
+    "analyze:cli": "pnpm --filter @reconnect/analyzer cli"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.4"
+  }
+}
