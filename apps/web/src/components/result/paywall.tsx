@@ -19,29 +19,33 @@ const LOCKED_REUNITE = [
 
 export function Paywall({ id, token, teaser, reuniteMode = false }: { id: string; token: string; teaser: string; reuniteMode?: boolean }) {
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-card p-5 ring-1 ring-border">
-      <div className="flex items-center gap-2">
-        <Lock className="size-4 text-primary" aria-hidden />
-        <h2 className="text-lg font-semibold">상세 리포트</h2>
+    <section className="flex flex-col gap-5 rounded-xl bg-card p-5 ring-1 ring-border">
+      <div className="flex flex-col gap-2">
+        <h2 className="flex items-center gap-2 text-lg font-medium">
+          <Lock className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+          상세 리포트
+        </h2>
+        <p className="text-[15px] leading-7">{teaser}</p>
       </div>
-      <p className="text-sm leading-relaxed">{teaser}</p>
-      <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
+      <ul className="flex flex-col gap-2 border-t border-border pt-4 text-[15px] leading-6 text-muted-foreground">
         {(reuniteMode ? LOCKED_REUNITE : LOCKED).map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-primary/60" aria-hidden />
+          <li key={t} className="flex items-center gap-2.5">
+            <span className="size-1 rounded-full bg-foreground/40" aria-hidden />
             {t}
           </li>
         ))}
       </ul>
-      <Link
-        href={`/checkout/${id}?t=${encodeURIComponent(token)}`}
-        className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}
-      >
-        상세 리포트 보기
-      </Link>
-      <p className="text-center text-xs text-muted-foreground">
-        리포트는 이미 만들어져 있어서 결제 후 바로 볼 수 있어요.
-      </p>
+      <div className="flex flex-col gap-2">
+        <Link
+          href={`/checkout/${id}?t=${encodeURIComponent(token)}`}
+          className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}
+        >
+          상세 리포트 보기
+        </Link>
+        <p className="text-center text-sm text-muted-foreground">
+          리포트는 이미 만들어져 있어서 결제 후 바로 볼 수 있어요.
+        </p>
+      </div>
     </section>
   );
 }

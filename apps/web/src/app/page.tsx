@@ -6,9 +6,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const { deleted } = await searchParams;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
-      {deleted && <p role="status" className="rounded-2xl bg-secondary px-4 py-3 text-sm">분석 결과를 지웠어요.</p>}
-      <h1 className="text-xl font-semibold">다시, 우리</h1>
-      <Link href="/analyze" className={buttonVariants({ size: "lg", className: "rounded-full px-5" })}>분석 시작</Link>
+      {deleted && <p role="status" className="rounded-xl bg-secondary px-4 py-3 text-sm">분석 결과를 지웠어요.</p>}
+      <h1 className="text-2xl font-semibold">다시, 우리</h1>
+      <Link href="/analyze" className={buttonVariants({ size: "lg", className: "h-11 rounded-full px-6 text-[15px]" })}>분석 시작</Link>
     </main>
   );
 }

@@ -26,8 +26,8 @@ function Pills<T extends string>({ value, onChange, options, label }: {
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-full border px-4 py-2 text-sm transition-colors",
-            value === o.value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+            "rounded-lg border px-4 py-2.5 text-[15px] transition-colors",
+            value === o.value ? "border-foreground bg-foreground text-background" : "border-border bg-card",
           )}
         >
           {o.label}
@@ -85,9 +85,9 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
   }
 
   return (
-    <section className="flex flex-col gap-5 rounded-3xl bg-card p-5 ring-1 ring-border">
+    <section className="flex flex-col gap-5 rounded-xl bg-card p-5 ring-1 ring-border">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">조금만 더 알려 주세요</h2>
+        <h2 className="text-lg font-medium">조금만 더 알려 주세요</h2>
         <p className="text-sm text-muted-foreground">더 맞는 이야기를 드리는 데 써요.</p>
       </div>
 
@@ -109,7 +109,7 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
           rows={3}
           onChange={(e) => setReason(e.target.value)}
           placeholder="편하게 적어 주세요"
-          className="resize-none rounded-2xl border border-input bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="resize-none rounded-xl border border-input bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         />
       </div>
 

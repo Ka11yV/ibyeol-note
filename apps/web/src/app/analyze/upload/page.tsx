@@ -51,12 +51,12 @@ export default function UploadPage() {
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files[0]); }}
         className={cn(
-          "flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed bg-card px-6 py-10 text-center transition-colors",
-          dragging ? "border-primary bg-secondary/50" : "border-border",
+          "flex flex-col items-center gap-3 rounded-xl border border-dashed border-foreground/25 bg-card px-6 py-10 text-center transition-colors",
+          dragging ? "border-foreground/50 bg-muted" : "",
         )}
       >
         <span className="flex size-12 items-center justify-center rounded-full bg-secondary">
-          <Upload className="size-6 text-primary" aria-hidden />
+          <Upload className="size-6 text-muted-foreground" aria-hidden />
         </span>
         <span className="font-medium">{parsing ? "읽는 중이에요…" : "파일 선택하기"}</span>
         <span className="text-xs text-muted-foreground">.txt · .csv · .zip · 최대 100MB</span>
@@ -86,12 +86,12 @@ export default function UploadPage() {
         </Alert>
       )}
 
-      <section className="flex flex-col gap-3 rounded-2xl bg-secondary/70 p-4">
-        <h2 className="text-sm font-semibold text-secondary-foreground">아이폰에서 내보내는 방법</h2>
+      <section className="flex flex-col gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
+        <h2 className="text-[15px] font-medium">아이폰에서 내보내는 방법</h2>
         <ol className="flex flex-col gap-2 text-sm text-secondary-foreground">
           {IOS_STEPS.map((t, i) => (
             <li key={t} className="flex gap-3">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-card text-xs font-semibold text-primary">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-medium text-muted-foreground tabular-nums ring-1 ring-foreground/20">
                 {i + 1}
               </span>
               <span>{t}</span>
@@ -100,8 +100,8 @@ export default function UploadPage() {
         </ol>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-card p-4 ring-1 ring-border">
-        <h2 className="text-sm font-semibold">PC·Mac 카톡에서 내보냈다면</h2>
+      <section className="flex flex-col gap-2 rounded-xl bg-card p-5 ring-1 ring-border">
+        <h2 className="text-[15px] font-medium">PC·Mac 카톡에서 내보냈다면</h2>
         <p className="text-sm text-muted-foreground">
           대화방 메뉴 → 대화 내보내기로 저장한 <b className="font-medium text-foreground">.csv</b> 파일을 그대로 올리면 돼요.
         </p>

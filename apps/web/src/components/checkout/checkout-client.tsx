@@ -122,16 +122,16 @@ export function CheckoutClient({ id, token, config, countryCode }: {
     return (
       <div className="flex flex-col items-center gap-4 pt-16 text-center" aria-live="polite">
         {phase === "confirming"
-          ? <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
-          : <Check className="size-8 text-primary" aria-hidden />}
-        <h1 className="text-xl font-semibold">{phase === "confirming" ? "결제를 확인하고 있어요" : "결제 확인이 늦어지고 있어요"}</h1>
+          ? <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
+          : <Check className="size-8 text-muted-foreground" aria-hidden />}
+        <h1 className="text-2xl font-semibold">{phase === "confirming" ? "결제를 확인하고 있어요" : "결제 확인이 늦어지고 있어요"}</h1>
         <p className="text-sm text-muted-foreground">
           {phase === "confirming"
             ? "잠시만 기다리면 상세 리포트로 이동해요."
             : "결제는 접수됐어요. 몇 분 뒤 결과 링크를 다시 열면 상세 리포트가 보여요."}
         </p>
         {phase === "slow" && (
-          <Link href={resultPath(id, token)} className={buttonVariants({ size: "lg", className: "rounded-full px-5" })}>결과로 돌아가기</Link>
+          <Link href={resultPath(id, token)} className={buttonVariants({ size: "lg", className: "h-11 rounded-full px-6 text-[15px]" })}>결과로 돌아가기</Link>
         )}
       </div>
     );
@@ -140,20 +140,20 @@ export function CheckoutClient({ id, token, config, countryCode }: {
   return (
     <section className="flex flex-col gap-5 pt-6">
       <div className="flex items-center gap-2">
-        <Lock className="size-4 text-primary" aria-hidden />
-        <h1 className="text-xl font-semibold">상세 리포트</h1>
+        <Lock className="size-4 text-muted-foreground" aria-hidden />
+        <h1 className="text-2xl font-semibold">상세 리포트</h1>
       </div>
-      <ul className="flex flex-col gap-2 rounded-3xl bg-card p-5 text-sm ring-1 ring-border">
+      <ul className="flex flex-col gap-2 rounded-xl bg-card p-5 text-sm ring-1 ring-border">
         {INCLUDED.map((t) => (
           <li key={t} className="flex items-center gap-2">
-            <Check className="size-4 shrink-0 text-primary" aria-hidden />
+            <Check className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             {t}
           </li>
         ))}
       </ul>
       <div className="flex items-baseline justify-between px-1">
         <span className="text-sm text-muted-foreground">한 번 결제 · 이 분석 1건</span>
-        <span className="text-2xl font-semibold tabular-nums" aria-live="polite">
+        <span className="text-2xl font-medium tabular-nums" aria-live="polite">
           {price ?? <Loader2 className="inline size-5 animate-spin text-muted-foreground" aria-label="가격 불러오는 중" />}
         </span>
       </div>

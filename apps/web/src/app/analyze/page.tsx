@@ -42,13 +42,13 @@ export default function AnalyzePage() {
             disabled={disabled}
             onClick={() => setMethod(key)}
             className={cn(
-              "flex gap-4 rounded-2xl border bg-card p-4 text-left transition-colors",
-              method === key ? "border-primary ring-2 ring-primary/20" : "border-border",
+              "flex gap-4 rounded-xl border bg-card p-4 text-left transition-colors",
+              method === key ? "border-foreground/40 bg-muted/60" : "border-border",
               disabled && "cursor-not-allowed opacity-60",
             )}
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary">
-              <Icon className="size-5 text-primary" aria-hidden />
+              <Icon className="size-5 text-muted-foreground" aria-hidden />
             </span>
             <span className="flex flex-col gap-1">
               <span className="flex items-center gap-2 font-medium">
@@ -64,7 +64,7 @@ export default function AnalyzePage() {
       <PrivacyPoints />
 
       {/* Base UI 체크박스는 htmlFor로 연결되지 않아 label로 감싸 문구 전체를 눌러도 체크되게 한다 */}
-      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-4">
         <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
         <span className="text-sm leading-relaxed">
           대화 상대의 개인정보가 포함되며, 분석 목적 외에는 사용하지 않고 원문은 저장하지 않음에 동의합니다.

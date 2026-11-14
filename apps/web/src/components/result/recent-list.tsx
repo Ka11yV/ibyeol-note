@@ -12,11 +12,11 @@ export function RecentList() {
   if (!items.length) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold"><History className="size-4" aria-hidden />이전 분석 결과</h2>
+      <h2 className="flex items-center gap-1.5 text-[15px] font-medium"><History className="size-4" aria-hidden />이전 분석 결과</h2>
       <ul className="flex flex-col gap-2">
         {items.map((r) => (
           <li key={r.id}>
-            <Link href={resultPath(r.id, r.token)} className="flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-sm ring-1 ring-border">
+            <Link href={resultPath(r.id, r.token)} className="flex items-center justify-between rounded-xl bg-card px-4 py-3 text-sm ring-1 ring-border">
               {new Date(r.createdAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
             </Link>

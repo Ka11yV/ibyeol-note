@@ -29,17 +29,17 @@ export function LinkSaver({ emphasis = false }: { emphasis?: boolean }) {
   }
 
   return (
-    <section className={`flex flex-col gap-3 rounded-2xl p-4 ${emphasis ? "bg-accent" : "bg-card ring-1 ring-border"}`}>
+    <section className={`flex flex-col gap-4 rounded-xl p-5 ring-1 ${emphasis ? "bg-card ring-foreground/20" : "bg-card ring-border"}`}>
       <div className="flex gap-3">
-        <Link2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+        <Link2 className="mt-0.5 size-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold">이 링크를 꼭 저장해 주세요</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="font-medium">이 링크를 꼭 저장해 주세요</p>
+          <p className="text-sm leading-6 text-muted-foreground">
             로그인 없이 운영해서, 이 링크가 있어야만 결과를 다시 볼 수 있어요. 링크를 가진 사람은 누구나 볼 수 있으니 조심히 보관해 주세요.
           </p>
         </div>
       </div>
-      <Button variant="outline" className="h-10 rounded-full" onClick={copy}>
+      <Button variant="outline" className="h-11 rounded-lg text-[15px]" onClick={copy}>
         {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
         {copied ? "복사했어요" : "링크 복사"}
       </Button>

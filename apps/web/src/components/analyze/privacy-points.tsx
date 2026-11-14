@@ -8,10 +8,10 @@ const POINTS = [
 
 export function PrivacyPoints() {
   return (
-    <ul className="flex flex-col gap-3 rounded-2xl bg-secondary/70 p-4 text-sm text-secondary-foreground">
+    <ul className="flex flex-col gap-3 rounded-xl bg-card p-5 ring-1 ring-border text-sm text-secondary-foreground">
       {POINTS.map(({ icon: Icon, text }) => (
         <li key={text} className="flex gap-3">
-          <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span>{text}</span>
         </li>
       ))}

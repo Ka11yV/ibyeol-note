@@ -37,8 +37,8 @@ export default async function ResultPage({ params, searchParams }: {
 
       {(view.status === "analyzing" || view.status === "pending") && (
         <div className="flex flex-col items-center gap-4 pt-12 text-center" aria-live="polite">
-          <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
-          <h1 className="text-xl font-semibold">대화를 천천히 읽고 있어요</h1>
+          <Loader2 className="size-6 animate-spin text-muted-foreground" strokeWidth={1.5} aria-hidden />
+          <h1 className="text-2xl font-semibold">대화를 천천히 읽고 있어요</h1>
           <p className="text-sm text-muted-foreground">1~2분 정도 걸려요. 기다리는 동안 링크를 저장해 두세요.</p>
           <div className="w-full pt-4 text-left"><LinkSaver emphasis /></div>
           <StatusPoller id={view.id} token={t} />
@@ -47,14 +47,14 @@ export default async function ResultPage({ params, searchParams }: {
 
       {view.status === "failed" && (
         <div className="flex flex-col items-center gap-4 pt-16 text-center">
-          <h1 className="text-xl font-semibold">분석을 마치지 못했어요</h1>
+          <h1 className="text-2xl font-semibold">분석을 마치지 못했어요</h1>
           <p className="text-sm text-muted-foreground">잠시 후 다시 시도해 주세요. 올린 대화는 저장되지 않았어요.</p>
-          <Link href="/analyze" className={buttonVariants({ size: "lg", className: "rounded-full px-5" })}>다시 하기</Link>
+          <Link href="/analyze" className={buttonVariants({ size: "lg", className: "h-11 rounded-full px-6 text-[15px]" })}>다시 하기</Link>
         </div>
       )}
 
       {view.status === "ready" && view.summary && (
-        <article className="flex flex-col gap-6 pt-2">
+        <article className="flex flex-col gap-12 pt-2">
           <Disclaimer position="top" />
           <SummaryView summary={view.summary} dimensions={view.dimensions} />
           <LinkSaver emphasis={view.isPaid} />
@@ -64,11 +64,11 @@ export default async function ResultPage({ params, searchParams }: {
             : <Paywall id={view.id} token={t} teaser={view.summary.teaser} reuniteMode={view.reuniteMode} />}
 
           {view.stats && (
-            <section className="flex flex-col gap-3">
-              <div className="flex flex-col gap-0.5">
-                <h2 className="text-lg font-semibold">숫자로 본 두 사람</h2>
-                <p className="text-xs text-muted-foreground">AI 없이 대화 기록만으로 계산했어요.</p>
-              </div>
+            <section className="flex flex-col gap-4">
+              <header className="flex flex-col gap-1">
+                <h2 className="text-lg font-medium">숫자로 본 두 사람</h2>
+                <p className="text-sm text-muted-foreground">AI 없이 대화 기록만으로 계산했어요.</p>
+              </header>
               <StatsView stats={view.stats} />
             </section>
           )}

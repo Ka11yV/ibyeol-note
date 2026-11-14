@@ -10,6 +10,8 @@
   --font-sans: var(--font-sans);
   --color-series-me: var(--series-me);
   --color-series-partner: var(--series-partner);
+  --color-bubble-me: var(--bubble-me);
+  --color-bubble-partner: var(--bubble-partner);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -51,35 +53,39 @@
 }
 
 :root {
-  /* 따뜻하고 차분한 파스텔 톤 (명세 7번). 라이트 모드 전용 (MVP) */
+  /* 방향: 차분하고 다정하고 정확한 — 상담실 기록지. 따뜻한 종이 톤 무채색 한 계열 + 장밋빛 강조 하나.
+     라이트 모드 전용 (MVP). 강조색은 주요 버튼과 핵심 수치에만 쓴다 */
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --background: oklch(0.985 0.008 75);
-  --foreground: oklch(0.27 0.015 40);
+  --background: oklch(0.982 0.006 75);
+  --foreground: oklch(0.25 0.012 50);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.27 0.015 40);
+  --card-foreground: oklch(0.25 0.012 50);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.27 0.015 40);
-  --primary: oklch(0.56 0.12 20);
+  --popover-foreground: oklch(0.25 0.012 50);
+  --primary: oklch(0.52 0.12 18);
   --primary-foreground: oklch(0.99 0.005 60);
-  --secondary: oklch(0.955 0.025 55);
-  --secondary-foreground: oklch(0.35 0.03 40);
-  --muted: oklch(0.96 0.012 70);
-  --muted-foreground: oklch(0.44 0.02 45);
-  --accent: oklch(0.955 0.03 300);
-  --accent-foreground: oklch(0.35 0.05 300);
+  --secondary: oklch(0.955 0.008 70);
+  --secondary-foreground: oklch(0.3 0.012 50);
+  --muted: oklch(0.955 0.008 70);
+  --muted-foreground: oklch(0.47 0.012 55);
+  --accent: oklch(0.955 0.008 70);
+  --accent-foreground: oklch(0.3 0.012 50);
   --destructive: oklch(0.577 0.2 27);
-  --border: oklch(0.92 0.015 60);
-  --input: oklch(0.9 0.015 60);
+  --border: oklch(0.25 0.012 50 / 9%);
+  --input: oklch(0.25 0.012 50 / 14%);
   --ring: oklch(0.7 0.09 20);
   /* 차트 2계열 (나/상대). dataviz 검증 팔레트 슬롯 1·2, 라이트 표면에서 대비·CVD 통과 */
   --series-me: #2a78d6;
   --series-partner: #eb6834;
+  /* 근거 말풍선 바탕: 각 사람의 색을 아주 옅게 (글자는 본문색 유지) */
+  --bubble-me: color-mix(in oklab, var(--series-me) 10%, var(--card));
+  --bubble-partner: color-mix(in oklab, var(--series-partner) 11%, var(--card));
   --chart-1: #2a78d6;
   --chart-2: #eb6834;
   --chart-3: oklch(0.6 0.1 160);
   --chart-4: oklch(0.75 0.13 80);
   --chart-5: oklch(0.7 0.12 350);
-  --radius: 1rem;
+  --radius: 0.625rem;
   --sidebar: oklch(0.985 0.008 75);
   --sidebar-foreground: oklch(0.27 0.015 40);
   --sidebar-primary: oklch(0.56 0.12 20);
