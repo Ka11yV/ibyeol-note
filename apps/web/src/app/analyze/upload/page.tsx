@@ -1,0 +1,119 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { AlertCircle, Upload } from "lucide-react";
+import { PageShell } from "@/components/page-shell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
+import { cn } from "@/lib/utils";
+
+// 실제 메뉴 이름은 최신 카톡 앱으로 확인 후 반영 (명세 6번)
+const IOS_STEPS = [
+  "카톡 대화방을 열어요",
+  "오른쪽 위 ☰ 메뉴 → 설정(톱니바퀴)",
+  "대화 내용 내보내기 → 텍스트만 보내기",
+  "'파일에 저장'을 고른 뒤 여기서 그 파일을 선택해요",
+];
+
+export default function UploadPage() {
+  const router = useRouter();
+  const s = useLocalAnalysis();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    if (!s.consented) router.replace("/analyze");
+  }, [s.consented, router]);
+
+  useEffect(() => {
+    if (s.status === "parsed" && s.id) router.push(`/analyze/${s.id}/select`);
+  }, [s.status, s.id, router]);
+
+  const pick = (file: File | undefined) => file && localAnalysis.parseFile(file);
+  const parsing = s.status === "parsing";
+  const ratio = s.progress ? (s.progress.phase === "read" ? 0.05 : 0.05 + s.progress.ratio * 0.95) : 0;
+
+  return (
+    <PageShell step="2 / 3">
+      <div className="flex flex-col gap-1 pt-2">
+        <h1 className="text-2xl font-semibold leading-snug">대화 파일을 올려 주세요</h1>
+        <p className="text-sm text-muted-foreground">파일은 이 기기 안에서만 읽고, 서버로 보내지 않아요.</p>
+      </div>
+
+      <button
+        type="button"
+        disabled={parsing}
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files[0]); }}
+        className={cn(
+          "flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed bg-card px-6 py-10 text-center transition-colors",
+          dragging ? "border-primary bg-secondary/50" : "border-border",
+        )}
+      >
+        <span className="flex size-12 items-center justify-center rounded-full bg-secondary">
+          <Upload className="size-6 text-primary" aria-hidden />
+        </span>
+        <span className="font-medium">{parsing ? "읽는 중이에요…" : "파일 선택하기"}</span>
+        <span className="text-xs text-muted-foreground">.txt · .csv · .zip · 최대 100MB</span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".txt,.csv,.zip,text/plain,text/csv,application/zip"
+        className="sr-only"
+        onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
+      />
+
+      {parsing && (
+        <div className="flex flex-col gap-2" aria-live="polite">
+          <Progress value={ratio * 100} />
+          <p className="text-xs text-muted-foreground">
+            {s.progress?.phase === "read" ? "파일을 여는 중" : `대화를 정리하는 중 ${Math.round(ratio * 100)}%`}
+          </p>
+        </div>
+      )}
+
+      {s.status === "error" && s.error && (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden />
+          <AlertTitle>파일을 읽지 못했어요</AlertTitle>
+          <AlertDescription>{s.error}</AlertDescription>
+        </Alert>
+      )}
+
+      <section className="flex flex-col gap-3 rounded-2xl bg-secondary/70 p-4">
+        <h2 className="text-sm font-semibold text-secondary-foreground">아이폰에서 내보내는 방법</h2>
+        <ol className="flex flex-col gap-2 text-sm text-secondary-foreground">
+          {IOS_STEPS.map((t, i) => (
+            <li key={t} className="flex gap-3">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-card text-xs font-semibold text-primary">
+                {i + 1}
+              </span>
+              <span>{t}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-2xl bg-card p-4 ring-1 ring-border">
+        <h2 className="text-sm font-semibold">PC·Mac 카톡에서 내보냈다면</h2>
+        <p className="text-sm text-muted-foreground">
+          대화방 메뉴 → 대화 내보내기로 저장한 <b className="font-medium text-foreground">.csv</b> 파일을 그대로 올리면 돼요.
+        </p>
+      </section>
+
+      <p className="text-center text-xs text-muted-foreground">
+        올린 대화는 AI 학습에 쓰이지 않아요.
+      </p>
+
+      {parsing && (
+        <Button variant="ghost" onClick={() => localAnalysis.reset()}>취소</Button>
+      )}
+    </PageShell>
+  );
+}

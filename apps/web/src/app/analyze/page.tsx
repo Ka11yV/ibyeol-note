@@ -1,0 +1,89 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { FileText, Mail } from "lucide-react";
+import { PageShell } from "@/components/page-shell";
+import { PrivacyPoints } from "@/components/analyze/privacy-points";
+import { RecentList } from "@/components/result/recent-list";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
+import { cn } from "@/lib/utils";
+
+type Method = "upload" | "email";
+
+export default function AnalyzePage() {
+  const router = useRouter();
+  const { consented } = useLocalAnalysis();
+  const [method, setMethod] = useState<Method>("upload");
+  const [agree, setAgree] = useState(consented);
+
+  const options: { key: Method; icon: typeof FileText; title: string; desc: string; disabled?: boolean }[] = [
+    { key: "upload", icon: FileText, title: "파일로 올리기", desc: "카톡에서 내보낸 .txt · .csv · .zip 파일을 선택해요." },
+    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 바로 보내요. 파일을 찾을 필요가 없어요.", disabled: true },
+  ];
+
+  return (
+    <PageShell step="1 / 3">
+      <div className="flex flex-col gap-1 pt-2">
+        <h1 className="text-2xl font-semibold leading-snug">대화를 어떻게 가져올까요?</h1>
+        <p className="text-sm text-muted-foreground">편한 방법을 골라 주세요.</p>
+      </div>
+
+      <div role="radiogroup" aria-label="가져오는 방법" className="flex flex-col gap-3">
+        {options.map(({ key, icon: Icon, title, desc, disabled }) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={method === key}
+            disabled={disabled}
+            onClick={() => setMethod(key)}
+            className={cn(
+              "flex gap-4 rounded-2xl border bg-card p-4 text-left transition-colors",
+              method === key ? "border-primary ring-2 ring-primary/20" : "border-border",
+              disabled && "cursor-not-allowed opacity-60",
+            )}
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary">
+              <Icon className="size-5 text-primary" aria-hidden />
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="flex items-center gap-2 font-medium">
+                {title}
+                {disabled && <Badge variant="secondary">준비 중</Badge>}
+              </span>
+              <span className="text-sm text-muted-foreground">{desc}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <PrivacyPoints />
+
+      {/* Base UI 체크박스는 htmlFor로 연결되지 않아 label로 감싸 문구 전체를 눌러도 체크되게 한다 */}
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4">
+        <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
+        <span className="text-sm leading-relaxed">
+          대화 상대의 개인정보가 포함되며, 분석 목적 외에는 사용하지 않고 원문은 저장하지 않음에 동의합니다.
+        </span>
+      </label>
+
+      <Button
+        size="lg"
+        className="h-12 rounded-full text-base"
+        disabled={!agree}
+        onClick={() => {
+          localAnalysis.setConsent(true);
+          router.push(method === "upload" ? "/analyze/upload" : "/analyze/email");
+        }}
+      >
+        다음
+      </Button>
+
+      <RecentList />
+    </PageShell>
+  );
+}
