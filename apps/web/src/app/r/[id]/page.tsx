@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { StatsView } from "@/components/analyze/stats-view";
+import { PageShell } from "@/components/page-shell";
+import { DeleteButton } from "@/components/result/delete-button";
+import { Disclaimer } from "@/components/result/disclaimer";
+import { LinkSaver } from "@/components/result/link-saver";
+import { Paywall } from "@/components/result/paywall";
+import { RememberRecent } from "@/components/result/remember-recent";
+import { ReportView } from "@/components/result/report-view";
+import { SafetyBanner } from "@/components/result/safety-banner";
+import { StatusPoller } from "@/components/result/status-poller";
+import { SummaryView } from "@/components/result/summary-view";
+import { buttonVariants } from "@/components/ui/button";
+import { getAnalysisView } from "@/lib/server/analyses";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "분석 결과 — 다시, 우리",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",   // 토큰이 담긴 URL이 외부로 새지 않게
+};
+
+export default async function ResultPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }>;
+}) {
+  const [{ id }, { t }] = await Promise.all([params, searchParams]);
+  const view = await getAnalysisView(id, t ?? null);
+  if (!view || !t) notFound();
+
+  return (
+    <PageShell>
+      <RememberRecent id={view.id} token={t} createdAt={view.createdAt} />
+      {view.safetyFlag && <SafetyBanner />}
+
+      {(view.status === "analyzing" || view.status === "pending") && (
+        <div className="flex flex-col items-center gap-4 pt-12 text-center" aria-live="polite">
+          <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
+          <h1 className="text-xl font-semibold">대화를 천천히 읽고 있어요</h1>
+          <p className="text-sm text-muted-foreground">1~2분 정도 걸려요. 기다리는 동안 링크를 저장해 두세요.</p>
+          <div className="w-full pt-4 text-left"><LinkSaver emphasis /></div>
+          <StatusPoller id={view.id} token={t} />
+        </div>
+      )}
+
+      {view.status === "failed" && (
+        <div className="flex flex-col items-center gap-4 pt-16 text-center">
+          <h1 className="text-xl font-semibold">분석을 마치지 못했어요</h1>
+          <p className="text-sm text-muted-foreground">잠시 후 다시 시도해 주세요. 올린 대화는 저장되지 않았어요.</p>
+          <Link href="/analyze" className={buttonVariants({ size: "lg", className: "rounded-full px-5" })}>다시 하기</Link>
+        </div>
+      )}
+
+      {view.status === "ready" && view.summary && (
+        <article className="flex flex-col gap-6 pt-2">
+          <Disclaimer position="top" />
+          <SummaryView summary={view.summary} dimensions={view.dimensions} />
+          <LinkSaver emphasis={view.isPaid} />
+
+          {view.isPaid && view.report
+            ? <ReportView report={view.report} />
+            : <Paywall id={view.id} token={t} teaser={view.summary.teaser} reuniteMode={view.reuniteMode} />}
+
+          {view.stats && (
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-col gap-0.5">
+                <h2 className="text-lg font-semibold">숫자로 본 두 사람</h2>
+                <p className="text-xs text-muted-foreground">AI 없이 대화 기록만으로 계산했어요.</p>
+              </div>
+              <StatsView stats={view.stats} />
+            </section>
+          )}
+
+          <Disclaimer position="bottom" />
+        </article>
+      )}
+
+      {view.status !== "analyzing" && view.status !== "pending" && (
+        <DeleteButton id={view.id} token={t} expiresAt={view.expiresAt} />
+      )}
+    </PageShell>
+  );
+}
