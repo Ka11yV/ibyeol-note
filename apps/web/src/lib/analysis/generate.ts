@@ -1,0 +1,225 @@
+/**
+ * 분석 파이프라인 — 분석가의 작업 순서를 따른다.
+ *   1) 코딩: 메시지마다 이론 기반 행동 코드 (AI, 관찰만)
+ *   2) 지표: 코드를 집계해 고트만 비율·연결 시도 반응 등 계산 (코드, AI 아님)
+ *   3) 사례 개념화: 코딩 전사본 + 지표 + 통계로 보고서 작성 (AI)
+ *   4) 후처리: 근거 번호 → 실제 문장, 2차원 애착 판정, 금지 조언 검사
+ *
+ * 모델 호출은 CallModel로 주입받는다 → 테스트에서는 가짜, 실제로는 openai-client.ts.
+ * 로그 원칙: 메시지 본문·인용·모델 출력은 절대 로그에 남기지 않는다. 남기는 건 시도 횟수와 실패 종류뿐.
+ */
+import { detectSelfHarm } from "@reconnect/analyzer";
+import type { z } from "zod";
+import { ANALYSIS_SYSTEM_PROMPT, buildAnalysisInput } from "../../prompts/analysis";
+import { buildCodingInput, CODING_SYSTEM_PROMPT } from "../../prompts/coding";
+import { buildRepairInput, REPAIR_SYSTEM_PROMPT, type RepairItem } from "../../prompts/repair";
+import type { Code } from "./codes";
+import { fitSegments } from "./fit";
+import { computeMetrics, type RelationshipMetrics } from "./metrics";
+import {
+  AnalysisOutputLLM, CodingOutput, RepairOutput, type AnalysisOutputLLMT, type AnalysisOutputT, type AnalyzeRequest,
+} from "./schema";
+import { buildTranscript, renderTranscript, type TranscriptMessage } from "./transcript";
+import {
+  enforceConsistency, findBannedAdviceDetailed, findGarbledFields, materializeReport, pathKey, replaceField, textFields,
+  type FieldPath,
+} from "./validate";
+
+export interface ModelTurn { role: "user" | "assistant"; content: string }
+export type Effort = "low" | "medium" | "high";
+
+export interface ModelRequest {
+  system: string;
+  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair";
+  schema: z.ZodType;
+  turns: ModelTurn[];
+  effort: Effort;
+}
+
+export type ModelResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: "refusal" | "incomplete" | "error"; detail?: string };
+
+export type CallModel = (req: ModelRequest) => Promise<ModelResult>;
+
+export interface GenerateResult {
+  output: AnalysisOutputT;
+  safetyFlag: boolean;
+  meta: {
+    codingAttempts: number; analysisAttempts: number; repairCalls: number;
+    droppedRefs: number; unknownCodeIds: number; failures: string[];
+  };
+}
+
+export class AnalysisFailedError extends Error {
+  constructor(public readonly reason: string) {
+    super(`analysis failed: ${reason}`);
+    this.name = "AnalysisFailedError";
+  }
+}
+
+/** 코딩: 스키마 실패 시 1회 재시도. 개념화: 스키마 1회 + 금지 조언 1회 재생성 */
+export const MAX_CODING_ATTEMPTS = 2;
+export const MAX_ANALYSIS_ATTEMPTS = 3;
+/** 검사에 걸린 문장만 고치는 부분 수정 횟수 (리포트 한 벌당). 그래도 남으면 전체 재작성 */
+export const MAX_REPAIR_ROUNDS = 2;
+
+type Issue = { path: FieldPath; problem: RepairItem["problem"]; label: string };
+
+/** 깨진 문장 + 금지 조언 검사. 같은 필드가 여러 번 걸리면 하나로 */
+export function findIssues(out: AnalysisOutputLLMT): { issues: Issue[]; bannedHits: ReturnType<typeof findBannedAdviceDetailed> } {
+  const issues = new Map<string, Issue>();
+  for (const g of findGarbledFields(out)) issues.set(pathKey(g.path), { path: g.path, problem: "broken", label: "garbled_text" });
+  const bannedHits = findBannedAdviceDetailed(out);
+  for (const h of bannedHits) {
+    const k = pathKey(h.path);
+    if (!issues.has(k)) issues.set(k, { path: h.path, problem: h.label === "재회 보장" ? "guarantee" : "advice", label: `banned_advice:${h.label}` });
+  }
+  return { issues: [...issues.values()], bannedHits };
+}
+
+/**
+ * 걸린 필드만 모델에게 고치게 한다. 고친 결과를 다시 검사해서 깨끗해질 때까지 최대 MAX_REPAIR_ROUNDS 번.
+ * 깨끗해지면 고친 리포트, 아니면 null (호출한 쪽이 전체 재작성으로 넘어감)
+ */
+async function repairFields(
+  out: AnalysisOutputLLMT, callModel: CallModel, failures: string[], counter: { calls: number },
+): Promise<AnalysisOutputLLMT | null> {
+  let current = out;
+  for (let round = 1; round <= MAX_REPAIR_ROUNDS; round++) {
+    const { issues, bannedHits } = findIssues(current);
+    if (!issues.length) return current;
+    // 개발 중 오탐 확인용. 운영에서는 절대 켜지 않는다 (AI 출력 문장이 로그에 남음)
+    if (process.env.ANALYSIS_DEBUG === "1" && process.env.NODE_ENV !== "production") {
+      for (const h of bannedHits) console.warn(`[analysis:debug] 금지 조언 검사 ${h.label}: …${h.snippet}…`);
+    }
+    failures.push(...[...new Set(issues.map((i) => `analysis:${i.label}`))]);
+
+    const byKey = new Map(textFields(current).map((f) => [pathKey(f.path), f.text]));
+    const items: RepairItem[] = issues.slice(0, 12).map((it, n) => ({
+      id: `f${n + 1}`, problem: it.problem, text: byKey.get(pathKey(it.path)) ?? "",
+    }));
+    counter.calls++;
+    const res = await callModel({
+      system: REPAIR_SYSTEM_PROMPT, schemaName: "relationship_repair", schema: RepairOutput,
+      turns: [{ role: "user", content: buildRepairInput(items) }], effort: "low",
+    });
+    if (!res.ok) { failures.push(`repair:${res.reason}`); return null; }
+    const parsed = parseJson(RepairOutput, res.text);
+    if (!parsed.ok) { failures.push("repair:schema"); return null; }
+    const fixes = new Map(parsed.value.fixes.map((f) => [f.id.trim(), f.text]));
+    items.forEach((it, n) => {
+      const text = fixes.get(it.id)?.trim();
+      if (text) current = replaceField(current, issues[n].path, text);
+    });
+  }
+  return findIssues(current).issues.length ? null : current;
+}
+
+function parseJson<T>(schema: z.ZodType<T>, text: string): { ok: true; value: T } | { ok: false; issues: string } {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { ok: false, issues: "JSON 형식이 아닙니다." };
+  }
+  const r = schema.safeParse(json);
+  if (r.success) return { ok: true, value: r.data };
+  // 경로와 메시지만 (값은 넣지 않음)
+  return { ok: false, issues: r.error.issues.slice(0, 8).map((i) => `- ${i.path.join(".")}: ${i.message}`).join("\n") };
+}
+
+const retryMsg = (issues: string) =>
+  `응답이 스키마 검증에 실패했어요. 아래 문제를 고쳐 전체 JSON을 다시 보내 주세요.\n${issues}`;
+
+async function codeTranscript(
+  transcript: TranscriptMessage[], callModel: CallModel, failures: string[],
+): Promise<{ codes: Map<string, Code[]>; attempts: number; unknownIds: number }> {
+  const turns: ModelTurn[] = [{ role: "user", content: buildCodingInput(renderTranscript(transcript)) }];
+  const ids = new Set(transcript.map((m) => m.id));
+  for (let attempt = 1; attempt <= MAX_CODING_ATTEMPTS; attempt++) {
+    const res = await callModel({ system: CODING_SYSTEM_PROMPT, schemaName: "relationship_coding", schema: CodingOutput, turns, effort: "low" });
+    if (!res.ok) {
+      failures.push(`coding:${res.reason}${res.detail ? `:${res.detail}` : ""}`);
+      if (res.reason === "refusal") break;
+      continue;
+    }
+    const parsed = parseJson(CodingOutput, res.text);
+    if (!parsed.ok) {
+      failures.push("coding:schema");
+      turns.push({ role: "assistant", content: res.text }, { role: "user", content: retryMsg(parsed.issues) });
+      continue;
+    }
+    const codes = new Map<string, Code[]>();
+    let unknownIds = 0;
+    for (const c of parsed.value.codes) {
+      const id = c.id.trim();
+      if (!ids.has(id)) { unknownIds++; continue; }
+      codes.set(id, [...new Set([...(codes.get(id) ?? []), ...c.codes])]);
+    }
+    return { codes, attempts: attempt, unknownIds };
+  }
+  throw new AnalysisFailedError(failures.join(",") || "coding");
+}
+
+async function formulate(
+  req: AnalyzeRequest, transcript: TranscriptMessage[], codes: Map<string, Code[]>,
+  metrics: RelationshipMetrics, callModel: CallModel, failures: string[],
+): Promise<{ output: AnalysisOutputT; attempts: number; droppedRefs: number; repairCalls: number }> {
+  const repairCounter = { calls: 0 };
+  const turns: ModelTurn[] = [{
+    role: "user",
+    content: buildAnalysisInput({ req, metrics, codedTranscript: renderTranscript(transcript, codes) }),
+  }];
+  for (let attempt = 1; attempt <= MAX_ANALYSIS_ATTEMPTS; attempt++) {
+    const res = await callModel({ system: ANALYSIS_SYSTEM_PROMPT, schemaName: "relationship_analysis", schema: AnalysisOutputLLM, turns, effort: "medium" });
+    if (!res.ok) {
+      failures.push(`analysis:${res.reason}${res.detail ? `:${res.detail}` : ""}`);
+      if (res.reason === "refusal") break;
+      continue;
+    }
+    const parsed = parseJson(AnalysisOutputLLM, res.text);
+    if (!parsed.ok) {
+      failures.push("analysis:schema");
+      turns.push({ role: "assistant", content: res.text }, { role: "user", content: retryMsg(parsed.issues) });
+      continue;
+    }
+    let consistent = enforceConsistency(parsed.value);
+    if (findIssues(consistent).issues.length) {
+      // 걸린 문장만 고친다. 그래도 안 되면 전체를 다시 쓰게 한다
+      const repaired = await repairFields(consistent, callModel, failures, repairCounter);
+      if (!repaired) {
+        turns.push(
+          { role: "assistant", content: res.text },
+          { role: "user", content: "일부 문장이 깨졌거나 권하면 안 되는 조언이 있었어요. 각 문장을 한 번에 깔끔하게 완성하고, 상대의 자율성을 존중하는 방식으로 고쳐서 전체 JSON을 다시 보내 주세요." },
+        );
+        continue;
+      }
+      consistent = enforceConsistency(repaired);
+    }
+    const { output, droppedRefs } = materializeReport(consistent, transcript, metrics);
+    output.report.mode = req.userContext?.goal === "reunite" ? "reunite" : "default";
+    return { output, attempts: attempt, droppedRefs, repairCalls: repairCounter.calls };
+  }
+  throw new AnalysisFailedError(failures.join(",") || "analysis");
+}
+
+export async function generateAnalysis(req: AnalyzeRequest, callModel: CallModel): Promise<GenerateResult> {
+  const segments = fitSegments(req.segments);
+  const transcript = buildTranscript(segments);
+  const safetyFlag = req.clientSafetyFlag || detectSelfHarm(transcript.map((m) => m.text));
+  const failures: string[] = [];
+
+  const coding = await codeTranscript(transcript, callModel, failures);
+  const metrics = computeMetrics(transcript, coding.codes);
+  const analysis = await formulate({ ...req, segments }, transcript, coding.codes, metrics, callModel, failures);
+
+  return {
+    output: analysis.output,
+    safetyFlag,
+    meta: {
+      codingAttempts: coding.attempts, analysisAttempts: analysis.attempts, repairCalls: analysis.repairCalls,
+      droppedRefs: analysis.droppedRefs, unknownCodeIds: coding.unknownIds, failures,
+    },
+  };
+}
