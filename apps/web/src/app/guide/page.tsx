@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/legal/site-footer";
-import { GUIDE_POSTS } from "@/lib/guide";
+import { GuideSearch } from "@/components/guide/guide-search";
 
 export const metadata: Metadata = {
   title: "심리 노트 — 이별노트",
@@ -19,19 +19,9 @@ export default function GuideIndex() {
       <main className="flex flex-col gap-8 pt-6">
         <div className="flex flex-col gap-3">
           <h1 className="font-serif text-[36px] leading-tight md:text-[46px]">심리 노트</h1>
-          <p className="text-[17px] leading-8 text-secondary-foreground">연애와 이별을 심리학 연구로 읽어요.</p>
+          <p className="text-[17px] leading-8 text-secondary-foreground">연애와 이별을 심리학 연구로 읽어요. 궁금한 걸 검색해 보세요.</p>
         </div>
-        <ul className="flex flex-col divide-y divide-border border-y border-border">
-          {GUIDE_POSTS.map((p) => (
-            <li key={p.slug}>
-              <Link href={`/guide/${p.slug}`} className="group flex flex-col gap-2 py-6">
-                <span className="font-hand text-xl leading-none text-primary">{p.topic}</span>
-                <span className="font-serif text-[22px] leading-snug group-hover:underline group-hover:underline-offset-4">{p.title}</span>
-                <span className="text-[15px] leading-7 text-muted-foreground">{p.summary}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <GuideSearch />
       </main>
       <div className="mt-16"><SiteFooter /></div>
     </div>
