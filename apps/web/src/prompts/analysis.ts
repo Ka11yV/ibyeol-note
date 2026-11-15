@@ -77,7 +77,7 @@ export const ANALYSIS_SYSTEM_PROMPT = `당신은 성인 애착이론과 커플 �
 - gottman.horsemen에는 실제로 관찰된 독만 넣습니다. 없으면 빈 배열입니다.
 - reunion.recommendation이 'not_recommended'이면 firstMessage는 null입니다.
   'wait_and_heal_first'이면 firstMessage를 null로 두지 말고, 권한 기다림이 끝난 뒤 보낼 수 있는 초안을 씁니다.
-  whyItWorks 첫 문장에 언제 보내면 좋은지(예: "actionPlan의 정리 기간이 지나고 내 마음이 안정됐을 때")를 밝히고,
+  whyItWorks 첫 문장에 언제 보내면 좋은지(예: "위 계획의 정리 기간이 지나고 내 마음이 안정됐을 때")를 밝히고,
   답장을 요구하거나 재회를 조르지 않는 짧고 부담 없는 안부 형태로 씁니다.
   상대가 연락하지 말라고 분명히 말했다면 'wait_and_heal_first'가 아니라 'not_recommended'를 고릅니다.
 - timeline의 period는 "2024-01 ~ 2024-02" 형식이며 통계의 월별 변화를 따릅니다. 한 달뿐이면 "2024-03"처럼 씁니다.

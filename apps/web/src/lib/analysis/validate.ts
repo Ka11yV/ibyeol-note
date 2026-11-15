@@ -5,7 +5,7 @@
  * - 일관성 보정: 애착 유형 = 불안·회피 2차원 판정, summary ↔ report 일치, not_recommended면 firstMessage 제거
  */
 import type { RelationshipMetrics } from "./metrics";
-import type { AnalysisOutputLLMT, AnalysisOutputT, EvidenceRefT, EvidenceT, ReportT } from "./schema";
+import type { AnalysisOutputLLMT, AnalysisOutputT, EvidenceRefT, EvidenceT, ReportT, SummaryT } from "./schema";
 import type { TranscriptMessage } from "./transcript";
 
 // ───────── 근거 번호 → 문장 ─────────
@@ -181,6 +181,20 @@ export function findJargonFields(out: Pick<AnalysisOutputLLMT, "summary" | "repo
     if (m) hits.push({ path, snippet: text.slice(Math.max(0, (m.index ?? 0) - 15), (m.index ?? 0) + m[0].length + 15) });
   }
   return hits;
+}
+
+/** 재회를 약속하거나 확률을 말하는 표현 (무료 요약용) */
+const GUARANTEE = /(반드시|꼭|확실히)\s?(다시\s?)?(만[나날난]|재회|돌아[오올와])|재회\s?(확률|가능성)\s?(은|이)?\s?\d+\s?%|\d+\s?%\s?(확률|가능성)/;
+
+/** 무료 요약 검사: 깨진 문장 · 작업 용어 · 재회 약속. 걸린 종류만 돌려준다 (로그용, 문장 없음) */
+export function findSummaryIssues(summary: SummaryT & { preview?: { cycleName: string; hooks: string[] } }): string[] {
+  const issues = new Set<string>();
+  for (const { text } of textFields(summary)) {
+    if (GARBLED.some((re) => re.test(text))) issues.add("garbled_text");
+    if (JARGON.test(text)) issues.add("jargon");
+    if (GUARANTEE.test(text) && !NEGATION.test(text)) issues.add("guarantee");
+  }
+  return [...issues];
 }
 
 /** 출력 문장 중 깨진 것의 앞부분을 돌려준다 */

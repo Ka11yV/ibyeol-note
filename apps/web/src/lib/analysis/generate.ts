@@ -12,17 +12,19 @@ import { detectSelfHarm } from "@reconnect/analyzer";
 import type { z } from "zod";
 import { ANALYSIS_SYSTEM_PROMPT, buildAnalysisInput } from "../../prompts/analysis";
 import { buildCodingInput, CODING_SYSTEM_PROMPT } from "../../prompts/coding";
+import { buildSummaryInput, SUMMARY_SYSTEM_PROMPT } from "../../prompts/summary";
 import { buildRepairInput, REPAIR_SYSTEM_PROMPT, type RepairItem } from "../../prompts/repair";
 import type { Code } from "./codes";
 import { fitSegments } from "./fit";
 import { computeMetrics, type RelationshipMetrics } from "./metrics";
 import {
-  AnalysisOutputLLM, CodingOutput, RepairOutput, type AnalysisOutputLLMT, type AnalysisOutputT, type AnalyzeRequest,
+  AnalysisOutputLLM, CodingOutput, RepairOutput, SummaryOutputLLM,
+  type AnalysisOutputLLMT, type AnalysisOutputT, type AnalyzeRequest, type StoredSummaryT,
 } from "./schema";
 import { buildTranscript, renderTranscript, type TranscriptMessage } from "./transcript";
 import {
-  enforceConsistency, findBannedAdviceDetailed, findGarbledFields, findJargonFields, materializeReport, pathKey, replaceField, textFields,
-  type FieldPath,
+  enforceConsistency, findBannedAdviceDetailed, findGarbledFields, findJargonFields, findSummaryIssues, materializeReport, pathKey,
+  replaceField, textFields, typeFromDimensions, type FieldPath,
 } from "./validate";
 
 export interface ModelTurn { role: "user" | "assistant"; content: string }
@@ -30,10 +32,12 @@ export type Effort = "low" | "medium" | "high";
 
 export interface ModelRequest {
   system: string;
-  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair";
+  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair" | "relationship_summary";
   schema: z.ZodType;
   turns: ModelTurn[];
   effort: Effort;
+  /** 지정하면 기본 모델 대신 이 모델로 (무료 요약은 작은 모델) */
+  model?: string;
 }
 
 export type ModelResult =
@@ -225,4 +229,75 @@ export async function generateAnalysis(req: AnalyzeRequest, callModel: CallModel
       droppedRefs: analysis.droppedRefs, unknownCodeIds: coding.unknownIds, failures,
     },
   };
+}
+
+// ───────── 무료 요약 (결제 전) ─────────
+
+/** 무료 요약에 넣는 대화 분량 (상세 분석의 절반 이하) */
+export const SUMMARY_INPUT_CHARS = 12_000;
+export const MAX_SUMMARY_ATTEMPTS = 2;
+export const SUMMARY_MODEL_DEFAULT = "gpt-5.4-mini";
+
+export interface SummaryResult {
+  summary: StoredSummaryT;
+  safetyFlag: boolean;
+  meta: { attempts: number; failures: string[] };
+}
+
+/** 메시지 번호 → 실제 문장. 없는 번호면 null (예고편에서 말풍선만 빠진다) */
+function resolveQuote(id: string, transcript: TranscriptMessage[]): { text: string; sender: "나" | "상대" } | null {
+  const m = transcript.find((x) => x.id === id.trim());
+  return m ? { text: m.text.length > 120 ? m.text.slice(0, 120) + "…" : m.text, sender: m.sender } : null;
+}
+
+/**
+ * 결제 전 무료 요약: 작은 모델로 한 번 호출. 통계·행동 지표에 무게를 두고 대화는 일부만 넣는다.
+ * primary는 두 축에서 다시 판정하고, 깨진 문장·작업 용어·재회 약속이 있으면 한 번 다시 쓰게 한다.
+ */
+export async function generateSummary(req: AnalyzeRequest, callModel: CallModel, model?: string): Promise<SummaryResult> {
+  const segments = fitSegments(req.segments, SUMMARY_INPUT_CHARS);
+  const transcript = buildTranscript(segments);
+  const safetyFlag = req.clientSafetyFlag || detectSelfHarm(buildTranscript(req.segments).map((m) => m.text));
+  const failures: string[] = [];
+  const turns: ModelTurn[] = [{ role: "user", content: buildSummaryInput(req, renderTranscript(transcript)) }];
+
+  for (let attempt = 1; attempt <= MAX_SUMMARY_ATTEMPTS; attempt++) {
+    const res = await callModel({
+      system: SUMMARY_SYSTEM_PROMPT, schemaName: "relationship_summary", schema: SummaryOutputLLM, turns, effort: "low",
+      ...(model ? { model } : {}),
+    });
+    if (!res.ok) {
+      failures.push(`summary:${res.reason}${res.detail ? `:${res.detail}` : ""}`);
+      if (res.reason === "refusal") break;
+      continue;
+    }
+    const parsed = parseJson(SummaryOutputLLM, res.text);
+    if (!parsed.ok) {
+      failures.push("summary:schema");
+      turns.push({ role: "assistant", content: res.text }, { role: "user", content: retryMsg(parsed.issues) });
+      continue;
+    }
+    const { dimensions, preview, ...rest } = parsed.value;
+    const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: preview.hooks } });
+    if (issues.length && attempt < MAX_SUMMARY_ATTEMPTS) {
+      failures.push(...issues.map((i) => `summary:${i}`));
+      turns.push(
+        { role: "assistant", content: res.text },
+        { role: "user", content: "일부 문장이 깨졌거나, 분석 작업 용어(코딩·코드·전사본·표본)나 재회를 약속하는 표현이 있었어요. 고쳐서 전체 JSON을 다시 보내 주세요." },
+      );
+      continue;
+    }
+    if (issues.length) throw new AnalysisFailedError(`summary:${issues.join("+")}`);
+    const summary: StoredSummaryT = {
+      ...rest,
+      me: { ...rest.me, primary: typeFromDimensions(dimensions.me) },
+      partner: { ...rest.partner, primary: typeFromDimensions(dimensions.partner) },
+      dimensions,
+      mode: req.userContext?.goal === "reunite" ? "reunite" : "default",
+      ...(req.userContext?.goal ? { goal: req.userContext.goal } : {}),
+      preview: { cycleName: preview.cycleName.trim(), quote: resolveQuote(preview.quoteId, transcript), hooks: preview.hooks },
+    };
+    return { summary, safetyFlag, meta: { attempts: attempt, failures } };
+  }
+  throw new AnalysisFailedError(failures.join(",") || "summary");
 }

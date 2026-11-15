@@ -11,9 +11,10 @@ export const DEFAULT_MODEL = "gpt-5.5";
 
 export function createOpenAICaller(opts: { apiKey?: string; model?: string } = {}): CallModel {
   const client = new OpenAI({ apiKey: opts.apiKey ?? process.env.OPENAI_API_KEY, timeout: 240_000, maxRetries: 2 });
-  const model = opts.model ?? process.env.OPENAI_MODEL ?? DEFAULT_MODEL;
+  const defaultModel = opts.model ?? process.env.OPENAI_MODEL ?? DEFAULT_MODEL;
 
-  return async ({ system, schema, schemaName, turns, effort }) => {
+  return async ({ system, schema, schemaName, turns, effort, model: modelOverride }) => {
+    const model = modelOverride ?? defaultModel;
     const format = zodTextFormat(schema, schemaName);
     try {
       // parse()가 아닌 create()를 쓰고 검증은 generate.ts에서 직접 한다 (실패 시 재시도 메시지를 만들기 위해)

@@ -35,32 +35,34 @@ export function StatsView({ stats }: { stats: ChatStats }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 overflow-hidden rounded-xl bg-card ring-1 ring-border">
         {[
           { label: "기간", value: `${stats.range.days.toLocaleString()}일`, sub: `${formatDate(stats.range.start)} ~` },
           { label: "메시지", value: stats.totalMessages.toLocaleString(), sub: "전체" },
           { label: "대화", value: stats.sessions.toLocaleString(), sub: "번 이어졌어요" },
         ].map((t) => (
-          <div key={t.label} className="flex flex-col gap-0.5 rounded-2xl bg-card p-3 ring-1 ring-border">
+          <div key={t.label} className="flex flex-col gap-1 border-l border-border p-4 first:border-l-0">
             <span className="text-xs text-muted-foreground">{t.label}</span>
-            <span className="text-lg font-semibold tabular-nums">{t.value}</span>
-            <span className="truncate text-[11px] text-muted-foreground">{t.sub}</span>
+            <span className="text-xl font-medium tabular-nums">{t.value}</span>
+            <span className="truncate text-xs text-muted-foreground">{t.sub}</span>
           </div>
         ))}
       </div>
 
       {stats.coolingSignals.length > 0 && (
-        <Card className="bg-accent/60">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingDown className="size-4 text-accent-foreground" aria-hidden />
+              <TrendingDown className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />
               최근에 달라진 점
             </CardTitle>
             <CardDescription>대화 초반과 최근 두 달을 비교했어요.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="flex flex-col gap-1.5 text-sm">
-              {stats.coolingSignals.map((s) => <li key={s}>· {s}</li>)}
+            <ul className="flex flex-col gap-2 text-[15px] leading-6">
+              {stats.coolingSignals.map((s) => (
+                <li key={s} className="flex gap-2.5"><span className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground/40" aria-hidden />{s}</li>
+              ))}
             </ul>
           </CardContent>
         </Card>
@@ -88,21 +90,21 @@ export function StatsView({ stats }: { stats: ChatStats }) {
         <CardContent className="px-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th className="py-2 pl-6 text-left font-normal">지표</th>
+              <tr className="border-b border-border text-xs text-muted-foreground">
+                <th className="py-2 pl-5 text-left font-normal">지표</th>
                 <th className="py-2 text-right font-normal"><span className="inline-flex items-center gap-1.5"><Dot who="나" />나</span></th>
-                <th className="py-2 pr-6 text-right font-normal"><span className="inline-flex items-center gap-1.5"><Dot who="상대" />상대</span></th>
+                <th className="py-2 pr-5 text-right font-normal"><span className="inline-flex items-center gap-1.5"><Dot who="상대" />상대</span></th>
               </tr>
             </thead>
             <tbody>
               {ROWS.map((r) => (
-                <tr key={r.label} className="border-b last:border-0">
-                  <th scope="row" className="py-2.5 pl-6 text-left font-normal">
+                <tr key={r.label} className="border-b border-border last:border-0">
+                  <th scope="row" className="py-3 pl-5 text-left font-normal">
                     {r.label}
-                    {r.hint && <span className="block text-[11px] text-muted-foreground">{r.hint}</span>}
+                    {r.hint && <span className="block pt-0.5 text-xs leading-5 text-muted-foreground">{r.hint}</span>}
                   </th>
-                  <td className="py-2.5 text-right tabular-nums">{r.value(me)}</td>
-                  <td className="py-2.5 pr-6 text-right tabular-nums">{r.value(partner)}</td>
+                  <td className="py-3 pl-3 text-right align-top tabular-nums">{r.value(me)}</td>
+                  <td className="py-3 pr-5 pl-3 text-right align-top tabular-nums">{r.value(partner)}</td>
                 </tr>
               ))}
             </tbody>

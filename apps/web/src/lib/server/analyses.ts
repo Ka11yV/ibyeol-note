@@ -1,18 +1,23 @@
 import "server-only";
 import type { ChatStats } from "@reconnect/analyzer";
-import { AnalysisFailedError, generateAnalysis } from "../analysis/generate";
+import { AnalysisFailedError, generateAnalysis, generateSummary, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import { createOpenAICaller } from "../analysis/openai-client";
-import type { AnalyzeRequest, ReportT, SummaryT } from "../analysis/schema";
+import type { AnalyzeRequest, Goal, PreviewT, ReportT, StoredSummaryT, SummaryT } from "../analysis/schema";
+import { deriveView, type ReportState } from "../analysis/view-state";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
 
 type Dims = { anxiety: number; avoidance: number };
 export type AnalysisStatus = "pending" | "analyzing" | "ready" | "failed";
 
-/** 클라이언트로 내려보내는 형태. report는 is_paid일 때만 채운다 (명세 8) */
+/**
+ * 클라이언트로 내려보내는 형태. report는 is_paid일 때만 채운다 (명세 8)
+ * status는 무료 요약 기준이다. 결제 뒤 상세 분석의 진행은 reportState로 따로 알린다.
+ */
 export interface AnalysisView {
   id: string;
   status: AnalysisStatus;
+  reportState: ReportState;
   isPaid: boolean;
   safetyFlag: boolean;
   stats: ChatStats | null;
@@ -22,6 +27,9 @@ export interface AnalysisView {
   dimensions: { me: Dims; partner: Dims } | null;
   /** '다시 만나고 싶어요'로 분석했는지 (결제 전 안내 문구에 씀) */
   reuniteMode: boolean;
+  /** 결제 안내용 예고편 (결제 전에만) */
+  preview: PreviewT | null;
+  goal: Goal | null;
   createdAt: string;
   expiresAt: string;
 }
@@ -41,22 +49,73 @@ export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string):
 }
 
 /**
- * 백그라운드 분석. req(마스킹된 구간 포함)는 이 함수의 메모리에만 있고 DB에는 결과만 저장한다.
+ * 결제 전 무료 요약 (작은 모델). req(마스킹된 구간 포함)는 이 함수의 메모리에만 있고 DB에는 결과만 저장한다.
  * 로그에는 id·시도 횟수·실패 사유만 남긴다.
  */
-export async function runAnalysis(id: string, req: AnalyzeRequest): Promise<void> {
+export async function runSummary(id: string, req: AnalyzeRequest): Promise<void> {
   try {
-    const { output, safetyFlag, meta } = await generateAnalysis(req, createOpenAICaller());
+    const model = process.env.OPENAI_SUMMARY_MODEL ?? SUMMARY_MODEL_DEFAULT;
+    const { summary, safetyFlag, meta } = await generateSummary(req, createOpenAICaller(), model);
     const { error } = await db()
       .from("analyses")
-      .update({ status: "ready", summary: output.summary, report: output.report, safety_flag: safetyFlag })
+      .update({ status: "ready", summary, safety_flag: safetyFlag })
       .eq("id", id)
       .neq("token_hash", DELETED);   // 분석 도중 사용자가 삭제했다면 결과를 저장하지 않는다
     if (error) throw new Error(`update failed: ${error.code}`);
-    console.info("[analysis] ready", { id, ...meta });
+    console.info("[summary] ready", { id, ...meta });
   } catch (e) {
     const reason = e instanceof AnalysisFailedError ? e.reason : (e as Error)?.name;
-    console.error("[analysis] failed", { id, reason });
+    console.error("[summary] failed", { id, reason });
+    await db().from("analyses").update({ status: "failed" }).eq("id", id).neq("token_hash", DELETED);
+  }
+}
+
+export type StartReportResult = "started" | "not_found" | "not_paid" | "busy";
+
+/**
+ * 결제가 확인된 분석의 상세 분석을 시작할 자리를 잡는다.
+ * 브라우저가 결제 후 가린 대화를 다시 보내야 시작된다 (서버에는 대화를 저장하지 않으므로).
+ * 조건부 update로 한 번만 잡히게 한다: 결제됨 · 리포트 없음 · 요약 있음 · 진행 중 아님(ready 또는 실패 후 재시도).
+ */
+export async function claimReport(id: string, token: string | null): Promise<StartReportResult> {
+  if (!isUuid(id)) return "not_found";
+  const { data } = await db().from("analyses").select("token_hash, is_paid, report, summary, status")
+    .eq("id", id).gt("expires_at", new Date().toISOString()).maybeSingle();
+  if (!data || data.token_hash === DELETED || !verifyToken(token, data.token_hash)) return "not_found";
+  if (!data.is_paid) return "not_paid";
+  if (data.report || !data.summary) return "busy";
+  const { data: claimed, error } = await db().from("analyses")
+    .update({ status: "analyzing" })
+    .eq("id", id).eq("is_paid", true).is("report", null).not("summary", "is", null).in("status", ["ready", "failed"])
+    .neq("token_hash", DELETED)
+    .select("id");
+  if (error) throw new Error(`claim failed: ${error.code}`);
+  return claimed?.length ? "started" : "busy";
+}
+
+/**
+ * 결제 후 상세 분석 (코딩 → 사례 개념화). 끝나면 요약도 상세 분석의 것으로 바꾼다
+ * (무료 요약은 대화 일부만 본 첫인상이라, 리포트와 어긋나지 않게).
+ * 실패하면 status=failed로 두고 요약은 남긴다 → 화면에서 다시 시도할 수 있다.
+ */
+export async function runReport(id: string, req: AnalyzeRequest): Promise<void> {
+  try {
+    const { output, safetyFlag, meta } = await generateAnalysis(req, createOpenAICaller());
+    const summary: StoredSummaryT = {
+      ...output.summary,
+      dimensions: { me: output.report.me.dimensions, partner: output.report.partner.dimensions },
+      mode: output.report.mode,
+    };
+    const { error } = await db()
+      .from("analyses")
+      .update({ status: "ready", summary, report: output.report, safety_flag: safetyFlag })
+      .eq("id", id)
+      .neq("token_hash", DELETED);
+    if (error) throw new Error(`update failed: ${error.code}`);
+    console.info("[report] ready", { id, ...meta });
+  } catch (e) {
+    const reason = e instanceof AnalysisFailedError ? e.reason : (e as Error)?.name;
+    console.error("[report] failed", { id, reason });
     await db().from("analyses").update({ status: "failed" }).eq("id", id).neq("token_hash", DELETED);
   }
 }
@@ -71,17 +130,22 @@ export async function getAnalysisView(id: string, token: string | null): Promise
     .gt("expires_at", new Date().toISOString())
     .maybeSingle();
   if (error || !data || !verifyToken(token, data.token_hash)) return null;
+  const v = deriveView({
+    status: data.status, isPaid: data.is_paid, summary: data.summary as StoredSummaryT | null, report: data.report as ReportT | null,
+  });
   return {
     id: data.id,
-    status: data.status,
+    status: v.status,
+    reportState: v.reportState,
     isPaid: data.is_paid,
     safetyFlag: data.safety_flag,
     stats: data.stats,
-    summary: data.status === "ready" ? data.summary : null,
-    report: data.is_paid && data.status === "ready" ? data.report : null,
-    dimensions: data.status === "ready" && data.report?.me?.dimensions && data.report?.partner?.dimensions
-      ? { me: data.report.me.dimensions, partner: data.report.partner.dimensions } : null,
-    reuniteMode: data.report?.mode === "reunite",
+    summary: v.summary,
+    report: v.report,
+    dimensions: v.dimensions,
+    reuniteMode: v.reuniteMode,
+    preview: v.preview,
+    goal: v.goal,
     createdAt: data.created_at,
     expiresAt: data.expires_at,
   };

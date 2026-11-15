@@ -11,13 +11,14 @@
     "analyze:sample": "tsx --env-file-if-exists=.env.local scripts/analyze-sample.mts",
     "db:check": "tsx --env-file-if-exists=.env.local scripts/db-check.mts",
     "e2e:api": "tsx scripts/e2e-api.mts",
+    "funnel": "tsx --env-file-if-exists=.env.local scripts/funnel.mts",
+    "e2e:paid": "tsx --env-file-if-exists=.env.local scripts/e2e-paid-flow.mts",
     "dev:mark-paid": "tsx --env-file-if-exists=.env.local scripts/dev-mark-paid.mts",
     "dev:insert-sample": "tsx --env-file-if-exists=.env.local scripts/dev-insert-sample.mts",
-    "dev:paddle-webhook": "tsx scripts/dev-paddle-webhook.mts"
+    "dev:groble-webhook": "tsx --env-file-if-exists=.env.local scripts/dev-groble-webhook.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@paddle/paddle-js": "^1.6.6",
     "@reconnect/analyzer": "workspace:*",
     "@supabase/supabase-js": "^2.119.0",
     "class-variance-authority": "^0.7.1",

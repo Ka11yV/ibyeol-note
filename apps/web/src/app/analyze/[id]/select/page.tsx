@@ -26,12 +26,12 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
     return (
       <PageShell>
         <div className="flex flex-col items-center gap-4 pt-16 text-center">
-          <Lock className="size-8 text-primary" aria-hidden />
-          <h1 className="text-xl font-semibold">대화를 다시 올려 주세요</h1>
+          <Lock className="size-8 text-muted-foreground" aria-hidden />
+          <h1 className="font-serif text-[28px] leading-snug">대화를 다시 올려 주세요</h1>
           <p className="text-sm text-muted-foreground">
             원문을 저장하지 않기 때문에, 새로고침하면 올린 대화가 지워져요.
           </p>
-          <Link href="/analyze/upload" className={buttonVariants({ size: "lg", className: "rounded-full px-5" })}>다시 올리기</Link>
+          <Link href="/analyze/upload" className={buttonVariants({ size: "lg", className: "h-11 rounded-full px-6 text-[15px]" })}>다시 올리기</Link>
         </div>
       </PageShell>
     );
@@ -42,7 +42,7 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
   return (
     <PageShell step="3 / 3">
       <div className="flex flex-col gap-1 pt-2">
-        <h1 className="text-2xl font-semibold leading-snug">어느 쪽이 나인가요?</h1>
+        <h1 className="font-serif text-[28px] leading-snug">어느 쪽이 나인가요?</h1>
         <p className="text-sm text-muted-foreground">
           {formatDate(parsed.range.start)} ~ {formatDate(parsed.range.end)} · 메시지 {parsed.messageCount.toLocaleString()}개
         </p>
@@ -72,23 +72,23 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
               disabled={s.status === "selecting"}
               onClick={() => localAnalysis.selectMe(p.name)}
               className={cn(
-                "flex flex-col gap-3 rounded-2xl border bg-card p-4 text-left transition-colors",
-                active ? "border-primary ring-2 ring-primary/20" : "border-border",
+                "flex flex-col gap-3 rounded-xl border bg-card p-4 text-left transition-colors",
+                active ? "border-foreground/40 bg-muted/60" : "border-border",
               )}
             >
               <span className="flex items-center justify-between">
-                <span className="font-semibold">{p.name}</span>
+                <span className="font-medium">{p.name}</span>
                 <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   메시지 {p.messageCount.toLocaleString()}개
                   {active && (s.status === "selecting"
-                    ? <Loader2 className="size-4 animate-spin text-primary" aria-label="계산 중" />
-                    : <Check className="size-4 text-primary" aria-label="선택됨" />)}
+                    ? <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="계산 중" />
+                    : <Check className="size-4 text-muted-foreground" aria-label="선택됨" />)}
                 </span>
               </span>
               {p.samples.length > 0 && (
                 <span className="flex flex-col gap-1.5">
                   {p.samples.map((t, i) => (
-                    <span key={i} className="w-fit max-w-full rounded-2xl rounded-tl-sm bg-secondary px-3 py-1.5 text-sm text-secondary-foreground">
+                    <span key={i} className="w-fit max-w-full rounded-lg rounded-tl-sm bg-muted px-3 py-2 text-[15px] leading-6">
                       {t}
                     </span>
                   ))}
@@ -112,7 +112,7 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
       {s.status === "selected" && s.selected && (
         <div ref={statsRef} className="flex scroll-mt-4 flex-col gap-4 pt-4">
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold">숫자로 본 두 사람</h2>
+            <h2 className="font-serif text-[22px]">숫자로 본 두 사람</h2>
             <p className="text-sm text-muted-foreground">AI 없이 대화 기록만으로 계산했어요. 아직 아무것도 서버로 보내지 않았어요.</p>
           </div>
           <StatsView stats={s.selected.stats} />

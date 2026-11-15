@@ -1,47 +1,127 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { PenUnderline } from "@/components/notes/pen";
 import { buttonVariants } from "@/components/ui/button";
+import type { Goal, PreviewT } from "@/lib/analysis/schema";
+import { PRICE_LABEL } from "@/lib/price";
+import { cn } from "@/lib/utils";
+import { PaywallSeen } from "./paywall-seen";
 
-const LOCKED = [
-  "두 사람의 애착 신호와 근거가 된 대화",
-  "관계가 식어간 흐름과 갈등 패턴",
-  "이별 원인 가설",
-  "재회에 대한 솔직한 판단",
-  "다음 걸음 계획과 첫 메시지 초안",
-];
-const LOCKED_REUNITE = [
-  "두 사람의 애착 신호와 근거가 된 대화",
-  "관계가 식어간 흐름과 갈등 패턴",
-  "이별 원인 가설",
-  "재회 가능성을 높이는 단계별 전략",
-  "상대 성향에 맞춘 첫 메시지 초안",
-];
+/** 사용자가 고른 목적에 맞춘 제목과 잠긴 항목 */
+const BY_GOAL: Record<Goal | "default", { title: string; locked: string[] }> = {
+  reunite: {
+    title: "다시 연락해도 될지, 언제 어떤 말로 시작할지",
+    locked: ["지금 연락해도 될까", "다시 다가가는 단계별 계획", "상대 성향에 맞춘 첫 메시지 초안"],
+  },
+  understand: {
+    title: "왜 자꾸 같은 자리에서 엇갈렸는지",
+    locked: ["두 사람의 애착 신호와 근거가 된 대화", "멀어진 이유에 대한 가설", "되풀이된 고리를 끊는 방법"],
+  },
+  move_on: {
+    title: "이 관계를 어떻게 정리하고 나아갈지",
+    locked: ["멀어진 이유에 대한 가설", "나를 위해 돌아볼 점", "다음 걸음 계획"],
+  },
+  default: {
+    title: "두 사람의 대화가 어디서 엇갈렸는지",
+    locked: ["두 사람의 애착 신호와 근거가 된 대화", "멀어진 이유에 대한 가설", "다음 걸음 계획과 첫 메시지 초안"],
+  },
+};
 
-export function Paywall({ id, token, teaser, reuniteMode = false }: { id: string; token: string; teaser: string; reuniteMode?: boolean }) {
+/** 잠긴 글자 자리 — 가짜 문장을 흐리게 깔지 않고, 막대로만 보여 준다 */
+function Bars({ widths }: { widths: string[] }) {
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-card p-5 ring-1 ring-border">
-      <div className="flex items-center gap-2">
-        <Lock className="size-4 text-primary" aria-hidden />
-        <h2 className="text-lg font-semibold">상세 리포트</h2>
+    <span className="flex flex-col gap-1.5" aria-hidden>
+      {widths.map((w, i) => <span key={i} className="h-2.5 rounded-full bg-foreground/10" style={{ width: w }} />)}
+    </span>
+  );
+}
+
+/**
+ * 결제 안내. 이 사람의 대화에서 찾은 것(되풀이된 고리 이름, 실제 말풍선, 맞춤 질문)을 먼저 보여 주고,
+ * 해석·답은 잠가 둔다. 불안을 키우거나 재회를 약속하는 문구는 쓰지 않는다.
+ */
+export function Paywall({ id, token, teaser, goal, preview }: {
+  id: string; token: string; teaser: string; goal: Goal | null; preview: PreviewT | null;
+}) {
+  const copy = BY_GOAL[goal ?? "default"];
+  const href = `/checkout/${id}?t=${encodeURIComponent(token)}`;
+
+  return (
+    <section id="paywall" className="flex scroll-mt-6 flex-col gap-6 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+      <PaywallSeen id={id} token={token} />
+      <div className="flex flex-col gap-2">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Lock className="size-3.5" strokeWidth={1.5} aria-hidden />상세 리포트
+        </span>
+        <h2 className="font-serif text-[24px] leading-snug">{copy.title}</h2>
+        <p className="text-[15px] leading-7 text-secondary-foreground">{teaser}</p>
       </div>
-      <p className="text-sm leading-relaxed">{teaser}</p>
-      <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-        {(reuniteMode ? LOCKED_REUNITE : LOCKED).map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-primary/60" aria-hidden />
-            {t}
+
+      {preview && (
+        <div className="flex flex-col gap-5 rounded-xl bg-muted/70 p-4 sm:p-5">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">두 사람이 되풀이한 고리</span>
+            <p className="font-serif text-xl text-primary">{preview.cycleName}</p>
+          </div>
+
+          {preview.quote && (
+            <div className={cn("flex flex-col gap-2", preview.quote.sender === "나" ? "items-end" : "items-start")}>
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className={cn("size-1.5 rounded-full", preview.quote.sender === "나" ? "bg-series-me" : "bg-series-partner")} aria-hidden />
+                {preview.quote.sender} · 실제 대화에서
+              </span>
+              <p className={cn(
+                "relative max-w-[85%] rounded-lg px-3 py-2 text-[15px] leading-6",
+                preview.quote.sender === "나" ? "rounded-tr-sm bg-bubble-me" : "rounded-tl-sm bg-bubble-partner",
+              )}>
+                {preview.quote.text}
+                <PenUnderline />
+              </p>
+              <div className="flex w-full max-w-[85%] items-start gap-2 pt-2">
+                <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
+                <span className="flex flex-1 flex-col gap-2">
+                  <span className="font-serif text-sm text-primary">이 말에 담긴 마음</span>
+                  <Bars widths={["100%", "72%"]} />
+                </span>
+              </div>
+            </div>
+          )}
+
+          {preview.hooks.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-foreground/10 pt-4">
+              <span className="text-xs text-muted-foreground">상세 리포트가 답하는 질문</span>
+              <ol className="flex flex-col gap-3">
+                {preview.hooks.map((h, i) => (
+                  <li key={i} className="flex gap-3 text-[15px] leading-7">
+                    <span className="w-4 shrink-0 font-serif tabular-nums text-muted-foreground">{i + 1}</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+      )}
+
+      <ul className="flex flex-col divide-y divide-border">
+        {copy.locked.map((t) => (
+          <li key={t} className="flex items-center justify-between gap-4 py-3 text-[15px]">
+            <span>{t}</span>
+            <span className="w-20 shrink-0"><Bars widths={["100%"]} /></span>
           </li>
         ))}
       </ul>
-      <Link
-        href={`/checkout/${id}?t=${encodeURIComponent(token)}`}
-        className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}
-      >
-        상세 리포트 보기
-      </Link>
-      <p className="text-center text-xs text-muted-foreground">
-        리포트는 이미 만들어져 있어서 결제 후 바로 볼 수 있어요.
-      </p>
+
+      <div className="flex flex-col gap-2">
+        <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
+          {PRICE_LABEL} · 상세 리포트 열기
+        </Link>
+        <p className="text-center text-sm leading-6 text-muted-foreground">
+          결제가 확인되면 바로 분석을 시작해 1~2분이면 완성돼요. 분석이 실패하면 전액 환불돼요.
+          <br />
+          분석에 쓸 가린 대화는 결제할 때까지 이 기기에만 24시간 보관돼요.
+        </p>
+      </div>
     </section>
   );
 }

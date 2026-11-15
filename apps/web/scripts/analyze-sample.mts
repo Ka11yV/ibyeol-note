@@ -1,6 +1,7 @@
 /**
  * M3 확인용: 대화 파일 → (브라우저와 같은) 파싱·마스킹·통계 → OpenAI 분석 → JSON 출력. DB는 쓰지 않는다.
- * 사용법: pnpm analyze:sample <파일.txt|csv|zip> <내 이름|@fewer> [--goal reunite|understand|move_on]
+ * 사용법: pnpm analyze:sample <파일.txt|csv|zip> <내 이름|@fewer> [--goal reunite|understand|move_on] [--summary]
+ *   --summary: 결제 전 무료 요약만 (작은 모델)
  *   @fewer: 메시지가 적은 쪽을 '나'로 본다 (이름을 터미널에 쓰지 않기 위해)
  *   (apps/web/.env.local 의 OPENAI_API_KEY 사용)
  */
@@ -10,7 +11,7 @@ import {
   anonymize, assertOneOnOne, computeStats, detectSelfHarm, extractKeySegments, parseKakaoExport,
   readExportFile, toSegmentPayload,
 } from "@reconnect/analyzer";
-import { generateAnalysis } from "../src/lib/analysis/generate";
+import { generateAnalysis, generateSummary, SUMMARY_MODEL_DEFAULT } from "../src/lib/analysis/generate";
 import { createOpenAICaller, DEFAULT_MODEL } from "../src/lib/analysis/openai-client";
 import { AnalysisOutputLLM, AnalyzeRequestSchema } from "../src/lib/analysis/schema";
 import { enforceConsistency, findBannedAdviceDetailed, findGarbledFields } from "../src/lib/analysis/validate";
@@ -44,6 +45,14 @@ const req = AnalyzeRequestSchema.parse({
 });
 
 const t0 = Date.now();
+if (args.includes("--summary")) {
+  const model = process.env.OPENAI_SUMMARY_MODEL ?? SUMMARY_MODEL_DEFAULT;
+  console.error(`무료 요약 중… (model: ${model})`);
+  const r = await generateSummary(req, createOpenAICaller(), model);
+  console.error(`완료: ${((Date.now() - t0) / 1000).toFixed(1)}초`, r.meta);
+  console.log(JSON.stringify(r.summary, null, 2));
+  process.exit(0);
+}
 console.error(`분석 중… (model: ${process.env.OPENAI_MODEL ?? DEFAULT_MODEL})`);
 // 로컬 디버깅: 금지 조언 검사에 걸린 문장을 터미널에만 보여준다 (서버에는 이 래퍼가 없음)
 const base = createOpenAICaller();

@@ -1,0 +1,116 @@
+import { describe, expect, it, vi } from "vitest";
+import { AnalysisFailedError, generateSummary, type CallModel } from "../src/lib/analysis/generate";
+import type { ReportT, StoredSummaryT } from "../src/lib/analysis/schema";
+import { deriveView } from "../src/lib/analysis/view-state";
+import { request } from "./fixtures";
+
+const summaryOut = (over: Record<string, unknown> = {}) => ({
+  headline: "서로 아끼지만 확인과 거리 사이에서 엇갈린 관계예요.",
+  me: { primary: "secure", confidence: 0.6 },          // 두 축과 어긋난 값 → 다시 판정돼야 함
+  partner: { primary: "anxious", confidence: 0.7 },
+  keyFindings: ["상대가 먼저 말을 건 비율이 64%였어요.", "답장 간격이 점점 길어졌어요.", "갈등 뒤 회복 시도가 있었어요."],
+  teaser: "상세 리포트에서는 근거가 된 실제 대화와 반복된 고리를 볼 수 있어요.",
+  dimensions: { me: { anxiety: 0.3, avoidance: 0.7 }, partner: { anxiety: 0.8, avoidance: 0.3 } },
+  preview: { cycleName: " 확인할수록 멀어지는 고리 ", quoteId: "m3", hooks: ["질문 1?", "질문 2?", "질문 3?"] },
+  ...over,
+});
+const ok = (o: unknown) => ({ ok: true as const, text: JSON.stringify(o) });
+
+describe("generateSummary (결제 전 무료 요약)", () => {
+  it("작은 모델로 한 번 호출, 두 축으로 유형 재판정, 방향 저장", async () => {
+    const f = vi.fn<CallModel>(async () => ok(summaryOut()));
+    const r = await generateSummary(request({ userContext: { status: "breakup", goal: "reunite" } }), f, "small-model");
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(f.mock.calls[0][0]).toMatchObject({ schemaName: "relationship_summary", model: "small-model", effort: "low" });
+    expect(r.summary.me.primary).toBe("avoidant");
+    expect(r.summary.partner.primary).toBe("anxious");
+    expect(r.summary.dimensions?.me).toEqual({ anxiety: 0.3, avoidance: 0.7 });
+    expect(r.summary.mode).toBe("reunite");
+    expect(r.summary.goal).toBe("reunite");
+  });
+
+  it("예고편: 메시지 번호를 실제 문장·화자로 바꾸고, 없는 번호면 말풍선 없이", async () => {
+    const r = await generateSummary(request(), vi.fn<CallModel>(async () => ok(summaryOut())));
+    expect(r.summary.preview).toEqual({
+      cycleName: "확인할수록 멀어지는 고리",
+      quote: { text: "서운하다 진짜\n나만 연락하는 것 같아", sender: "나" },
+      hooks: ["질문 1?", "질문 2?", "질문 3?"],
+    });
+    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m99", hooks: ["a?", "b?", "c?"] } });
+    const r2 = await generateSummary(request(), vi.fn<CallModel>(async () => ok(bad)));
+    expect(r2.summary.preview?.quote).toBeNull();
+  });
+
+  it("예고편 문장도 검사 (작업 용어)", async () => {
+    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m3", hooks: ["전사본에서 보인 장면은?", "b?", "c?"] } });
+    const f = vi.fn<CallModel>().mockResolvedValueOnce(ok(bad)).mockResolvedValueOnce(ok(summaryOut()));
+    const r = await generateSummary(request(), f);
+    expect(r.meta.failures).toEqual(["summary:jargon"]);
+  });
+
+  it("작업 용어·재회 약속이 있으면 한 번 다시 쓰게 함", async () => {
+    const f = vi.fn<CallModel>()
+      .mockResolvedValueOnce(ok(summaryOut({ teaser: "전사본을 보면 반드시 다시 만날 수 있어요." })))
+      .mockResolvedValueOnce(ok(summaryOut()));
+    const r = await generateSummary(request(), f);
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(r.meta.failures).toEqual(["summary:jargon", "summary:guarantee"]);
+  });
+
+  it("두 번 다 걸리면 실패", async () => {
+    const f = vi.fn<CallModel>(async () => ok(summaryOut({ headline: "코딩 결과 관계가 식었습니다." })));
+    await expect(generateSummary(request(), f)).rejects.toBeInstanceOf(AnalysisFailedError);
+  });
+
+  it("스키마 실패 → 재시도", async () => {
+    const f = vi.fn<CallModel>().mockResolvedValueOnce({ ok: true, text: "{}" }).mockResolvedValueOnce(ok(summaryOut()));
+    const r = await generateSummary(request(), f);
+    expect(r.meta).toEqual({ attempts: 2, failures: ["summary:schema"] });
+  });
+});
+
+describe("deriveView (스키마 변경 없이 두 단계 표현)", () => {
+  const summary: StoredSummaryT = {
+    headline: "h", me: { primary: "anxious", confidence: 0.6 }, partner: { primary: "avoidant", confidence: 0.6 },
+    keyFindings: ["a", "b", "c"], teaser: "t",
+    dimensions: { me: { anxiety: 0.7, avoidance: 0.3 }, partner: { anxiety: 0.3, avoidance: 0.7 } }, mode: "reunite",
+  };
+  const report = { version: 2, mode: "default", me: { dimensions: { anxiety: 0.6, avoidance: 0.6 } }, partner: { dimensions: { anxiety: 0.2, avoidance: 0.8 } } } as unknown as ReportT;
+
+  it.each([
+    ["analyzing", false, null, null, "analyzing", "locked"],
+    ["failed", false, null, null, "failed", "locked"],
+    ["ready", false, summary, null, "ready", "locked"],
+    ["ready", true, summary, null, "ready", "waiting"],
+    ["analyzing", true, summary, null, "ready", "running"],
+    ["failed", true, summary, null, "ready", "failed"],
+    ["ready", true, summary, report, "ready", "ready"],
+  ] as const)("%s · paid=%s → %s/%s", (status, isPaid, s, r, outStatus, reportState) => {
+    const v = deriveView({ status, isPaid, summary: s, report: r });
+    expect(v.status).toBe(outStatus);
+    expect(v.reportState).toBe(reportState);
+  });
+
+  it("예고편은 결제 전에만", () => {
+    const withPreview = { ...summary, preview: { cycleName: "c", quote: null, hooks: [] } };
+    expect(deriveView({ status: "ready", isPaid: false, summary: withPreview, report: null }).preview?.cycleName).toBe("c");
+    expect(deriveView({ status: "ready", isPaid: true, summary: withPreview, report: null }).preview).toBeNull();
+  });
+
+  it("결제 전에는 저장된 리포트(예전 방식)가 있어도 내려보내지 않음", () => {
+    const v = deriveView({ status: "ready", isPaid: false, summary, report });
+    expect(v.report).toBeNull();
+    expect(v.reportState).toBe("locked");
+  });
+
+  it("두 축·방향: 리포트가 있으면 리포트 것, 없으면 요약에 저장한 것. 화면용 요약에서는 부가 필드를 뺌", () => {
+    const before = deriveView({ status: "ready", isPaid: false, summary, report: null });
+    expect(before.dimensions?.me).toEqual({ anxiety: 0.7, avoidance: 0.3 });
+    expect(before.reuniteMode).toBe(true);
+    expect(before.summary).not.toHaveProperty("dimensions");
+    expect(before.summary).not.toHaveProperty("preview");
+    const after = deriveView({ status: "ready", isPaid: true, summary, report });
+    expect(after.dimensions?.me).toEqual({ anxiety: 0.6, avoidance: 0.6 });
+    expect(after.reuniteMode).toBe(false);
+  });
+});
