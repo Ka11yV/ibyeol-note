@@ -9,6 +9,7 @@ import { X, Check } from "lucide-react";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { AttachmentPie } from "@/components/guide/doodles";
 
 export const metadata: Metadata = {
   title: "회피형은 왜 이별 후 아무렇지 않아 보일까 — 이별노트",
@@ -64,6 +65,8 @@ export default function AvoidantPost() {
         회피가 높은 사람은 사랑이 없는 게 아니에요. <Marked>가까워질수록 불편해지고, 그래서 거리를 두며 스스로를 지키는 방식</Marked>에 익숙한 거예요.
         연구자들은 이걸 감정을 꺼서 관계의 위협을 다루는 &lsquo;비활성화 전략&rsquo;이라고 불러요(Mikulincer &amp; Shaver, 2007).
       </P>
+
+      <div className="my-2 rounded-2xl bg-card p-4 ring-1 ring-border sm:p-6"><AttachmentPie /></div>
 
       <H2>연구로 본 회피형의 이별</H2>
       <ol className="flex flex-col gap-8">
