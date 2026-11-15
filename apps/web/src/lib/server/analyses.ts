@@ -36,7 +36,7 @@ export interface AnalysisView {
 
 export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, fingerprint: string | null = null): Promise<{ id: string; token: string }> {
   const { token, hash } = newAccessToken();
-  const row = {
+  const row: Record<string, unknown> = {
     token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: "upload", stats: req.stats,
     safety_flag: req.clientSafetyFlag, client_ip_hash: clientIpHash,
   };
