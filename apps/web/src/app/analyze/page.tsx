@@ -15,6 +15,9 @@ import { cn } from "@/lib/utils";
 
 type Method = "upload" | "email";
 
+/** 메일 수신(Cloudflare Email Routing + Worker) 설정을 마친 뒤에만 켠다 */
+const INBOX_ENABLED = process.env.NEXT_PUBLIC_INBOX_ENABLED === "true";
+
 export default function AnalyzePage() {
   const router = useRouter();
   const { consented, resume } = useLocalAnalysis();
@@ -30,7 +33,7 @@ export default function AnalyzePage() {
 
   const options: { key: Method; icon: typeof FileText; title: string; desc: string; disabled?: boolean }[] = [
     { key: "upload", icon: FileText, title: "파일로 올리기", desc: "카톡에서 내보낸 .txt · .csv · .zip 파일을 선택해요." },
-    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 바로 보내요. 파일을 찾을 필요가 없어요.", disabled: true },
+    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 바로 보내요. 파일을 찾을 필요가 없어요.", disabled: !INBOX_ENABLED },
   ];
 
   return (
