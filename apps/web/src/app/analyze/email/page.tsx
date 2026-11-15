@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, Loader2, Mail } from "lucide-react";
+import { EmailGuide } from "@/components/analyze/email-guide";
 import { PageShell } from "@/components/page-shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
@@ -12,19 +13,8 @@ import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
  * 메일로 대화 보내기 (명세 6·10).
  * 일회용 주소를 받아 카톡에서 '텍스트만' 메일로 보내면, 이메일 Worker가 암호화해 서버에 잠시(최대 10분) 두고,
  * 이 화면이 2초마다 확인하다가 도착하면 한 번 가져와(서버 사본은 즉시 삭제) 업로드 방식과 똑같이 이 기기에서 읽는다.
- * 실제 메뉴 이름은 최신 카톡 앱으로 확인 후 반영 (명세 6번).
+ * 보내는 방법은 실제 카톡 화면 사진 슬라이드(EmailGuide)로 보여 준다.
  */
-const IOS_STEPS = [
-  "카톡 대화방 오른쪽 위 ☰ 메뉴 → 설정(톱니바퀴)",
-  "대화 내용 내보내기 → 텍스트만 보내기",
-  "메일 앱을 고르고, 받는 사람에 위 주소를 붙여 넣어 보내기",
-];
-const ANDROID_STEPS = [
-  "카톡 대화방 오른쪽 위 ☰ 메뉴 → 설정(톱니바퀴)",
-  "대화 내용 내보내기 → 텍스트만 보내기",
-  "Gmail 등 메일 앱을 고르고, 받는 사람에 위 주소를 붙여 넣어 보내기",
-];
-
 const KEY = "ibyeolnote:inbox";
 interface Inbox { id: string; address: string; token: string; expiresAt: string }
 type Phase = "creating" | "waiting" | "receiving" | "taking" | "failed" | "expired" | "unavailable" | "limited";
@@ -194,24 +184,13 @@ export default function EmailPage() {
       )}
 
       {phase === "waiting" && (
-        <section className="grid gap-5 sm:grid-cols-2">
-          {[{ title: "아이폰", steps: IOS_STEPS }, { title: "안드로이드", steps: ANDROID_STEPS }].map((g) => (
-            <div key={g.title} className="flex flex-col gap-3">
-              <h2 className="text-[15px] font-medium">{g.title}</h2>
-              <ol className="flex flex-col gap-2">
-                {g.steps.map((t, i) => (
-                  <li key={t} className="flex gap-3 text-sm leading-6 text-secondary-foreground">
-                    <span className="w-4 shrink-0 font-serif tabular-nums text-muted-foreground">{i + 1}</span>{t}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))}
-          <p className="text-xs leading-5 text-muted-foreground sm:col-span-2">
-            메뉴 이름은 카톡 버전에 따라 조금 다를 수 있어요. 메일 원문과 보낸 사람 주소는 저장하지 않아요.
-            대화 파일은 잠긴 상태(암호화)로만 최대 10분 머물고, 이 화면이 가져가는 순간 서버에서 지워져요.
+        <>
+          <EmailGuide />
+          <p className="text-xs leading-5 text-muted-foreground">
+            메일 원문과 보낸 사람 주소는 저장하지 않아요. 대화 파일은 잠긴 상태(암호화)로만 최대 10분 머물고,
+            이 화면이 가져가는 순간 서버에서 지워져요.
           </p>
-        </section>
+        </>
       )}
 
       {(phase === "failed" || phase === "expired" || s.status === "error") && (
