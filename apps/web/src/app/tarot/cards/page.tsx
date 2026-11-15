@@ -20,7 +20,7 @@ export default function TarotCardsPage() {
         <div className="flex flex-col gap-2">
           <span className="font-hand text-[22px] leading-none text-primary">미리보기</span>
           <h1 className="font-serif text-[34px] leading-tight md:text-[44px]">메이저 아르카나 22장</h1>
-          <p className="text-[15px] leading-7 text-muted-foreground">재미로 보는 콘텐츠예요. 카드는 이별노트가 직접 그렸어요.</p>
+          <p className="text-[15px] leading-7 text-muted-foreground">재미로 보는 콘텐츠예요. 카드 그림은 파멜라 콜먼 스미스의 1909년 원본(퍼블릭 도메인)에 이별노트가 색을 새로 입혔어요.</p>
         </div>
         <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           <li className="flex flex-col gap-2">
@@ -29,7 +29,7 @@ export default function TarotCardsPage() {
           </li>
           {MAJOR_CARDS.map((c) => (
             <li key={c.n} className="flex flex-col gap-2">
-              <TarotCard n={c.n} />
+              <TarotCard n={c.n} eager={c.n < 6} />
               <span className="text-center text-sm text-muted-foreground">{c.keywords.join(" · ")}</span>
             </li>
           ))}
