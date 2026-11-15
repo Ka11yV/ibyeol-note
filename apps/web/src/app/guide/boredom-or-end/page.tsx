@@ -8,6 +8,7 @@ import Link from "next/link";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { BoredomForkDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "권태기였을까, 끝이었을까 — 이별노트",
@@ -31,6 +32,8 @@ export default function BoredomPost() {
           <p className="text-secondary-foreground">끝을 가르는 건 설렘이 아니라, 그 뒤에 서로를 대하는 방식이에요.</p>
         </blockquote>
       </Paper>
+
+      <BoredomForkDoodle />
 
       <H2>권태는 생각보다 오래 영향을 줘요</H2>
       <ol className="flex flex-col gap-8">

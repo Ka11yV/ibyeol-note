@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { OneWhoLeftScaleDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "헤어지자고 한 사람은 괜찮을까: 이별을 통보한 쪽의 심리 — 이별노트",
@@ -32,6 +33,8 @@ export default function OneWhoLeftPost() {
           <p className="text-secondary-foreground">나는 상실을 견디고, 그 사람은 죄책감과 결정을 견뎌요.</p>
         </blockquote>
       </Paper>
+
+      <OneWhoLeftScaleDoodle />
 
       <P>
         &ldquo;그렇게 쉽게 끝낼 수 있었다니.&rdquo; 통보받은 쪽에서는 상대가 아무렇지 않아 보여요.

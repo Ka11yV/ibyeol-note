@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { ReplyTrendDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "읽씹, 늦은 답장, 짧은 답: 카톡 답장으로 마음을 알 수 있을까 — 이별노트",
@@ -42,6 +43,8 @@ export default function ReplySignalsPost() {
           <p className="text-secondary-foreground">말해 주는 건, 몇 주에 걸쳐 바뀐 흐름이에요.</p>
         </blockquote>
       </Paper>
+
+      <ReplyTrendDoodle />
 
       <P>
         숫자 1이 사라졌는데 답이 없어요. 어제는 길게 답하던 사람이 오늘은 &ldquo;ㅇㅇ&rdquo;이에요.

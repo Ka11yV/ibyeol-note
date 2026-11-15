@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { BreakupThreatDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "\"헤어지자\"를 자주 말하는 연인 — 이별노트",
@@ -30,6 +31,8 @@ export default function BreakupThreatsPost() {
           <p className="text-secondary-foreground">&ldquo;나 좀 붙잡아 줘&rdquo;라는 말이 가장 아프게 나온 모양이에요.</p>
         </blockquote>
       </Paper>
+
+      <BreakupThreatDoodle />
 
       <H2>헤어지자는 말 뒤에 있는 마음</H2>
       <P>

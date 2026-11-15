@@ -10,6 +10,7 @@ import Link from "next/link";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { AvoidantRegretDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "회피형은 헤어진 후 후회할까: 뒤늦게 흔들리는 이유 — 이별노트",
@@ -33,6 +34,8 @@ export default function AvoidantRegretPost() {
           <p className="text-secondary-foreground">그리고 후회한다고 해서 연락하는 건 아니에요.</p>
         </blockquote>
       </Paper>
+
+      <AvoidantRegretDoodle />
 
       <P>
         커뮤니티에서 자주 듣는 말이 있어요. &ldquo;회피형은 헤어지고 바로는 멀쩡하다가, 몇 주나 몇 달 뒤에 후회한다.&rdquo;

@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { AgainLoopDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "다시 만난 연인이 또 헤어지는 이유 — 이별노트",
@@ -37,6 +38,8 @@ export default function AgainPost() {
           <p className="text-secondary-foreground">어려운 건, 같은 이유로 다시 헤어지지 않는 거예요.</p>
         </blockquote>
       </Paper>
+
+      <AgainLoopDoodle />
 
       <H2>재회는 흔해요, 그리고 반복도 흔해요</H2>
       <ol className="flex flex-col gap-8">

@@ -9,6 +9,7 @@ import { Check } from "lucide-react";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { NoContactFlowDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "다시 만나고 싶다면, 노컨택부터 해야 하는 이유 — 이별노트",
@@ -94,6 +95,8 @@ export default function NoContactPost() {
           <p className="text-secondary-foreground">그런데 그 기회는, 이별 직후에 보낸 연락 때문에 닫히곤 해요.</p>
         </blockquote>
       </Paper>
+
+      <NoContactFlowDoodle />
 
       <H2>재회는 드문 일이 아니에요</H2>
       <P>

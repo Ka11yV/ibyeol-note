@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { ReboundDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "환승이별: 그 사람은 왜 그렇게 빨리 다른 사람을 만날까 — 이별노트",
@@ -28,6 +29,8 @@ export default function ReboundPost() {
           <p className="text-secondary-foreground">어떤 사람에게 새 관계는, 이별을 견디는 방법이에요.</p>
         </blockquote>
       </Paper>
+
+      <ReboundDoodle />
 
       <P>
         헤어진 지 얼마 되지 않았는데 그 사람 곁에 다른 사람이 있어요. 나는 아직 하루하루를 버티고 있는데요.

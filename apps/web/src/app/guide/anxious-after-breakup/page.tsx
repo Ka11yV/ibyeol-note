@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { AnxiousLoopDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "불안형 애착: 이별 뒤 왜 나만 이렇게 힘들까 — 이별노트",
@@ -59,6 +60,8 @@ export default function AnxiousPost() {
           <p className="text-secondary-foreground">다만 이별 뒤에는 그 반응이 나를 더 아프게 해요.</p>
         </blockquote>
       </Paper>
+
+      <AnxiousLoopDoodle />
 
       <P>그 사람은 잘 지내는 것 같은데 나는 하루가 멈춰 있어요. 이런 모습이 하나라도 있다면, 이 글이 도움이 될 거예요.</P>
       <dl className="grid gap-3 sm:grid-cols-2">

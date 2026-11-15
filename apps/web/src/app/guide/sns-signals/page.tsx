@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { SnsSignalsDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "스토리를 보고, 프사를 바꾸고: 이별 후 SNS 신호 읽기 — 이별노트",
@@ -28,6 +29,8 @@ export default function SnsSignalsPost() {
           <p className="text-secondary-foreground">그런데 보고 있다는 것과 돌아오고 싶다는 것은 달라요.</p>
         </blockquote>
       </Paper>
+
+      <SnsSignalsDoodle />
 
       <H2>연구로 본 이별 뒤의 SNS 확인</H2>
       <ol className="flex flex-col gap-8">

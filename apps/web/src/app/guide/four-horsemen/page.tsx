@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import {
   AnalyzeCta, ArticleShell, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { FourHorsemenDoodle } from "@/components/guide/post-doodles";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -73,6 +74,8 @@ export default function FourHorsemenPost() {
           <p className="text-secondary-foreground">작은 말버릇이 쌓여서, 어느 날 돌아올 수 없는 곳에 와 있어요.</p>
         </blockquote>
       </Paper>
+
+      <FourHorsemenDoodle />
 
       <H2>가트먼이 찾은 네 가지</H2>
       <P>

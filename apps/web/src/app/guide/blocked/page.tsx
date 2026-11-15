@@ -10,6 +10,7 @@ import Link from "next/link";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { BlockedDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "상대가 차단했어요, 무슨 마음일까요 — 이별노트",
@@ -35,6 +36,8 @@ export default function BlockedPost() {
           <p className="text-secondary-foreground">그리고 어떤 마음이든, 그 결정은 그 사람의 것이에요.</p>
         </blockquote>
       </Paper>
+
+      <BlockedDoodle />
 
       <P>
         메시지 옆의 숫자가 사라지지 않아요. 프로필이 보이지 않아요. 차단당했다는 걸 알게 된 순간은 이별만큼, 어쩌면 그보다 더 아파요.

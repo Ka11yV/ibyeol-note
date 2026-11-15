@@ -9,6 +9,7 @@ import Link from "next/link";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { FirstMessageDoodle } from "@/components/guide/post-doodles";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -41,6 +42,8 @@ export default function FirstMessagePost() {
           <p className="text-secondary-foreground">다음 대화가 편해지게 만드는 거예요.</p>
         </blockquote>
       </Paper>
+
+      <FirstMessageDoodle />
 
       <H2>보내기 전에 확인할 것</H2>
       <div className="flex flex-col gap-3 rounded-xl bg-muted/70 p-5 text-[16px] leading-7">

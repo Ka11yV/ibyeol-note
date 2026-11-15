@@ -8,6 +8,7 @@ import Link from "next/link";
 import {
   AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
 } from "@/components/guide/article";
+import { ExReachedOutDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
   title: "헤어진 연인에게 연락이 왔어요, 무슨 마음일까 — 이별노트",
@@ -30,6 +31,8 @@ export default function ExReachedOutPost() {
           <p className="text-secondary-foreground">왜 떠올렸는지는, 메시지 한 줄로는 알 수 없어요.</p>
         </blockquote>
       </Paper>
+
+      <ExReachedOutDoodle />
 
       <H2>사람들이 전 연인에게 연락하는 이유</H2>
       <ol className="flex flex-col gap-8">
