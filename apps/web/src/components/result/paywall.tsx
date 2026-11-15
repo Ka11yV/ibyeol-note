@@ -21,7 +21,7 @@ export function Paywall({ id, token, teaser, reuniteMode = false }: { id: string
   return (
     <section className="flex flex-col gap-5 rounded-xl bg-card p-5 ring-1 ring-border">
       <div className="flex flex-col gap-2">
-        <h2 className="flex items-center gap-2 text-lg font-medium">
+        <h2 className="flex items-center gap-2 font-serif text-[22px]">
           <Lock className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />
           상세 리포트
         </h2>

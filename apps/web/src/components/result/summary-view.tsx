@@ -6,7 +6,7 @@ type Dims = { anxiety: number; avoidance: number };
 export function SummaryView({ summary, dimensions }: { summary: SummaryT; dimensions?: { me: Dims; partner: Dims } | null }) {
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold leading-snug">{summary.headline}</h1>
+      <h1 className="font-serif text-[28px] leading-[1.4]">{summary.headline}</h1>
       <div className="grid grid-cols-2 overflow-hidden rounded-xl bg-card ring-1 ring-border">
         {(["me", "partner"] as const).map((k) => {
           const g = summary[k];
@@ -18,7 +18,7 @@ export function SummaryView({ summary, dimensions }: { summary: SummaryT; dimens
                 <span className={`size-2 rounded-full ${k === "me" ? "bg-series-me" : "bg-series-partner"}`} aria-hidden />
                 {k === "me" ? "나" : "상대"}
               </span>
-              <span className="text-lg font-medium">{TYPE_LABEL[g.primary]} 경향</span>
+              <span className="font-serif text-xl">{TYPE_LABEL[g.primary]} 경향</span>
               <span className="text-sm leading-5 text-muted-foreground">{TYPE_DESC[g.primary]}</span>
               {d && (
                 <span className="pt-1 text-sm tabular-nums">
@@ -34,7 +34,7 @@ export function SummaryView({ summary, dimensions }: { summary: SummaryT; dimens
       <ol className="flex flex-col gap-4">
         {summary.keyFindings.map((f, i) => (
           <li key={i} className="flex gap-3 text-[15px] leading-7">
-            <span className="w-4 shrink-0 pt-px text-muted-foreground tabular-nums">{i + 1}</span>
+            <span className="w-4 shrink-0 pt-px font-serif text-muted-foreground tabular-nums">{i + 1}</span>
             <span>{f}</span>
           </li>
         ))}

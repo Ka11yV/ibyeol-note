@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
-export function PageShell({ children, step }: { children: React.ReactNode; step?: string }) {
+/** wide: 리포트처럼 데스크톱에서 노트 여백(왼쪽 제목 칸)을 쓰는 화면 */
+export function PageShell({ children, step, wide = false }: { children: React.ReactNode; step?: string; wide?: boolean }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-16">
-      <header className="flex items-center justify-between py-4">
-        <Link href="/" className="text-base font-medium text-foreground">
+    <div className={cn("mx-auto flex min-h-dvh w-full flex-col px-5 pb-16", wide ? "max-w-4xl md:px-8" : "max-w-md")}>
+      <header className="flex items-center justify-between py-5">
+        <Link href="/" className="font-serif text-lg text-foreground">
           다시, 우리
         </Link>
         {step && <span className="text-xs text-muted-foreground">{step}</span>}

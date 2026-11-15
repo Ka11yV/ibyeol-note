@@ -124,7 +124,7 @@ export function CheckoutClient({ id, token, config, countryCode }: {
         {phase === "confirming"
           ? <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
           : <Check className="size-8 text-muted-foreground" aria-hidden />}
-        <h1 className="text-2xl font-semibold">{phase === "confirming" ? "결제를 확인하고 있어요" : "결제 확인이 늦어지고 있어요"}</h1>
+        <h1 className="font-serif text-[28px] leading-snug">{phase === "confirming" ? "결제를 확인하고 있어요" : "결제 확인이 늦어지고 있어요"}</h1>
         <p className="text-sm text-muted-foreground">
           {phase === "confirming"
             ? "잠시만 기다리면 상세 리포트로 이동해요."
@@ -141,7 +141,7 @@ export function CheckoutClient({ id, token, config, countryCode }: {
     <section className="flex flex-col gap-5 pt-6">
       <div className="flex items-center gap-2">
         <Lock className="size-4 text-muted-foreground" aria-hidden />
-        <h1 className="text-2xl font-semibold">상세 리포트</h1>
+        <h1 className="font-serif text-[28px] leading-snug">상세 리포트</h1>
       </div>
       <ul className="flex flex-col gap-2 rounded-xl bg-card p-5 text-sm ring-1 ring-border">
         {INCLUDED.map((t) => (

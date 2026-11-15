@@ -8,30 +8,10 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PRIVACY_POINTS } from "@/components/analyze/privacy-points";
 import { AttachmentMap } from "@/components/result/attachment-map";
+import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
 import { cn } from "@/lib/utils";
 
 type Who = "나" | "상대";
-
-/** 손으로 그은 듯한 밑줄 — 살짝 흔들리는 한 획 */
-function PenUnderline() {
-  return (
-    <svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden
-      className="pointer-events-none absolute -bottom-2 left-1 h-2 w-[calc(100%-8px)] overflow-visible">
-      <path d="M2 5 C 22 2.5, 38 6.5, 60 4.2 S 98 3, 118 5.5" fill="none" stroke="var(--primary)"
-        strokeWidth={1.75} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/** 여백 메모를 말풍선 쪽으로 이어 주는 짧은 곡선 화살표 */
-function PenArrow({ flip }: { flip?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 14" aria-hidden className={cn("h-3.5 w-6 shrink-0", flip && "-scale-x-100")}>
-      <path d="M22 9 C 16 2, 9 2, 3 7 M3 7 L 8 6.2 M3 7 L 5.4 2.6" fill="none" stroke="var(--primary)"
-        strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function Bubble({ who, text, first, marked }: { who: Who; text: string; first?: boolean; marked?: boolean }) {
   const mine = who === "나";
@@ -44,15 +24,6 @@ function Bubble({ who, text, first, marked }: { who: Who; text: string; first?: 
       {text}
       {marked && <PenUnderline />}
     </p>
-  );
-}
-
-function Note({ children, flip }: { children: React.ReactNode; flip?: boolean }) {
-  return (
-    <span className={cn("flex items-center gap-1 font-serif text-[15px] leading-snug text-primary", flip && "flex-row-reverse text-right")}>
-      <PenArrow flip={flip} />
-      <span>{children}</span>
-    </span>
   );
 }
 
@@ -84,7 +55,7 @@ function AnnotatedChat() {
               )}
               <div className={cn("flex max-w-full items-center gap-2", mine && "flex-row-reverse")}>
                 <Bubble who={m.who} text={m.text} first={first} marked={!!m.note} />
-                {m.note && <Note flip={mine}>{m.note}</Note>}
+                {m.note && <PenNote flip={mine}>{m.note}</PenNote>}
               </div>
             </div>
           );
@@ -94,17 +65,6 @@ function AnnotatedChat() {
         3월부터 같은 장면이 <span className="relative mx-2 inline-block">11번<PenCircle /></span> 반복됐어요
       </p>
     </figure>
-  );
-}
-
-/** 숫자에 펜으로 두른 동그라미 */
-function PenCircle() {
-  return (
-    <svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden
-      className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 h-[calc(100%+12px)] w-[calc(100%+16px)] overflow-visible">
-      <path d="M8 18 C 6 8, 24 3, 40 4 C 56 5, 60 16, 50 23 C 40 29, 14 28, 7 21 C 4 17, 9 10, 16 8"
-        fill="none" stroke="var(--primary)" strokeWidth={1.3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
   );
 }
 

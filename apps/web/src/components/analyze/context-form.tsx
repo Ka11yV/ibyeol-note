@@ -87,7 +87,7 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
   return (
     <section className="flex flex-col gap-5 rounded-xl bg-card p-5 ring-1 ring-border">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-medium">조금만 더 알려 주세요</h2>
+        <h2 className="font-serif text-[22px]">조금만 더 알려 주세요</h2>
         <p className="text-sm text-muted-foreground">더 맞는 이야기를 드리는 데 써요.</p>
       </div>
 

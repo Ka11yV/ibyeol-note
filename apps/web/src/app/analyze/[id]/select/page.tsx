@@ -27,7 +27,7 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
       <PageShell>
         <div className="flex flex-col items-center gap-4 pt-16 text-center">
           <Lock className="size-8 text-muted-foreground" aria-hidden />
-          <h1 className="text-2xl font-semibold">대화를 다시 올려 주세요</h1>
+          <h1 className="font-serif text-[28px] leading-snug">대화를 다시 올려 주세요</h1>
           <p className="text-sm text-muted-foreground">
             원문을 저장하지 않기 때문에, 새로고침하면 올린 대화가 지워져요.
           </p>
@@ -42,7 +42,7 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
   return (
     <PageShell step="3 / 3">
       <div className="flex flex-col gap-1 pt-2">
-        <h1 className="text-2xl font-semibold leading-snug">어느 쪽이 나인가요?</h1>
+        <h1 className="font-serif text-[28px] leading-snug">어느 쪽이 나인가요?</h1>
         <p className="text-sm text-muted-foreground">
           {formatDate(parsed.range.start)} ~ {formatDate(parsed.range.end)} · 메시지 {parsed.messageCount.toLocaleString()}개
         </p>
@@ -112,7 +112,7 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
       {s.status === "selected" && s.selected && (
         <div ref={statsRef} className="flex scroll-mt-4 flex-col gap-4 pt-4">
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-medium">숫자로 본 두 사람</h2>
+            <h2 className="font-serif text-[22px]">숫자로 본 두 사람</h2>
             <p className="text-sm text-muted-foreground">AI 없이 대화 기록만으로 계산했어요. 아직 아무것도 서버로 보내지 않았어요.</p>
           </div>
           <StatsView stats={s.selected.stats} />

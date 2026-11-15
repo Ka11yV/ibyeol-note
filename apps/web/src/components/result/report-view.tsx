@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowDown, CheckCircle2, CircleSlash, Clock, Sprout } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleSlash, Clock, Sprout } from "lucide-react";
 import type { EvidenceT, ReportT } from "@/lib/analysis/schema";
 import {
   HORSEMAN_DESC, HORSEMAN_LABEL, KNAPP_STAGES, LIKELIHOOD_LABEL, PHASE_LABEL, REUNION_LABEL, REUNION_LABEL_REUNITE,
@@ -6,23 +6,15 @@ import {
 } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { AttachmentMap } from "./attachment-map";
+import { NoteSection, PenNote, PenUnderline } from "@/components/notes/pen";
 
 /*
- * 글씨 단계: 12 메타 · 14 보조 · 15 본문 · 18 섹션 제목 · 24 페이지 제목. 굵기 400/500.
+ * 글씨 단계: 12 메타 · 14 보조 · 15 본문 · 22 섹션 제목(명조) · 28 페이지 제목(명조). 굵기 400/500.
+ * "상담 노트" 방향: 섹션은 머리줄 + 왼쪽 여백 번호, 근거의 이유는 펜 메모(밑줄 + 명조 장미색).
  * 모서리: 카드 xl(14) · 안쪽 요소 lg(10). 강조색(primary)은 핵심 수치에만.
  */
 
-function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h2 className="text-lg font-medium">{title}</h2>
-        {sub && <p className="text-sm leading-6 text-muted-foreground">{sub}</p>}
-      </header>
-      {children}
-    </section>
-  );
-}
+const Section = NoteSection;
 
 function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn("flex flex-col gap-4 rounded-xl bg-card p-5 ring-1 ring-border", className)}>{children}</div>;
@@ -54,7 +46,7 @@ function Bullets({ items, className }: { items: string[]; className?: string }) 
 function EvidenceList({ items }: { items: EvidenceT[] }) {
   if (!items.length) return null;
   return (
-    <ul className="flex flex-col gap-5 border-t border-border pt-4">
+    <ul className="flex flex-col gap-6 border-t border-border pt-5">
       {items.map((e, i) => {
         const quotes = e.quotes?.length ? e.quotes : e.quote.split(" / ");   // 예전 결과는 " / "로 이어져 있다
         const mine = e.sender === "나";
@@ -69,16 +61,17 @@ function EvidenceList({ items }: { items: EvidenceT[] }) {
                 <q
                   key={j}
                   className={cn(
-                    "max-w-[85%] whitespace-pre-line rounded-lg px-3 py-2 text-[15px] leading-6 before:content-none after:content-none",
+                    "relative max-w-[85%] whitespace-pre-line rounded-lg px-3 py-2 text-[15px] leading-6 before:content-none after:content-none",
                     mine ? "bg-bubble-me" : "bg-bubble-partner",
                     j === 0 && (mine ? "rounded-tr-sm" : "rounded-tl-sm"),
                   )}
                 >
                   {q}
+                  {j === quotes.length - 1 && <PenUnderline />}
                 </q>
               ))}
             </div>
-            <p className="text-sm leading-6 text-muted-foreground">{e.why}</p>
+            <PenNote block flip={mine} className="pt-1">{e.why}</PenNote>
           </li>
         );
       })}
@@ -119,17 +112,15 @@ export function ReportView({ report }: { report: ReportT }) {
   return (
     <div className="flex flex-col gap-12">
       <Section title="분석 요약" sub="관찰한 사실을 먼저 정리하고, 그 의미를 관계 심리학 이론으로 해석했어요.">
-        <Card>
-          <Body>{report.formulation.overview}</Body>
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
-            <Label>관찰된 사실</Label>
-            <Bullets items={report.formulation.keyObservations} />
-          </div>
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
-            <Label>어떤 관점으로 봤나요</Label>
-            <Body className="text-muted-foreground">{report.formulation.theoreticalLens}</Body>
-          </div>
-        </Card>
+        <Body className="text-base leading-8">{report.formulation.overview}</Body>
+        <div className="flex flex-col gap-2">
+          <Label>관찰된 사실</Label>
+          <Bullets items={report.formulation.keyObservations} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label>어떤 관점으로 봤나요</Label>
+          <Body className="text-muted-foreground">{report.formulation.theoreticalLens}</Body>
+        </div>
       </Section>
 
       <Section title="두 사람의 애착 신호" sub="성인 애착이론의 2차원 모델(애착 불안 × 애착 회피)로 봤어요.">
@@ -141,7 +132,7 @@ export function ReportView({ report }: { report: ReportT }) {
             <Card key={k}>
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="flex items-center gap-2 text-lg font-medium">
+                  <h3 className="flex items-center gap-2 font-serif text-xl">
                     <span className={cn("size-2 rounded-full", k === "me" ? "bg-series-me" : "bg-series-partner")} aria-hidden />
                     {k === "me" ? "나" : "상대"} · {TYPE_LABEL[g.primary]} 경향
                   </h3>
@@ -219,7 +210,7 @@ export function ReportView({ report }: { report: ReportT }) {
         {report.gottman.horsemen.map((h, i) => (
           <Card key={i}>
             <div className="flex items-baseline gap-2">
-              <h3 className="text-lg font-medium">{HORSEMAN_LABEL[h.type]}</h3>
+              <h3 className="font-serif text-xl">{HORSEMAN_LABEL[h.type]}</h3>
               <span className="text-sm text-muted-foreground">{h.who} · {SEVERITY_LABEL[h.severity]}</span>
             </div>
             <Body>{h.interpretation}</Body>
@@ -240,18 +231,15 @@ export function ReportView({ report }: { report: ReportT }) {
 
       <Section title={`반복된 고리: ${report.dynamic.name}`} sub="정서중심치료(EFT)에서는 한 사람이 아니라 이 고리 자체를 문제로 봐요.">
         <Card>
-          <ol className="flex flex-col items-stretch">
+          <ol className="flex flex-col gap-2">
             {report.dynamic.cycle.map((c, i) => (
-              <li key={i} className="flex flex-col items-center">
-                <span className="flex w-full gap-3 rounded-lg bg-muted px-4 py-3 text-[15px] leading-6">
-                  <span className="shrink-0 text-muted-foreground tabular-nums">{i + 1}</span>
-                  {c}
-                </span>
-                {i < report.dynamic.cycle.length - 1 && <ArrowDown className="my-1 size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />}
+              <li key={i} className="flex items-start gap-3 text-[15px] leading-6">
+                <span className="w-4 shrink-0 pt-2 text-right font-serif tabular-nums text-muted-foreground">{i + 1}</span>
+                <span className="rounded-lg bg-muted px-3 py-2">{c}</span>
               </li>
             ))}
+            <li className="pl-7 font-serif text-[15px] text-primary">그리고 다시 1번으로</li>
           </ol>
-          <p className="-mt-1 text-center text-xs text-muted-foreground">마지막 단계가 다시 첫 단계를 불러와요</p>
           <div className="border-t border-border pt-4"><Body>{report.dynamic.description}</Body></div>
           <EvidenceList items={report.dynamic.evidence} />
         </Card>
@@ -269,7 +257,7 @@ export function ReportView({ report }: { report: ReportT }) {
               <div className="flex justify-between text-xs text-muted-foreground"><span>가까워지는 단계</span><span>멀어지는 단계</span></div>
             </div>
             <div className="flex flex-col gap-1">
-              <h3 className="text-lg font-medium">{stageIdx + 1}단계 · {stage.label}</h3>
+              <h3 className="font-serif text-xl">{stageIdx + 1}단계 · {stage.label}</h3>
               <p className="text-sm text-muted-foreground">{stage.desc}</p>
             </div>
             <Body>{report.relationshipStage.explanation}</Body>
@@ -309,7 +297,7 @@ export function ReportView({ report }: { report: ReportT }) {
         <Card>
           <div className="flex items-start gap-3">
             <RIcon className={cn("mt-0.5 size-5 shrink-0", REUNION_STYLE[reunion.tone].cls)} strokeWidth={1.5} aria-hidden />
-            <h3 className="text-lg font-medium leading-7">{reunion.title}</h3>
+            <h3 className="font-serif text-xl leading-8">{reunion.title}</h3>
           </div>
           <Body>{report.reunion.reasoning}</Body>
           {report.reunion.positiveSignals.length > 0 && (
@@ -335,11 +323,11 @@ export function ReportView({ report }: { report: ReportT }) {
           {report.actionPlan.map((a, i) => (
             <li key={a.step} className="flex gap-4">
               <div className="flex flex-col items-center">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium tabular-nums ring-1 ring-foreground/20">{a.step}</span>
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-card font-serif tabular-nums ring-1 ring-border">{a.step}</span>
                 {i < report.actionPlan.length - 1 && <span className="w-px flex-1 bg-foreground/15" aria-hidden />}
               </div>
               <div className="flex flex-col gap-1.5 pb-8">
-                <h3 className="pt-0.5 font-medium leading-6">{a.title}</h3>
+                <h3 className="pt-0.5 font-serif text-lg leading-7">{a.title}</h3>
                 <p className="text-sm text-muted-foreground">{a.timing}</p>
                 <Body>{a.detail}</Body>
                 <p className="text-sm leading-6 text-muted-foreground">왜 도움이 되나요: {a.rationale}</p>
@@ -382,12 +370,12 @@ export function ReportView({ report }: { report: ReportT }) {
 
       {report.selfGrowth.length > 0 && (
         <Section title="나를 위해 돌아볼 점" sub="누구의 잘못을 따지려는 게 아니에요.">
-          <Card><Bullets items={report.selfGrowth} /></Card>
+          <Bullets items={report.selfGrowth} />
         </Section>
       )}
 
       <Section title="이 분석의 방법과 한계">
-        <Card>
+        <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <Label>어떻게 분석했나요</Label>
             <Body className="text-muted-foreground">
@@ -395,11 +383,11 @@ export function ReportView({ report }: { report: ReportT }) {
               그 결과를 센 수치와 전체 대화 통계를 바탕으로 AI가 해석했어요. 인용된 문장은 모두 실제 대화에서 그대로 가져왔어요.
             </Body>
           </div>
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <div className="flex flex-col gap-2">
             <Label>한계</Label>
             <Bullets items={report.limitations} className="text-muted-foreground" />
           </div>
-        </Card>
+        </div>
       </Section>
     </div>
   );

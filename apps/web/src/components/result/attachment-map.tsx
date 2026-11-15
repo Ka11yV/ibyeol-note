@@ -60,9 +60,9 @@ export function AttachmentMap({ me, partner, compact = false }: { me: Dim; partn
         })}
       </svg>
       <figcaption className="flex flex-col gap-2">
-        <div className="flex justify-center gap-5 text-sm tabular-nums">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm tabular-nums">
           {points.map((p) => (
-            <span key={p.who} className="flex items-center gap-1.5">
+            <span key={p.who} className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="size-2 rounded-full" style={{ background: p.color }} aria-hidden />
               {p.who} <span className="text-muted-foreground">불안 {Math.round(p.d.anxiety * 100)} · 회피 {Math.round(p.d.avoidance * 100)}</span>
             </span>

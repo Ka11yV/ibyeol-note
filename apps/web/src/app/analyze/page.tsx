@@ -28,7 +28,7 @@ export default function AnalyzePage() {
   return (
     <PageShell step="1 / 3">
       <div className="flex flex-col gap-1 pt-2">
-        <h1 className="text-2xl font-semibold leading-snug">대화를 어떻게 가져올까요?</h1>
+        <h1 className="font-serif text-[28px] leading-snug">대화를 어떻게 가져올까요?</h1>
         <p className="text-sm text-muted-foreground">편한 방법을 골라 주세요.</p>
       </div>
 

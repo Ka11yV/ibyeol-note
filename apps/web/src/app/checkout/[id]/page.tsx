@@ -32,7 +32,7 @@ export default async function CheckoutPage({ params, searchParams }: {
     return (
       <PageShell>
         <div className="flex flex-col items-center gap-4 pt-16 text-center">
-          <h1 className="text-2xl font-semibold">분석이 끝난 뒤에 결제할 수 있어요</h1>
+          <h1 className="font-serif text-[28px] leading-snug">분석이 끝난 뒤에 결제할 수 있어요</h1>
           <Link href={resultPath(id, t)} className={buttonVariants({ size: "lg", className: "h-11 rounded-full px-6 text-[15px]" })}>결과로 돌아가기</Link>
         </div>
       </PageShell>
