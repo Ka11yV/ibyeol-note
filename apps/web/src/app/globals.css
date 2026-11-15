@@ -15,6 +15,8 @@
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --font-serif: "Gowun Batang", "AppleMyungjo", "Nanum Myeongjo", serif;
+  /* 빨간 펜 메모 전용 손글씨. 짧은 메모에만 쓴다 (긴 문단은 명조) */
+  --font-hand: "Nanum Pen Script", "Gowun Batang", serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -151,4 +153,50 @@
 @media (prefers-reduced-motion: reduce) {
   .reading-line { animation: none; }
   .reading-pen { animation: none; clip-path: none; }
+}
+
+/*
+ * 노트 종이: 이 서비스의 '한 장면'. 랜딩 첫 화면 예시와 결제 안내 예고편에만 쓴다.
+ * 줄 노트(옅은 파란 줄) + 왼쪽 여백 빨간 줄 + 종이 결(노이즈) + 낮은 그림자. 바탕·버튼은 그대로 조용히 둔다.
+ */
+.paper {
+  --rule: 32px;
+  --margin-x: 28px;
+  position: relative;
+  isolation: isolate;
+  background-color: oklch(0.993 0.006 85);
+  background-image:
+    linear-gradient(to right, transparent calc(var(--margin-x) - 1px), oklch(0.6 0.13 18 / 30%) calc(var(--margin-x) - 1px), oklch(0.6 0.13 18 / 30%) var(--margin-x), transparent var(--margin-x)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 1px), oklch(0.6 0.06 240 / 11%) calc(var(--rule) - 1px), oklch(0.6 0.06 240 / 11%) var(--rule));
+  background-position: 0 0, 0 20px;
+  box-shadow:
+    0 1px 1px oklch(0.25 0.012 50 / 6%),
+    0 2px 6px -2px oklch(0.25 0.012 50 / 8%),
+    0 18px 40px -18px oklch(0.25 0.012 50 / 28%);
+}
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.3  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@media (min-width: 640px) { .paper { --margin-x: 44px; } }
+
+/* 종이를 붙인 마스킹테이프 (끝이 살짝 뜯긴 모양) */
+.tape {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 104px;
+  height: 28px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: oklch(0.9 0.035 80 / 72%);
+  box-shadow: 0 1px 2px oklch(0.25 0.012 50 / 10%);
+  clip-path: polygon(3% 0, 97% 4%, 100% 22%, 98% 45%, 100% 70%, 97% 100%, 2% 96%, 0 75%, 3% 50%, 0 25%);
 }

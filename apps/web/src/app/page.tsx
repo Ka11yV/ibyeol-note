@@ -37,10 +37,11 @@ const CHAT: { who: Who; text: string; note?: string }[] = [
 
 function AnnotatedChat() {
   return (
-    <figure className="flex flex-col gap-5 rounded-2xl bg-muted/70 p-5 sm:p-6">
-      <figcaption className="flex justify-between text-xs text-muted-foreground">
+    <figure className="paper relative mt-4 flex flex-col gap-5 rounded-[4px] py-7 pl-[calc(var(--margin-x)+16px)] pr-5 md:-rotate-[1.2deg] sm:pr-7">
+      <span className="tape" aria-hidden />
+      <figcaption className="flex items-baseline justify-between text-xs text-muted-foreground">
         <span>예시 · 지어낸 대화</span>
-        <span className="tabular-nums">3월 14일 밤</span>
+        <span className="font-hand text-xl leading-none text-foreground/70">3월 14일 밤</span>
       </figcaption>
       <div className="flex flex-col gap-1.5">
         {CHAT.map((m, i) => {
@@ -62,7 +63,7 @@ function AnnotatedChat() {
           );
         })}
       </div>
-      <p className="border-t border-foreground/10 pt-4 font-serif text-[15px] leading-7 text-primary">
+      <p className="pt-2 font-hand text-[26px] leading-8 text-primary">
         3월부터 같은 장면이 <span className="relative mx-2 inline-block">11번<PenCircle /></span> 반복됐어요
       </p>
     </figure>
@@ -74,13 +75,13 @@ const LOOP = ["연락이 뜸해짐", "상대가 마음을 확인하려 함", "�
 /** 노트 한 장: 왼쪽 여백에 번호와 제목, 오른쪽에 내용 */
 function NoteRow({ n, title, lead, children }: { n: number; title: string; lead: string; children?: React.ReactNode }) {
   return (
-    <li className="grid gap-4 border-t border-border py-8 md:grid-cols-[200px_1fr] md:gap-10">
+    <li className="grid gap-4 border-t border-border py-10 md:grid-cols-[200px_1fr] md:gap-10 md:py-14">
       <div className="flex items-baseline gap-3 md:flex-col md:gap-1">
-        <span className="font-serif text-lg tabular-nums text-muted-foreground">{n}</span>
-        <h3 className="font-serif text-xl leading-snug">{title}</h3>
+        <span className="font-serif text-2xl leading-none tabular-nums text-primary">{n}</span>
+        <h3 className="font-serif text-2xl leading-snug md:text-[28px]">{title}</h3>
       </div>
       <div className="flex flex-col gap-5">
-        <p className="text-base leading-7 text-secondary-foreground">{lead}</p>
+        <p className="text-base leading-7 text-secondary-foreground md:text-[17px] md:leading-8">{lead}</p>
         {children}
       </div>
     </li>
@@ -92,7 +93,7 @@ const startButton = buttonVariants({ size: "lg", className: "h-12 rounded-full p
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 md:px-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col overflow-x-clip px-5 md:px-8">
       <header className="flex items-center justify-between py-5">
         <span className="font-serif text-lg">이별노트</span>
         <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
@@ -106,9 +107,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         )}
 
         {/* 첫 화면: 왼쪽 글, 오른쪽 밑줄 그은 대화 (모바일은 위아래) */}
-        <section className="grid items-center gap-10 pb-16 pt-6 md:min-h-[min(calc(100dvh-72px),720px)] md:grid-cols-[1fr_1.05fr] md:gap-14 md:py-12">
+        <section className="grid items-center gap-12 pb-20 pt-6 md:min-h-[min(calc(100dvh-72px),760px)] md:grid-cols-[1.05fr_1fr] md:gap-16 md:py-12">
           <div className="flex flex-col gap-6">
-            <h1 className="font-serif text-[34px] leading-[1.3] md:text-5xl md:leading-[1.25]">
+            <h1 className="font-serif text-[40px] leading-[1.22] tracking-[-0.01em] md:text-[64px] md:leading-[1.15]">
               그때 그 대화,
               <br />
               다시 읽어 볼까요
@@ -128,7 +129,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         {/* 노트에 적히는 것 */}
         <section id="notes" className="scroll-mt-6">
-          <h2 className="pb-6 font-serif text-2xl md:text-3xl">노트에는 이런 게 적혀요</h2>
+          <h2 className="pb-8 font-serif text-[30px] leading-snug md:text-[40px]">노트에는 이런 게 적혀요</h2>
           <ol>
             <NoteRow n={1} title="두 사람의 자리" lead="버림받을까 걱정하는 마음(불안)과 가까워지면 불편한 마음(회피), 두 축 위에서 각자 어디쯤 서 있는지 짚어요.">
               <div className="max-w-[340px]">
@@ -183,7 +184,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         {/* 마무리 */}
         <section className="mt-20 flex flex-col items-start gap-5 rounded-2xl bg-muted/70 p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <div className="flex flex-col gap-2">
-            <p className="font-serif text-2xl leading-snug">준비물은 카톡 대화 파일 하나예요</p>
+            <p className="font-serif text-[26px] leading-snug md:text-[30px]">준비물은 카톡 대화 파일 하나예요</p>
             <p className="text-[15px] leading-6 text-muted-foreground">
               대화방 설정에서 대화 내보내기 후 여기에 올리면 돼요. 2분쯤 걸려요.
             </p>

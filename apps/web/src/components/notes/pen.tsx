@@ -10,7 +10,7 @@ export function PenUnderline({ className }: { className?: string }) {
     <svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden
       className={cn("pointer-events-none absolute -bottom-2 left-1 h-2 w-[calc(100%-8px)] overflow-visible", className)}>
       <path d="M2 5 C 22 2.5, 38 6.5, 60 4.2 S 98 3, 118 5.5" fill="none" stroke="var(--primary)"
-        strokeWidth={1.75} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        strokeWidth={2.2} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -31,12 +31,12 @@ export function PenCircle() {
     <svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden
       className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 h-[calc(100%+12px)] w-[calc(100%+16px)] overflow-visible">
       <path d="M8 18 C 6 8, 24 3, 40 4 C 56 5, 60 16, 50 23 C 40 29, 14 28, 7 21 C 4 17, 9 10, 16 8"
-        fill="none" stroke="var(--primary)" strokeWidth={1.3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        fill="none" stroke="var(--primary)" strokeWidth={1.8} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
 
-/** 여백 메모: 명조, 장미색. 짧은 이름표(inline) 또는 문단(block) */
+/** 여백 메모: 장미색. 짧은 이름표(inline)는 손글씨, 문단(block)은 읽기 편하게 명조 */
 export function PenNote({ children, flip, block, className }: {
   children: React.ReactNode; flip?: boolean; block?: boolean; className?: string;
 }) {
@@ -49,7 +49,7 @@ export function PenNote({ children, flip, block, className }: {
     );
   }
   return (
-    <span className={cn("flex items-center gap-1 font-serif text-[15px] leading-snug text-primary", flip && "flex-row-reverse text-right", className)}>
+    <span className={cn("flex items-center gap-1 font-hand text-[21px] leading-none text-primary", flip && "flex-row-reverse text-right", className)}>
       <PenArrow flip={flip} />
       <span>{children}</span>
     </span>

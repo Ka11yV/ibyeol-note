@@ -58,7 +58,8 @@ export function Paywall({ id, token, teaser, goal, preview }: {
       </div>
 
       {preview && (
-        <div className="flex flex-col gap-5 rounded-xl bg-muted/70 p-4 sm:p-5">
+        <div className="paper relative mt-3 flex flex-col gap-5 rounded-[4px] py-7 pl-[calc(var(--margin-x)+14px)] pr-5 sm:pr-6">
+          <span className="tape" aria-hidden />
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">두 사람이 되풀이한 고리</span>
             <p className="font-serif text-xl text-primary">{preview.cycleName}</p>
@@ -82,7 +83,7 @@ export function Paywall({ id, token, teaser, goal, preview }: {
 
           {preview.quote && (
             <div className="flex flex-col gap-2">
-              <span className="font-serif text-sm text-primary">
+              <span className="font-hand text-[23px] leading-none text-primary">
                 {preview.quote.sender === "상대" ? "이 말 아래에 있었을 상대의 마음" : "이 말에 담긴 마음"}
               </span>
               {preview.readingLead ? (
