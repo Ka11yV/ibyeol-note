@@ -10,12 +10,12 @@ import { Progress } from "@/components/ui/progress";
 import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
 import { cn } from "@/lib/utils";
 
-// 실제 메뉴 이름은 최신 카톡 앱으로 확인 후 반영 (명세 6번)
+// 아이폰 카톡의 '텍스트 메시지만 보내기'는 파일 저장 없이 바로 메일 작성으로 이어진다 (2026-11 실제 화면 확인).
+// 그래서 아이폰은 메일 방식이 더 쉽고, 파일로 올리려면 내 메일로 보낸 뒤 첨부를 저장해야 한다.
 const IOS_STEPS = [
-  "카톡 대화방을 열어요",
-  "오른쪽 위 ☰ 메뉴 → 설정(톱니바퀴)",
-  "대화 내용 내보내기 → 텍스트만 보내기",
-  "'파일에 저장'을 고른 뒤 여기서 그 파일을 선택해요",
+  "카톡 대화방 오른쪽 위 ☰ 메뉴 → 톱니바퀴(설정) → 대화 내용 내보내기",
+  "'텍스트 메시지만 보내기'를 누르면 메일 작성 화면이 열려요. 받는 사람에 내 이메일을 넣고 보내요",
+  "받은 메일의 첨부 파일을 길게 눌러 '파일에 저장'을 고르고, 여기서 그 파일을 선택해요",
 ];
 
 export default function UploadPage() {
@@ -25,8 +25,8 @@ export default function UploadPage() {
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
-    if (!s.consented) router.replace("/analyze");
-  }, [s.consented, router]);
+    if (!localAnalysis.hasConsent()) router.replace("/analyze");
+  }, [router]);
 
   useEffect(() => {
     if (s.status === "parsed" && s.id) router.push(`/analyze/${s.id}/select`);

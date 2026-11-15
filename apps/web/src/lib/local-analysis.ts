@@ -28,7 +28,24 @@ const initial: LocalState = {
   parsed: null, me: null, selected: null, error: null, resume: null,
 };
 
-let state: LocalState = initial;
+/*
+ * 동의와 '결제 후 다시 올리기' 정보는 탭 안에서 유지한다(sessionStorage, 대화 내용 아님).
+ * 화면을 옮길 때 페이지가 통째로 다시 열리면(새 버전 배포 직후, 일부 휴대폰 브라우저) 메모리 상태가 사라져
+ * 동의 화면으로 되돌아가는 문제가 있었다. 파싱한 대화는 지금처럼 메모리에만 둔다.
+ */
+const CONSENT_KEY = "ibyeolnote:consent";
+const RESUME_KEY = "ibyeolnote:resume";
+const session = {
+  get(k: string): string | null { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k: string, v: string | null) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* 저장소 차단 */ } },
+};
+const readResume = (): LocalState["resume"] => {
+  try { return JSON.parse(session.get(RESUME_KEY) ?? "null"); } catch { return null; }
+};
+
+let state: LocalState = typeof window === "undefined"
+  ? initial
+  : { ...initial, consented: session.get(CONSENT_KEY) === "1", resume: readResume() };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<LocalState>) => {
   state = { ...state, ...patch };
@@ -55,9 +72,18 @@ const send = (req: WorkerRequest) => getWorker().postMessage(req);
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 export const localAnalysis = {
-  setConsent(consented: boolean) { set({ consented }); },
+  setConsent(consented: boolean) {
+    session.set(CONSENT_KEY, consented ? "1" : null);
+    set({ consented });
+  },
 
-  setResume(resume: { id: string; token: string } | null) { set({ resume }); },
+  /** 화면 진입 시 동의 여부 (첫 렌더의 서버 스냅샷과 무관하게 실제 상태를 본다) */
+  hasConsent(): boolean { return state.consented || session.get(CONSENT_KEY) === "1"; },
+
+  setResume(resume: { id: string; token: string } | null) {
+    session.set(RESUME_KEY, resume ? JSON.stringify(resume) : null);
+    set({ resume });
+  },
 
   parseFile(file: File) {
     if (file.size > MAX_FILE_BYTES) {

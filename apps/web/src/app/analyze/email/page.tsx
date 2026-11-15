@@ -44,7 +44,7 @@ export default function EmailPage() {
   const [now, setNow] = useState(() => Date.now());
   const started = useRef(false);
 
-  useEffect(() => { if (!s.consented) router.replace("/analyze"); }, [s.consented, router]);
+  useEffect(() => { if (!localAnalysis.hasConsent()) router.replace("/analyze"); }, [router]);
   // 받은 파일을 이 기기에서 다 읽으면 업로드 방식과 같은 '나 고르기' 화면으로
   useEffect(() => { if (s.status === "parsed" && s.id) router.push(`/analyze/${s.id}/select`); }, [s.status, s.id, router]);
 
@@ -67,11 +67,11 @@ export default function EmailPage() {
   }, []);
 
   useEffect(() => {
-    if (!s.consented || started.current) return;
+    if (!localAnalysis.hasConsent() || started.current) return;
     started.current = true;
     const saved = loadInbox();
     if (saved) { setInbox(saved); setPhase("waiting"); } else void create();
-  }, [s.consented, create]);
+  }, [create]);
 
   // 도착 확인 (2초마다)
   useEffect(() => {
