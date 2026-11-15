@@ -8,6 +8,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PRIVACY_POINTS } from "@/components/analyze/privacy-points";
 import { AttachmentMap } from "@/components/result/attachment-map";
+import { SiteFooter } from "@/components/legal/site-footer";
 import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
 import { cn } from "@/lib/utils";
 
@@ -91,7 +92,7 @@ const startButton = buttonVariants({ size: "lg", className: "h-12 rounded-full p
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 pb-16 md:px-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 md:px-8">
       <header className="flex items-center justify-between py-5">
         <span className="font-serif text-lg">다시, 우리</span>
         <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
@@ -189,6 +190,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           진단이나 상담을 대신하지 않아요. 주고받은 대화에서 보이는 경향을 정리한 거라, 대화 밖의 사정은 담기지 않아요.
         </p>
       </main>
+      <div className="mt-16"><SiteFooter /></div>
     </div>
   );
 }

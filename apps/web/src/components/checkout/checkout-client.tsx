@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { PaddleClientConfig } from "@/lib/payments/paddle-config";
+import { REFUND_DAYS } from "@/lib/operator";
 import { resultPath } from "@/lib/recent-path";
 
 const INCLUDED = [
@@ -163,7 +164,10 @@ export function CheckoutClient({ id, token, config, countryCode }: {
         결제하고 리포트 보기
       </Button>
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        결제는 Paddle 이 처리해요(판매자: Paddle). 결제가 확인되면 바로 상세 분석을 시작해서 1~2분 안에 리포트가 완성돼요.
+        결제는 Paddle.com이 판매자(Merchant of Record)로 처리해요. 결제가 확인되면 바로 상세 분석을 시작해서 1~2분 안에 리포트가 완성돼요.
+        <br />
+        결제하면 <Link href="/terms" target="_blank" className="underline underline-offset-4">이용약관</Link>과{" "}
+        <Link href="/refund" target="_blank" className="underline underline-offset-4">환불 정책</Link>에 동의하는 것으로 봐요. {REFUND_DAYS}일 안에는 이유와 관계없이 환불받을 수 있어요.
         {config.environment === "sandbox" && <><br />테스트 환경이에요. 실제로 청구되지 않아요.</>}
       </p>
       <Link href={resultPath(id, token)} className="text-center text-sm text-muted-foreground underline underline-offset-4">결과로 돌아가기</Link>

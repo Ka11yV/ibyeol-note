@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FileText, Mail } from "lucide-react";
@@ -81,6 +82,8 @@ export default function AnalyzePage() {
         <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
         <span className="text-sm leading-relaxed">
           대화 상대의 개인정보가 포함되며, 분석 목적 외에는 사용하지 않고 원문은 저장하지 않음에 동의합니다.
+          분석을 위해 가린 대화 일부가 국외(OpenAI, 미국)로 전송돼요.{" "}
+          <Link href="/privacy" target="_blank" className="underline underline-offset-4" onClick={(e) => e.stopPropagation()}>개인정보처리방침</Link>
         </span>
       </label>
 
