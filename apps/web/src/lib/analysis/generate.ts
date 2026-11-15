@@ -278,7 +278,7 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
       continue;
     }
     const { dimensions, preview, ...rest } = parsed.value;
-    const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: preview.hooks } });
+    const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: [...preview.hooks, preview.reading] } });
     if (issues.length && attempt < MAX_SUMMARY_ATTEMPTS) {
       failures.push(...issues.map((i) => `summary:${i}`));
       turns.push(
@@ -295,7 +295,8 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
       dimensions,
       mode: req.userContext?.goal === "reunite" ? "reunite" : "default",
       ...(req.userContext?.goal ? { goal: req.userContext.goal } : {}),
-      preview: { cycleName: preview.cycleName.trim(), quote: resolveQuote(preview.quoteId, transcript), hooks: preview.hooks },
+      preview: { cycleName: preview.cycleName.trim(), quote: resolveQuote(preview.quoteId, transcript), hooks: preview.hooks,
+        ...(preview.reading?.trim() ? { reading: preview.reading.trim() } : {}) },
     };
     return { summary, safetyFlag, meta: { attempts: attempt, failures } };
   }

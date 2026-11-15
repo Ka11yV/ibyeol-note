@@ -121,7 +121,8 @@ const Dimensions = z.object({
 /** 결제 안내에 보여 줄 '잠긴 내용의 예고편' (무료 요약과 같은 호출에서 만든다) */
 const PreviewLLM = z.object({
   cycleName: z.string().describe("두 사람이 되풀이한 갈등 고리의 짧은 이름, 6~16자, 띄어 쓴 구 (예: 확인할수록 멀어지는 고리)"),
-  quoteId: z.string().describe("이 관계의 패턴이 가장 잘 드러나는 메시지 번호 하나 (예: m12). <transcript>에 있는 번호만"),
+  quoteId: z.string().describe("상대의 속마음이 가장 잘 비치는 '상대' 메시지 번호 하나 (예: m12). <transcript>에 있는 번호만"),
+  reading: z.string().describe("그 메시지를 보낸 사람이 그때 느꼈을 마음을 3문장으로 읽은 해석. 겉으로 한 말과 그 아래 마음을 구분해서"),
   hooks: z.array(z.string()).length(3).describe("상세 리포트에서 풀어 줄 질문 3개. 이 대화에 맞춘 구체적 질문, 답은 쓰지 않음"),
 });
 
@@ -162,7 +163,13 @@ type DimsT = z.infer<typeof Dimensions>;
 /** DB에 저장하는 요약. 결제 전 화면에 쓸 두 축과 분석 방향을 함께 둔다 (예전 결과에는 없음) */
 export type Goal = "reunite" | "understand" | "move_on";
 /** 결제 안내용 예고편. quote는 메시지 번호를 실제 문장으로 바꾼 것 (리포트의 근거 인용과 같은 수준) */
-export interface PreviewT { cycleName: string; quote: { text: string; sender: "나" | "상대" } | null; hooks: string[] }
+export interface PreviewT {
+  cycleName: string; quote: { text: string; sender: "나" | "상대" } | null; hooks: string[];
+  /** 그 말에 담긴 마음 해석. 저장은 전체, 결제 전 화면에는 앞부분만 보낸다 (view-state의 readingLead) */
+  reading?: string;
+  /** 화면용: 해석의 앞부분 (문장 중간에서 끊김). 서버가 만든다 */
+  readingLead?: string;
+}
 export type StoredSummaryT = SummaryT & {
   dimensions?: { me: DimsT; partner: DimsT };
   mode?: "reunite" | "default";

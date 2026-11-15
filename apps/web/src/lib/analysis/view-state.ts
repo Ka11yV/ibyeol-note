@@ -67,7 +67,32 @@ export function deriveView(row: {
     report,
     dimensions: reportDims ?? summaryDims ?? null,
     reuniteMode: (storedReport?.mode ?? mode) === "reunite",
-    preview: reportState === "locked" ? preview ?? null : null,
+    preview: reportState === "locked" && preview ? lockPreview(preview) : null,
     goal: goal ?? (mode === "reunite" ? "reunite" : null),
   };
+}
+
+/**
+ * 결제 전 화면에 보낼 예고편: 해석(reading)은 첫 문장과 둘째 문장의 앞 일부만 남기고 나머지는 보내지 않는다.
+ * (흐리게 깔아 두면 페이지 소스에서 다 읽히므로, 자른 글만 보낸다)
+ */
+export function lockPreview(p: PreviewT): PreviewT {
+  const { reading, ...rest } = p;
+  if (!reading) return rest;
+  return { ...rest, readingLead: readingLead(reading) };
+}
+
+export function readingLead(text: string): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  const end = t.search(/[.?!。](\s|$)/);
+  const first = end >= 0 ? t.slice(0, end + 1) : t;
+  const after = end >= 0 ? t.slice(end + 1).trim() : "";
+  // 첫 문장이 너무 길면 그 안에서 자른다
+  if (!after || first.length > 90) return cutAtSpace(first, Math.min(first.length - 1, 70));
+  return `${first} ${cutAtSpace(after, Math.min(after.length - 1, Math.max(12, Math.round(after.length * 0.3))))}`;
+}
+
+function cutAtSpace(s: string, n: number): string {
+  const i = s.lastIndexOf(" ", n);
+  return s.slice(0, i > n * 0.5 ? i : n).replace(/[,\s]+$/, "");
 }

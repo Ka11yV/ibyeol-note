@@ -97,7 +97,7 @@ export default async function ResultPage({ params, searchParams }: {
           {view.report && <ReportView report={view.report} />}
           {/* 휴대폰: 결제 안내를 지나 내려가면 아래에 버튼 고정. 위기 신호가 있는 대화에서는 결제를 재촉하지 않는다 */}
           {view.reportState === "locked" && !view.safetyFlag && (
-            <StickyCta href={`/checkout/${view.id}?t=${encodeURIComponent(t)}`} label={`${PRICE_LABEL} · 상세 리포트 열기`} />
+            <StickyCta href={`/checkout/${view.id}?t=${encodeURIComponent(t)}`} label={`${PRICE_LABEL} · 이어서 읽기`} />
           )}
 
           {view.stats && (

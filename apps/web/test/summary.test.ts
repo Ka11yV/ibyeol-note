@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AnalysisFailedError, generateSummary, type CallModel } from "../src/lib/analysis/generate";
 import type { ReportT, StoredSummaryT } from "../src/lib/analysis/schema";
-import { deriveView } from "../src/lib/analysis/view-state";
+import { deriveView, lockPreview, readingLead } from "../src/lib/analysis/view-state";
 import { request } from "./fixtures";
 
 const summaryOut = (over: Record<string, unknown> = {}) => ({
@@ -11,7 +11,7 @@ const summaryOut = (over: Record<string, unknown> = {}) => ({
   keyFindings: ["상대가 먼저 말을 건 비율이 64%였어요.", "답장 간격이 점점 길어졌어요.", "갈등 뒤 회복 시도가 있었어요."],
   teaser: "상세 리포트에서는 근거가 된 실제 대화와 반복된 고리를 볼 수 있어요.",
   dimensions: { me: { anxiety: 0.3, avoidance: 0.7 }, partner: { anxiety: 0.8, avoidance: 0.3 } },
-  preview: { cycleName: " 확인할수록 멀어지는 고리 ", quoteId: "m3", hooks: ["질문 1?", "질문 2?", "질문 3?"] },
+  preview: { cycleName: " 확인할수록 멀어지는 고리 ", quoteId: "m3", hooks: ["질문 1?", "질문 2?", "질문 3?"], reading: "해석 첫 문장이에요. 둘째 문장이에요." },
   ...over,
 });
 const ok = (o: unknown) => ({ ok: true as const, text: JSON.stringify(o) });
@@ -35,14 +35,15 @@ describe("generateSummary (결제 전 무료 요약)", () => {
       cycleName: "확인할수록 멀어지는 고리",
       quote: { text: "서운하다 진짜\n나만 연락하는 것 같아", sender: "나" },
       hooks: ["질문 1?", "질문 2?", "질문 3?"],
+      reading: "해석 첫 문장이에요. 둘째 문장이에요.",
     });
-    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m99", hooks: ["a?", "b?", "c?"] } });
+    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m99", hooks: ["a?", "b?", "c?"], reading: "r." } });
     const r2 = await generateSummary(request(), vi.fn<CallModel>(async () => ok(bad)));
     expect(r2.summary.preview?.quote).toBeNull();
   });
 
   it("예고편 문장도 검사 (작업 용어)", async () => {
-    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m3", hooks: ["전사본에서 보인 장면은?", "b?", "c?"] } });
+    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m3", hooks: ["전사본에서 보인 장면은?", "b?", "c?"], reading: "r." } });
     const f = vi.fn<CallModel>().mockResolvedValueOnce(ok(bad)).mockResolvedValueOnce(ok(summaryOut()));
     const r = await generateSummary(request(), f);
     expect(r.meta.failures).toEqual(["summary:jargon"]);
@@ -133,5 +134,20 @@ describe("멈춘 분석 (analyzing_since)", () => {
   });
   it("시각이 비어 있는 '분석 중'(이 칸이 생기기 전 행)도 멈춘 것으로", () => {
     expect(deriveView({ status: "analyzing", isPaid: true, summary, report: null, analyzingSince: null }, NOW).reportState).toBe("failed");
+  });
+});
+
+describe("예고편 해석 자르기", () => {
+  const reading = "상대는 '알겠어'라고만 짧게 답했어요. 하지만 그 짧은 답 아래에는 더 다투면 정말 끝날까 봐 한 발 물러서고 싶은 마음이 있었을 수 있어요. 지친 것과 식은 것은 다른 이야기예요.";
+  it("첫 문장은 다 보여 주고 둘째 문장은 중간에서 끊는다", () => {
+    const lead = readingLead(reading);
+    expect(lead.startsWith("상대는 '알겠어'라고만 짧게 답했어요. 하지만")).toBe(true);
+    expect(lead.length).toBeLessThan(reading.length * 0.6);
+    expect(lead).not.toContain("지친 것과");
+  });
+  it("결제 전 화면에는 전체 해석을 보내지 않는다", () => {
+    const p = lockPreview({ cycleName: "c", quote: null, hooks: [], reading });
+    expect(p).not.toHaveProperty("reading");
+    expect(p.readingLead).toBeTruthy();
   });
 });

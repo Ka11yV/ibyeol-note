@@ -54,7 +54,7 @@ export function Paywall({ id, token, teaser, goal, preview }: {
           <Lock className="size-3.5" strokeWidth={1.5} aria-hidden />상세 리포트
         </span>
         <h2 className="font-serif text-[24px] leading-snug">{copy.title}</h2>
-        <p className="text-[15px] leading-7 text-secondary-foreground">{teaser}</p>
+        {!preview?.readingLead && <p className="text-[15px] leading-7 text-secondary-foreground">{teaser}</p>}
       </div>
 
       {preview && (
@@ -68,7 +68,7 @@ export function Paywall({ id, token, teaser, goal, preview }: {
             <div className={cn("flex flex-col gap-2", preview.quote.sender === "나" ? "items-end" : "items-start")}>
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className={cn("size-1.5 rounded-full", preview.quote.sender === "나" ? "bg-series-me" : "bg-series-partner")} aria-hidden />
-                {preview.quote.sender} · 실제 대화에서
+                {preview.quote.sender === "상대" ? "상대가 보낸 말" : "내가 보낸 말"} · 실제 대화에서
               </span>
               <p className={cn(
                 "relative max-w-[85%] rounded-lg px-3 py-2 text-[15px] leading-6",
@@ -77,13 +77,27 @@ export function Paywall({ id, token, teaser, goal, preview }: {
                 {preview.quote.text}
                 <PenUnderline />
               </p>
-              <div className="flex w-full max-w-[85%] items-start gap-2 pt-2">
-                <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
-                <span className="flex flex-1 flex-col gap-2">
-                  <span className="font-serif text-sm text-primary">이 말에 담긴 마음</span>
-                  <Bars widths={["100%", "72%"]} />
-                </span>
-              </div>
+            </div>
+          )}
+
+          {preview.quote && (
+            <div className="flex flex-col gap-2">
+              <span className="font-serif text-sm text-primary">
+                {preview.quote.sender === "상대" ? "이 말 아래에 있었을 상대의 마음" : "이 말에 담긴 마음"}
+              </span>
+              {preview.readingLead ? (
+                <p className="relative text-[15px] leading-7">
+                  {preview.readingLead}
+                  {/* 문장이 끊긴 자리: 실제 글은 서버에서 잘라 보내지 않았다 */}
+                  <span className="text-muted-foreground"> …</span>
+                </p>
+              ) : (
+                <Bars widths={["100%", "72%"]} />
+              )}
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Lock className="size-3.5" strokeWidth={1.5} aria-hidden />
+                이어지는 해석과 근거가 된 다른 대화는 상세 리포트에 있어요
+              </span>
             </div>
           )}
 
@@ -114,7 +128,7 @@ export function Paywall({ id, token, teaser, goal, preview }: {
 
       <div className="flex flex-col gap-2">
         <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
-          {PRICE_LABEL} · 상세 리포트 열기
+          {PRICE_LABEL} · 이어서 읽기
         </Link>
         <Link href="/sample" target="_blank" className="py-1 text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           상세 리포트 예시 먼저 보기
