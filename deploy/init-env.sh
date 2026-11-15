@@ -26,7 +26,7 @@ ssh "$HOST" "mkdir -p ~/ibyeolnote && test ! -f ~/ibyeolnote/app.env" || { echo 
   echo "REPORT_PRICE_KRW=9900"
   echo "INBOX_DOMAIN="
   echo "RATE_LIMIT_PER_HOUR=3"
-  echo "RATE_LIMIT_PER_DAY=10"
+  echo "RATE_LIMIT_PER_DAY=3"
   echo "DAILY_ANALYSIS_CAP=300"
 } | ssh "$HOST" "umask 077 && cat > ~/ibyeolnote/app.env && cd ~/ibyeolnote && {
   echo \"CRON_SECRET=\$(openssl rand -base64 36 | tr -d '\n/+=')\"

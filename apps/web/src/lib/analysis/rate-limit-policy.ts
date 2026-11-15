@@ -21,7 +21,7 @@ const int = (v: string | undefined, d: number) => {
 export function limitsFromEnv(env: Record<string, string | undefined> = process.env): RateLimits {
   return {
     perHour: int(env.RATE_LIMIT_PER_HOUR, 3),
-    perDay: int(env.RATE_LIMIT_PER_DAY, 10),
+    perDay: int(env.RATE_LIMIT_PER_DAY, 3),
     dailyCap: int(env.DAILY_ANALYSIS_CAP, 300),
   };
 }

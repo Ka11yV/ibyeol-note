@@ -1,7 +1,8 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { AnalyzeRequestSchema } from "@/lib/analysis/schema";
 import { clientIp } from "@/lib/analysis/rate-limit-policy";
-import { createAnalysis, runSummary } from "@/lib/server/analyses";
+import { createAnalysis, reuseByFingerprint, runSummary } from "@/lib/server/analyses";
+import { chatFingerprint } from "@/lib/server/fingerprint";
 import { checkRateLimit, hashIp } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -27,6 +28,11 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    // 같은 대화(같은 '나')는 새로 분석하지 않고 이전 결과로 — 횟수 제한에도 세지 않는다
+    const fingerprint = chatFingerprint(parsed.data);
+    const reused = await reuseByFingerprint(fingerprint);
+    if (reused) return NextResponse.json({ ...reused, reused: true }, { status: 200 });
+
     const ipHash = hashIp(clientIp(request.headers));
     const decision = await checkRateLimit(ipHash);
     if (!decision.allowed) {
@@ -36,7 +42,7 @@ export async function POST(request: NextRequest) {
         { status: 429, headers: { "Retry-After": String(decision.retryAfterSec) } },
       );
     }
-    const { id, token } = await createAnalysis(parsed.data, ipHash);
+    const { id, token } = await createAnalysis(parsed.data, ipHash, fingerprint);
     after(() => runSummary(id, parsed.data));   // 결제 전에는 무료 요약만 (상세 분석은 결제 후 /report)
     return NextResponse.json({ id, token }, { status: 202 });
   } catch (e) {

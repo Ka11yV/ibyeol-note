@@ -20,8 +20,9 @@ describe("decideRateLimit", () => {
 
 describe("limitsFromEnv", () => {
   it("값이 없거나 이상하면 기본값", () => {
-    expect(limitsFromEnv({})).toEqual(L);
-    expect(limitsFromEnv({ RATE_LIMIT_PER_HOUR: "abc", RATE_LIMIT_PER_DAY: "-1", DAILY_ANALYSIS_CAP: "50" })).toEqual({ ...L, dailyCap: 50 });
+    const D = { perHour: 3, perDay: 3, dailyCap: 300 };   // 새 대화 분석은 IP당 하루 3번
+    expect(limitsFromEnv({})).toEqual(D);
+    expect(limitsFromEnv({ RATE_LIMIT_PER_HOUR: "abc", RATE_LIMIT_PER_DAY: "-1", DAILY_ANALYSIS_CAP: "50" })).toEqual({ ...D, dailyCap: 50 });
   });
 });
 

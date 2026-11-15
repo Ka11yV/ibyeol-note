@@ -35,9 +35,9 @@ export const metadata: Metadata = {
 const COL = "md:pl-[220px]";
 
 export default async function ResultPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; again?: string }>;
 }) {
-  const [{ id }, { t }] = await Promise.all([params, searchParams]);
+  const [{ id }, { t, again }] = await Promise.all([params, searchParams]);
   const view = await getAnalysisView(id, t ?? null);
   if (!view || !t) notFound();
 
@@ -53,6 +53,13 @@ export default async function ResultPage({ params, searchParams }: {
     <PageShell wide>
       <RememberRecent id={view.id} token={t} createdAt={view.createdAt} />
       {view.safetyFlag && <div className={COL}><SafetyBanner /></div>}
+      {again && (
+        <div className={COL}>
+          <p role="status" className="rounded-xl bg-muted/70 px-4 py-3 text-[15px] leading-7">
+            이 대화는 이전에 분석한 적이 있어서 그 결과를 열었어요. 새 링크가 만들어져서, 예전에 저장한 링크는 더 이상 열리지 않아요.
+          </p>
+        </div>
+      )}
 
       {(view.status === "analyzing" || view.status === "pending") && (
         <div className="mx-auto flex w-full max-w-md flex-col items-center gap-2 pt-12 text-center">

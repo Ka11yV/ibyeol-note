@@ -34,17 +34,42 @@ export interface AnalysisView {
   expiresAt: string;
 }
 
-export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string): Promise<{ id: string; token: string }> {
+export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, fingerprint: string | null = null): Promise<{ id: string; token: string }> {
   const { token, hash } = newAccessToken();
-  const { data, error } = await db()
-    .from("analyses")
-    .insert({
-      token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: "upload", stats: req.stats,
-      safety_flag: req.clientSafetyFlag, client_ip_hash: clientIpHash,
-    })
-    .select("id")
-    .single();
+  const row = {
+    token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: "upload", stats: req.stats,
+    safety_flag: req.clientSafetyFlag, client_ip_hash: clientIpHash,
+  };
+  let { data, error } = await db().from("analyses")
+    .insert(fingerprint ? { ...row, chat_fingerprint: fingerprint } : row).select("id").single();
+  // 지문 칸이 아직 없으면(마이그레이션 0007 전) 지문 없이 저장한다
+  if (error && fingerprint && (error.code === "PGRST204" || error.code === "42703")) {
+    ({ data, error } = await db().from("analyses").insert(row).select("id").single());
+  }
   if (error || !data) throw new Error(`insert failed: ${error?.code ?? "unknown"}`);
+  return { id: data.id as string, token };
+}
+
+/**
+ * 같은 대화로 이미 만든 결과가 있으면(만료·삭제·실패 제외) 그 결과를 연다.
+ * 토큰은 해시만 저장하므로 예전 토큰을 돌려줄 수 없어 새 토큰을 발급한다 → 예전 링크는 더 이상 열리지 않는다.
+ * 지문 칸이 아직 없으면(마이그레이션 전) null을 돌려 평소처럼 새로 분석한다.
+ */
+export async function reuseByFingerprint(fingerprint: string): Promise<{ id: string; token: string } | null> {
+  const { data, error } = await db().from("analyses")
+    .select("id")
+    .eq("chat_fingerprint", fingerprint)
+    .in("status", ["pending", "analyzing", "ready"])
+    .neq("token_hash", DELETED)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  const { token, hash } = newAccessToken();
+  const { data: rotated, error: uErr } = await db().from("analyses")
+    .update({ token_hash: hash }).eq("id", data.id).neq("token_hash", DELETED).select("id");
+  if (uErr || !rotated?.length) return null;
   return { id: data.id as string, token };
 }
 
@@ -169,7 +194,7 @@ export async function deleteAnalysis(id: string, token: string | null): Promise<
   const { data } = await db().from("analyses").select("token_hash").eq("id", id).maybeSingle();
   if (!data || data.token_hash === DELETED || !verifyToken(token, data.token_hash)) return false;
   const { error } = await db().from("analyses").update({
-    token_hash: DELETED, stats: null, summary: null, report: null, safety_flag: false,
+    token_hash: DELETED, stats: null, summary: null, report: null, safety_flag: false, chat_fingerprint: null,
     expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
   }).eq("id", id);
   if (error) throw new Error(`delete failed: ${error.code}`);
