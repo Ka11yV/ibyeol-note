@@ -1,0 +1,25 @@
+# 하루 한 번 정리 작업: 만료된 분석 결과 삭제(90일·'지금 삭제' 후 24시간), 멈춘 분석 실패 처리, 5년 지난 거래 기록 삭제.
+# 호스팅과 무관하게 GitHub가 배포된 사이트의 /api/cron/maintenance 를 부른다.
+# 저장소 Settings → Secrets and variables → Actions 에 SITE_URL(예: https://dasiuri.kr)과 CRON_SECRET(서버와 같은 값)을 넣어야 돈다.
+name: Maintenance
+
+on:
+  schedule:
+    - cron: "0 18 * * *"   # 매일 03:00 KST
+  workflow_dispatch:        # Actions 탭에서 수동 실행
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 정리 작업 호출
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "SITE_URL 또는 CRON_SECRET 시크릿이 없어 건너뜀 (배포 후 설정)"; exit 0
+          fi
+          curl --fail-with-body -sS -X POST "$SITE_URL/api/cron/maintenance" \
+            -H "Authorization: Bearer $CRON_SECRET" --max-time 60

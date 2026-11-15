@@ -9,8 +9,14 @@
  *   analyzing   있음     true     없음    상세 분석 중 (running)
  *   failed      있음     true     없음    상세 분석 실패, 다시 시도 가능 (failed)
  *   ready       있음     true     있음    리포트 (ready)
+ *
+ * analyzing인데 analyzing_since가 STUCK_AFTER_MS보다 오래됐으면(서버가 분석 도중 꺼짐) failed로 본다.
+ * 무료 요약은 '다시 하기', 상세 분석은 '다시 시도'가 보인다. 실제 행은 정리 작업(maintenance)이 failed로 바꾼다.
  */
 import type { Goal, PreviewT, ReportT, StoredSummaryT, SummaryT } from "./schema";
+
+/** 이보다 오래 '분석 중'이면 멈춘 것으로 본다 (상세 분석은 재시도 포함 보통 2~5분) */
+export const STUCK_AFTER_MS = 15 * 60_000;
 
 export type ReportState = "locked" | "waiting" | "running" | "failed" | "ready";
 type Dims = { anxiety: number; avoidance: number };
@@ -32,16 +38,21 @@ export function deriveView(row: {
   isPaid: boolean;
   summary: StoredSummaryT | null;
   report: ReportT | null;
-}): DerivedView {
+  analyzingSince?: string | null;
+}, now = Date.now()): DerivedView {
   const { summary: stored, report: storedReport, isPaid } = row;
+  const stuck = row.status === "analyzing"
+    && (!row.analyzingSince || now - Date.parse(row.analyzingSince) > STUCK_AFTER_MS)
+    && row.analyzingSince !== undefined;
+  const status = stuck ? "failed" : row.status;
   if (!stored) {
-    return { status: row.status, reportState: "locked", summary: null, report: null, dimensions: null, reuniteMode: false, preview: null, goal: null };
+    return { status, reportState: "locked", summary: null, report: null, dimensions: null, reuniteMode: false, preview: null, goal: null };
   }
   const report = isPaid && storedReport ? storedReport : null;
   const reportState: ReportState = !isPaid ? "locked"
     : report ? "ready"
-    : row.status === "analyzing" ? "running"
-    : row.status === "failed" ? "failed"
+    : status === "analyzing" ? "running"
+    : status === "failed" ? "failed"
     : "waiting";
 
   // 화면용 요약에서는 저장용 부가 필드를 뺀다

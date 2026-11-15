@@ -114,3 +114,24 @@ describe("deriveView (스키마 변경 없이 두 단계 표현)", () => {
     expect(after.reuniteMode).toBe(false);
   });
 });
+
+describe("멈춘 분석 (analyzing_since)", () => {
+  const NOW = Date.parse("2026-11-15T12:00:00Z");
+  const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
+  const summary = {
+    headline: "h", me: { primary: "anxious", confidence: 0.6 }, partner: { primary: "avoidant", confidence: 0.6 },
+    keyFindings: ["a", "b", "c"], teaser: "t",
+  } as StoredSummaryT;
+
+  it("무료 요약이 15분 넘게 '분석 중'이면 실패로 보여 줌", () => {
+    expect(deriveView({ status: "analyzing", isPaid: false, summary: null, report: null, analyzingSince: ago(16) }, NOW).status).toBe("failed");
+    expect(deriveView({ status: "analyzing", isPaid: false, summary: null, report: null, analyzingSince: ago(3) }, NOW).status).toBe("analyzing");
+  });
+  it("상세 분석이 멈췄으면 failed → 다시 시도 가능", () => {
+    expect(deriveView({ status: "analyzing", isPaid: true, summary, report: null, analyzingSince: ago(20) }, NOW).reportState).toBe("failed");
+    expect(deriveView({ status: "analyzing", isPaid: true, summary, report: null, analyzingSince: ago(2) }, NOW).reportState).toBe("running");
+  });
+  it("시각이 비어 있는 '분석 중'(이 칸이 생기기 전 행)도 멈춘 것으로", () => {
+    expect(deriveView({ status: "analyzing", isPaid: true, summary, report: null, analyzingSince: null }, NOW).reportState).toBe("failed");
+  });
+});

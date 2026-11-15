@@ -3,7 +3,7 @@ import type { ChatStats } from "@reconnect/analyzer";
 import { AnalysisFailedError, generateAnalysis, generateSummary, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import { createOpenAICaller } from "../analysis/openai-client";
 import type { AnalyzeRequest, Goal, PreviewT, ReportT, StoredSummaryT, SummaryT } from "../analysis/schema";
-import { deriveView, type ReportState } from "../analysis/view-state";
+import { deriveView, STUCK_AFTER_MS, type ReportState } from "../analysis/view-state";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
 
@@ -39,7 +39,7 @@ export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string):
   const { data, error } = await db()
     .from("analyses")
     .insert({
-      token_hash: hash, status: "analyzing", source: "upload", stats: req.stats,
+      token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: "upload", stats: req.stats,
       safety_flag: req.clientSafetyFlag, client_ip_hash: clientIpHash,
     })
     .select("id")
@@ -58,7 +58,7 @@ export async function runSummary(id: string, req: AnalyzeRequest): Promise<void>
     const { summary, safetyFlag, meta } = await generateSummary(req, createOpenAICaller(), model);
     const { error } = await db()
       .from("analyses")
-      .update({ status: "ready", summary, safety_flag: safetyFlag })
+      .update({ status: "ready", analyzing_since: null, summary, safety_flag: safetyFlag })
       .eq("id", id)
       .neq("token_hash", DELETED);   // 분석 도중 사용자가 삭제했다면 결과를 저장하지 않는다
     if (error) throw new Error(`update failed: ${error.code}`);
@@ -66,7 +66,7 @@ export async function runSummary(id: string, req: AnalyzeRequest): Promise<void>
   } catch (e) {
     const reason = e instanceof AnalysisFailedError ? e.reason : (e as Error)?.name;
     console.error("[summary] failed", { id, reason });
-    await db().from("analyses").update({ status: "failed" }).eq("id", id).neq("token_hash", DELETED);
+    await db().from("analyses").update({ status: "failed", analyzing_since: null }).eq("id", id).neq("token_hash", DELETED);
   }
 }
 
@@ -79,14 +79,17 @@ export type StartReportResult = "started" | "not_found" | "not_paid" | "busy";
  */
 export async function claimReport(id: string, token: string | null): Promise<StartReportResult> {
   if (!isUuid(id)) return "not_found";
-  const { data } = await db().from("analyses").select("token_hash, is_paid, report, summary, status")
+  const { data } = await db().from("analyses").select("token_hash, is_paid, report, summary, status, analyzing_since")
     .eq("id", id).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (!data || data.token_hash === DELETED || !verifyToken(token, data.token_hash)) return "not_found";
   if (!data.is_paid) return "not_paid";
   if (data.report || !data.summary) return "busy";
+  // 진행 중이어도 STUCK_AFTER_MS 넘게 멈춰 있으면(서버가 도중에 꺼진 경우) 다시 잡을 수 있다
+  const staleBefore = new Date(Date.now() - STUCK_AFTER_MS).toISOString();
   const { data: claimed, error } = await db().from("analyses")
-    .update({ status: "analyzing" })
-    .eq("id", id).eq("is_paid", true).is("report", null).not("summary", "is", null).in("status", ["ready", "failed"])
+    .update({ status: "analyzing", analyzing_since: new Date().toISOString() })
+    .eq("id", id).eq("is_paid", true).is("report", null).not("summary", "is", null)
+    .or(`status.in.(ready,failed),and(status.eq.analyzing,analyzing_since.lt.${staleBefore}),and(status.eq.analyzing,analyzing_since.is.null)`)
     .neq("token_hash", DELETED)
     .select("id");
   if (error) throw new Error(`claim failed: ${error.code}`);
@@ -108,7 +111,7 @@ export async function runReport(id: string, req: AnalyzeRequest): Promise<void> 
     };
     const { error } = await db()
       .from("analyses")
-      .update({ status: "ready", summary, report: output.report, safety_flag: safetyFlag })
+      .update({ status: "ready", analyzing_since: null, summary, report: output.report, safety_flag: safetyFlag })
       .eq("id", id)
       .neq("token_hash", DELETED);
     if (error) throw new Error(`update failed: ${error.code}`);
@@ -116,7 +119,7 @@ export async function runReport(id: string, req: AnalyzeRequest): Promise<void> 
   } catch (e) {
     const reason = e instanceof AnalysisFailedError ? e.reason : (e as Error)?.name;
     console.error("[report] failed", { id, reason });
-    await db().from("analyses").update({ status: "failed" }).eq("id", id).neq("token_hash", DELETED);
+    await db().from("analyses").update({ status: "failed", analyzing_since: null }).eq("id", id).neq("token_hash", DELETED);
   }
 }
 
@@ -125,13 +128,14 @@ export async function getAnalysisView(id: string, token: string | null): Promise
   if (!isUuid(id)) return null;
   const { data, error } = await db()
     .from("analyses")
-    .select("id, token_hash, status, is_paid, safety_flag, stats, summary, report, created_at, expires_at")
+    .select("id, token_hash, status, is_paid, safety_flag, stats, summary, report, created_at, expires_at, analyzing_since")
     .eq("id", id)
     .gt("expires_at", new Date().toISOString())
     .maybeSingle();
   if (error || !data || !verifyToken(token, data.token_hash)) return null;
   const v = deriveView({
     status: data.status, isPaid: data.is_paid, summary: data.summary as StoredSummaryT | null, report: data.report as ReportT | null,
+    analyzingSince: data.analyzing_since,
   });
   return {
     id: data.id,
