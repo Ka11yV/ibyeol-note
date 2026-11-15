@@ -1,7 +1,8 @@
 /**
- * 타로 그림 변환: 1909년 원본 메이저 아르카나 스캔(Wikimedia Commons, 퍼블릭 도메인) → 이별노트 장미색 한 잉크 + 크림 종이.
+ * 타로 그림 변환: 1909년 원본 메이저 아르카나 스캔(Wikimedia Commons, 퍼블릭 도메인) → 채도를 낮춘 빈티지 색 + 따뜻한 종이색.
  * 사용: node scripts/tarot/convert-rws.mjs <스캔 폴더> apps/web/public/tarot [번호,번호]
  * 원본 파일: commons.wikimedia.org 의 "RWS Tarot 00 Fool.jpg" … "RWS Tarot 21 World.jpg"
+ * (장미색 한 잉크 버전은 너무 빨개 보기 힘들어서 원래 색을 살리는 쪽으로 바꿈)
  */
 import { createRequire } from "node:module";
 import { readdirSync, mkdirSync } from "node:fs";
@@ -9,24 +10,17 @@ const require = createRequire("/Users/kally/reconnect/node_modules/.pnpm/sharp@0
 const sharp = require("sharp");
 const [srcDir, outDir, onlyArg] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
-const ROSE = { r: 162, g: 72, b: 78 };      // --primary oklch(0.52 0.12 18) ≈ #A2484E
-const CREAM = { r: 251, g: 247, b: 238 };
 const W = 640;
-const files = readdirSync(srcDir).filter((f) => f.endsWith(".jpg")).sort();
-for (const f of files) {
+for (const f of readdirSync(srcDir).filter((x) => x.endsWith(".jpg")).sort()) {
   const n = Number(f.match(/_(\d\d)_/)[1]);
   if (onlyArg && !onlyArg.split(",").map(Number).includes(n)) continue;
-  const img = sharp(`${srcDir}/${f}`);
-  const { width, height } = await img.metadata();
-  // 바깥 흰 여백과 아래 영어 제목 띠를 잘라 그림 칸만
+  const { width, height } = await sharp(`${srcDir}/${f}`).metadata();
   const left = Math.round(width * 0.045), top = Math.round(height * 0.018);
-  const right = Math.round(width * 0.955), bottom = Math.round(height * 0.875);
-  const crop = { left, top, width: right - left, height: bottom - top };
+  const crop = { left, top, width: Math.round(width * 0.955) - left, height: Math.round(height * 0.875) - top };
   const h = Math.round((crop.height * W) / crop.width);
-  // 밝기 → 잉크 농도: 검은 선은 진하게, 색 면은 옅게, 종이는 0
-  const alpha = await sharp(`${srcDir}/${f}`).extract(crop).resize(W, h).greyscale().negate().linear(1.2, -60).toBuffer();
-  const ink = await sharp({ create: { width: W, height: h, channels: 3, background: ROSE } }).joinChannel(alpha).png().toBuffer();
-  await sharp({ create: { width: W, height: h, channels: 3, background: CREAM } })
-    .composite([{ input: ink }]).webp({ quality: 80 }).toFile(`${outDir}/major-${String(n).padStart(2, "0")}.webp`);
-  console.log(n, `${W}x${h}`);
+  // 원래 색을 살리되 채도를 낮추고 따뜻한 종이색을 살짝 덮어 빈티지 인쇄 느낌으로
+  const base = await sharp(`${srcDir}/${f}`).extract(crop).resize(W, h).modulate({ saturation: 0.55, brightness: 1.04 }).toBuffer();
+  await sharp(base).composite([{ input: { create: { width: W, height: h, channels: 4, background: { r: 245, g: 232, b: 210, alpha: 0.22 } } }, blend: "multiply" }])
+    .webp({ quality: 80 }).toFile(`${outDir}/major-${String(n).padStart(2, "0")}.webp`);
+  console.log(n);
 }
