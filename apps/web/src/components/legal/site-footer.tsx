@@ -22,10 +22,7 @@ export function SiteFooter() {
         <br />
         {OPERATOR.address ? `${OPERATOR.address} · ` : ""}{fill(OPERATOR.email, "이메일")}
       </p>
-      <p>
-        결제는 통신판매중개자 {PAYMENT_INTERMEDIARY.service}({PAYMENT_INTERMEDIARY.company})의 결제창으로 진행돼요.
-        {!OPERATOR.address && " 판매자 정보는 결제창 아래 '판매자 정보'에서도 확인할 수 있어요."}
-      </p>
+      <p>결제는 통신판매중개자 {PAYMENT_INTERMEDIARY.service}({PAYMENT_INTERMEDIARY.company})의 결제창으로 진행돼요.</p>
     </footer>
   );
 }
