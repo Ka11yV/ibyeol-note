@@ -127,6 +127,11 @@ export function Paywall({ id, token, teaser, goal, preview }: {
         ))}
       </ul>
 
+      <p className="flex items-start gap-2 rounded-xl bg-muted/70 px-4 py-3 text-[15px] leading-7">
+        <span className="font-hand text-[22px] leading-7 text-primary">+</span>
+        <span>그 사람에게서 연락이 오면, 이 분석을 바탕으로 어떻게 답할지 봐 드려요. <b className="font-medium">답장 도우미 30일 동안 3번</b> 포함.</span>
+      </p>
+
       <div className="flex flex-col gap-2">
         <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
           {PRICE_LABEL} · 이어서 읽기

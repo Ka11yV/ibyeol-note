@@ -147,6 +147,27 @@ export function findBannedAdviceDetailed(out: Pick<AnalysisOutputLLMT, "summary"
   return hits;
 }
 
+/**
+ * 아무 문장 묶음에 금지 조언 검사 (답장 도우미 등). draft=true는 상대에게 보낼 문장이라 '재회 보장'처럼 항상 막는 것만 본다.
+ * 돌려주는 건 걸린 종류(label)뿐 — 로그에 문장을 남기지 않기 위해.
+ */
+export function scanBannedTexts(fields: { text: string; draft?: boolean }[]): string[] {
+  const labels = new Set<string>();
+  for (const { text, draft } of fields) {
+    for (const { label, re, always } of BANNED) {
+      re.lastIndex = 0;
+      for (const m of text.matchAll(re)) {
+        const i = m.index ?? 0;
+        const end = i + m[0].length;
+        if (NEGATION.test(restOfSentence(text, end))) continue;
+        if (!always && (draft || !ADVISORY.test(sentenceAround(text, i, end)))) continue;
+        labels.add(label);
+      }
+    }
+  }
+  return [...labels];
+}
+
 export function findBannedAdvice(out: Pick<AnalysisOutputLLMT, "summary" | "report">): string[] {
   return [...new Set(findBannedAdviceDetailed(out).map((h) => h.label))];
 }
@@ -158,6 +179,11 @@ const GARBLED: RegExp[] = [
   /(문장\s?다듬|다시\s?정리하면|수정\s?:|정정\s?:|아니요,\s?[가-힣])/, // 자기 수정 메모
   /\?\s?아니(요|오|다)[,.]/,                                     // "퍼져 있습니다? 아니요,"
 ];
+
+/** 아무 글이나: 깨진 문장(자기 수정 흔적)이나 작업 용어가 있는지 */
+export function hasGarbledOrJargon(text: string): boolean {
+  return GARBLED.some((re) => re.test(text)) || /코딩|코더|전사본|표본/.test(text);
+}
 
 export function findGarbledFields(out: Pick<AnalysisOutputLLMT, "summary" | "report">): { path: FieldPath; snippet: string }[] {
   const hits: { path: FieldPath; snippet: string }[] = [];

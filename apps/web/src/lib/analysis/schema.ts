@@ -240,3 +240,34 @@ export const AnalyzeRequestSchema = z.object({
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 export type SegmentInput = z.infer<typeof SegmentSchema>;
 export type UserContext = z.infer<typeof UserContextSchema>;
+
+// ───────── 답장 도우미 ─────────
+
+export const REPLY_SITUATIONS = ["after_silence", "right_after_breakup", "ongoing_talk", "other"] as const;
+
+/** 브라우저 → 서버. 받은 메시지는 브라우저에서 개인정보를 가린 뒤 보낸다. 서버는 저장하지 않는다 */
+export const ReplyHelpRequestSchema = z.object({
+  partnerMessage: z.string().trim().min(1).max(1500),
+  situation: z.enum(REPLY_SITUATIONS),
+  myDraft: z.string().trim().max(800).optional(),
+  clientSafetyFlag: z.boolean().default(false),
+});
+export type ReplyHelpRequest = z.infer<typeof ReplyHelpRequestSchema>;
+
+export const REPLY_STANCES = ["reply_warmly", "reply_lightly", "wait_then_reply", "respect_boundary", "safety_first"] as const;
+
+export const ReplyHelpOutput = z.object({
+  reading: z.string().describe("이 메시지가 어떤 마음에서 왔을 수 있는지. 상대의 애착 성향과 두 사람의 반복된 고리에 비추어 2~4문장. 단정하지 않음"),
+  stance: z.enum(REPLY_STANCES).describe("어떻게 답하면 좋을지 한 가지"),
+  stanceReason: z.string().describe("그렇게 권하는 이유 1~2문장. 두 사람의 분석 내용을 근거로"),
+  timing: z.string().describe("언제 답하면 좋을지 한 문장"),
+  drafts: z.array(z.object({
+    tone: z.string().describe("이 답장의 결을 짧게 (예: 가볍게, 담백하게)"),
+    text: z.string().describe("상대에게 그대로 보낼 수 있는 카톡 답장. 1~3문장"),
+    why: z.string().describe("이 답이 이 상대에게 맞는 이유 한 문장"),
+  })).max(3).describe("respect_boundary·safety_first이면 비우거나 정중한 마무리 한 개만"),
+  avoid: z.array(z.string()).max(4).describe("이 상대에게 지금 보내면 안 좋은 말 2~4개"),
+  afterReply: z.string().describe("답장을 보낸 뒤, 답이 오거나 오지 않을 때 어떻게 하면 좋을지 1~2문장"),
+  draftFeedback: z.string().nullable().describe("사용자가 써 둔 답장이 있으면 그에 대한 피드백, 없으면 null"),
+});
+export type ReplyHelpOutputT = z.infer<typeof ReplyHelpOutput>;

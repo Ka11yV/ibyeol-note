@@ -21,6 +21,8 @@ import { getAnalysisView } from "@/lib/server/analyses";
 import { trackFunnel } from "@/lib/server/funnel";
 import { PRICE_LABEL } from "@/lib/price";
 import { StickyCta } from "@/components/result/sticky-cta";
+import { ReplyHelper } from "@/components/result/reply-helper";
+import { getReplyAllowance } from "@/lib/server/reply";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -42,6 +44,10 @@ export default async function ResultPage({ params, searchParams }: {
   // 결제 전환 측정 (응답 뒤에 기록, 내용 없음)
   if (view.status === "ready" && view.reportState === "locked") after(() => trackFunnel(view.id, "summary_viewed"));
   if (view.reportState === "ready") after(() => trackFunnel(view.id, "report_viewed"));
+  // 답장 도우미 남은 횟수 (표가 없거나 실패하면 도우미만 숨긴다)
+  const replyAllowance = view.reportState === "ready"
+    ? await getReplyAllowance(view.id, t).catch((e) => { console.error("[reply] allowance failed", { name: (e as Error)?.name }); return null; })
+    : null;
 
   return (
     <PageShell wide>
@@ -95,6 +101,9 @@ export default async function ResultPage({ params, searchParams }: {
           </div>
 
           {view.report && <ReportView report={view.report} />}
+          {view.report && replyAllowance && (
+            <div className={COL}><ReplyHelper id={view.id} token={t} initial={replyAllowance} /></div>
+          )}
           {/* 휴대폰: 결제 안내를 지나 내려가면 아래에 버튼 고정. 위기 신호가 있는 대화에서는 결제를 재촉하지 않는다 */}
           {view.reportState === "locked" && !view.safetyFlag && (
             <StickyCta href={`/checkout/${view.id}?t=${encodeURIComponent(t)}`} label={`${PRICE_LABEL} · 이어서 읽기`} />

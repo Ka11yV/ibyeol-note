@@ -32,7 +32,7 @@ export type Effort = "low" | "medium" | "high";
 
 export interface ModelRequest {
   system: string;
-  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair" | "relationship_summary";
+  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair" | "relationship_summary" | "reply_help";
   schema: z.ZodType;
   turns: ModelTurn[];
   effort: Effort;
@@ -123,7 +123,7 @@ async function repairFields(
   return findIssues(current).issues.length ? null : current;
 }
 
-function parseJson<T>(schema: z.ZodType<T>, text: string): { ok: true; value: T } | { ok: false; issues: string } {
+export function parseJson<T>(schema: z.ZodType<T>, text: string): { ok: true; value: T } | { ok: false; issues: string } {
   let json: unknown;
   try {
     json = JSON.parse(text);
