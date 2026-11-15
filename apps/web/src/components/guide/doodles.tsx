@@ -10,8 +10,9 @@ function WobbleDefs() {
   return (
     <defs>
       <filter id="doodle-wobble" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" />
-        <feDisplacementMap in="SourceGraphic" scale="3" />
+        {/* 완만하고 약하게 흔든다: 주파수가 높거나 세기가 크면 가는 선이 갈라져 끊겨 보인다 */}
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="3" />
+        <feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
   );
@@ -79,7 +80,7 @@ export function AttachmentPie() {
           <path d={slice(cx, cy, r, secure[0], secure[1])} fill="oklch(0.88 0.08 155)" />
           <path d={slice(cx, cy, r, avoid[0], avoid[1])} fill="oklch(0.84 0.07 270)" />
           <path d={slice(cx, cy, r, anxious[0], anxious[1])} fill="oklch(0.8 0.09 20)" />
-          <g fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+          <g fill="none" stroke={INK} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
             <circle cx={cx} cy={cy} r={r} />
             <path d={`M${cx} ${cy} L${at(cx, cy, r, 0).join(" ")} M${cx} ${cy} L${at(cx, cy, r, 90).join(" ")} M${cx} ${cy} L${at(cx, cy, r, 158.4).join(" ")}`} />
             <Face x={92} y={136} mood="calm" />
