@@ -1,0 +1,31 @@
+# 서버(~/ibyeolnote)에서 돌리는 구성: 웹 서버 + Caddy(HTTPS 자동 발급·갱신, 80/443).
+# 다른 프로젝트 컨테이너(Postgres·Redis 등)와 포트가 겹치지 않는다. 웹 서버 포트(3000)는 밖에 열지 않는다.
+services:
+  web:
+    image: ibyeolnote-web:latest
+    restart: unless-stopped
+    env_file: app.env   # 앱 비밀값 (서버 전용). 같은 폴더의 .env 는 compose 설정(SITE_HOST)용
+    expose: ["3000"]
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_HOST: ${SITE_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  caddy_data:
+  caddy_config:

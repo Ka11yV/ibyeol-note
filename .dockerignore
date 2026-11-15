@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/.wrangler
+.git
+.github
+.claude
+**/.env
+**/.env.*
+!.env.example
+deploy/.env*
+supabase/password.txt
+**/*.pem
+**/.DS_Store
+coverage

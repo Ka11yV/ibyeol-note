@@ -18,3 +18,5 @@ KakaoTalk*.csv
 next-env.d.ts
 supabase/password.txt
 *.pem
+deploy/.env
+deploy/.env.*

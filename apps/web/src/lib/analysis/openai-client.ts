@@ -11,7 +11,7 @@ export const DEFAULT_MODEL = "gpt-5.5";
 
 export function createOpenAICaller(opts: { apiKey?: string; model?: string } = {}): CallModel {
   const client = new OpenAI({ apiKey: opts.apiKey ?? process.env.OPENAI_API_KEY, timeout: 240_000, maxRetries: 2 });
-  const defaultModel = opts.model ?? process.env.OPENAI_MODEL ?? DEFAULT_MODEL;
+  const defaultModel = opts.model || process.env.OPENAI_MODEL || DEFAULT_MODEL;   // 빈 값이면 기본 모델
 
   return async ({ system, schema, schemaName, turns, effort, model: modelOverride }) => {
     const model = modelOverride ?? defaultModel;
@@ -23,7 +23,7 @@ export function createOpenAICaller(opts: { apiKey?: string; model?: string } = {
         instructions: system,
         input: turns.map((t) => ({ role: t.role, content: t.content })),
         text: { format: { type: format.type, name: format.name, schema: format.schema, strict: format.strict } },
-        reasoning: { effort: (process.env.OPENAI_REASONING_EFFORT as Effort | undefined) ?? effort },
+        reasoning: { effort: (process.env.OPENAI_REASONING_EFFORT as Effort | undefined) || effort },
         max_output_tokens: 24_000,
         store: false,
       });

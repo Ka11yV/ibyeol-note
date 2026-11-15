@@ -46,14 +46,14 @@ const req = AnalyzeRequestSchema.parse({
 
 const t0 = Date.now();
 if (args.includes("--summary")) {
-  const model = process.env.OPENAI_SUMMARY_MODEL ?? SUMMARY_MODEL_DEFAULT;
+  const model = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
   console.error(`무료 요약 중… (model: ${model})`);
   const r = await generateSummary(req, createOpenAICaller(), model);
   console.error(`완료: ${((Date.now() - t0) / 1000).toFixed(1)}초`, r.meta);
   console.log(JSON.stringify(r.summary, null, 2));
   process.exit(0);
 }
-console.error(`분석 중… (model: ${process.env.OPENAI_MODEL ?? DEFAULT_MODEL})`);
+console.error(`분석 중… (model: ${process.env.OPENAI_MODEL || DEFAULT_MODEL})`);
 // 로컬 디버깅: 금지 조언 검사에 걸린 문장을 터미널에만 보여준다 (서버에는 이 래퍼가 없음)
 const base = createOpenAICaller();
 const caller: CallModel = async (r) => {

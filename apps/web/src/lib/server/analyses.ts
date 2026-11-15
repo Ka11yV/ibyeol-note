@@ -54,7 +54,7 @@ export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string):
  */
 export async function runSummary(id: string, req: AnalyzeRequest): Promise<void> {
   try {
-    const model = process.env.OPENAI_SUMMARY_MODEL ?? SUMMARY_MODEL_DEFAULT;
+    const model = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
     const { summary, safetyFlag, meta } = await generateSummary(req, createOpenAICaller(), model);
     const { error } = await db()
       .from("analyses")
