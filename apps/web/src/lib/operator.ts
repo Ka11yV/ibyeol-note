@@ -26,7 +26,7 @@ export const fill = (v: string | null, label: string) => v ?? `[작성 필요: $
 
 export const SERVICE_NAME = "이별노트";
 /** 정책 시행일 */
-export const POLICY_EFFECTIVE_DATE = "2026년 11월 15일";
+export const POLICY_EFFECTIVE_DATE = "2026년 11월 16일";
 /** 결과 자동 삭제 기간 */
 export const RETENTION_DAYS = 90;
 

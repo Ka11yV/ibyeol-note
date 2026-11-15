@@ -35,3 +35,33 @@ for (const [step, label] of STEPS) {
   const pct = base ? `${((n / base) * 100).toFixed(1)}%` : "-";
   console.log(`${label.padEnd(16, "　")} ${String(n).padStart(5)}  ${pct.padStart(6)}`);
 }
+
+// ───────── 타로 (별도 기록 없이 타로 기록·주문에서 계산) ─────────
+const tarot = await c.from("tarot_readings").select("id, is_paid, status, ai_reading, situation").gte("created_at", since);
+if (tarot.error) {
+  console.log(`\n타로: 조회 실패 (${tarot.error.code}) — supabase/migrations/0008_tarot.sql 적용 여부를 확인해 주세요.`);
+} else {
+  const rows = tarot.data;
+  const ids = rows.map((r) => r.id);
+  const orders = ids.length
+    ? await c.from("orders").select("tarot_reading_id, status").in("tarot_reading_id", ids)
+    : { data: [] as { tarot_reading_id: string; status: string }[], error: null };
+  const opened = new Set((orders.data ?? []).map((o) => o.tarot_reading_id)).size;
+  const paid = rows.filter((r) => r.is_paid).length;
+  const deep = rows.filter((r) => r.ai_reading).length;
+  const fu = rows.map((r) => ((r.ai_reading as { followups?: unknown[] } | null)?.followups ?? []).length);
+  const askedAny = fu.filter((n) => n > 0).length;
+  const askedAll = fu.filter((n) => n >= 5).length;
+  const T = [
+    ["카드 뽑음", rows.length], ["결제창 엶", opened], ["결제 완료", paid], ["깊은 풀이 받음", deep],
+    ["이어서 묻기 1번 이상", askedAny], ["이어서 묻기 5번 다", askedAll],
+  ] as const;
+  console.log(`\n타로 — 최근 ${days}일 (카드 뽑은 수 대비)\n`);
+  for (const [label, n] of T) {
+    const pct = rows.length ? `${((n / rows.length) * 100).toFixed(1)}%` : "-";
+    console.log(`${label.padEnd(16, "　")} ${String(n).padStart(5)}  ${pct.padStart(6)}`);
+  }
+  if (paid) console.log(`\n결제한 사람의 이어서 묻기 평균: ${(fu.filter((_, i) => rows[i].is_paid).reduce((a, b) => a + b, 0) / paid).toFixed(1)}번`);
+  const blocked = rows.filter((r) => r.situation === "blocked").length;
+  if (blocked) console.log(`'차단당했어요'를 고른 타로: ${blocked}건`);
+}

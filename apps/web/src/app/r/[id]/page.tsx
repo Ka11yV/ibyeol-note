@@ -22,6 +22,7 @@ import { trackFunnel } from "@/lib/server/funnel";
 import { PRICE_LABEL } from "@/lib/price";
 import { StickyCta } from "@/components/result/sticky-cta";
 import { ReplyHelper } from "@/components/result/reply-helper";
+import { ReviewPrompt } from "@/components/review-prompt";
 import { getReplyAllowance } from "@/lib/server/reply";
 
 export const dynamic = "force-dynamic";
@@ -111,6 +112,7 @@ export default async function ResultPage({ params, searchParams }: {
           {view.report && replyAllowance && (
             <div className={COL}><ReplyHelper id={view.id} token={t} initial={replyAllowance} /></div>
           )}
+          {view.report && view.isPaid && <div className={COL}><ReviewPrompt kind="report" id={view.id} token={t} /></div>}
           {/* 휴대폰: 결제 안내를 지나 내려가면 아래에 버튼 고정. 위기 신호가 있는 대화에서는 결제를 재촉하지 않는다 */}
           {view.reportState === "locked" && !view.safetyFlag && (
             <StickyCta href={`/checkout/${view.id}?t=${encodeURIComponent(t)}`} label={`${PRICE_LABEL} · 이어서 읽기`} />

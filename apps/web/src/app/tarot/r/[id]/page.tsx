@@ -8,6 +8,7 @@ import { TarotDeepLoader, TarotDeepPaywall, TarotDeepView } from "@/components/t
 import { TarotReveal } from "@/components/tarot/tarot-reveal";
 import { RememberTarot } from "@/components/tarot/recent-tarot";
 import { TarotFollowups } from "@/components/tarot/tarot-followups";
+import { ReviewPrompt } from "@/components/review-prompt";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
 import { getTarot } from "@/lib/server/tarot";
@@ -64,6 +65,7 @@ export default async function TarotResultPage({ params, searchParams }: {
             <TarotDeepView deep={v.deep} />
             <TarotFollowups id={v.id} token={t} initial={v.deep.followups ?? []} blocked={blocked}
               suggestions={isDeepV2(v.deep) && v.deep.nextQuestions?.length ? v.deep.nextQuestions : DEFAULT_SUGGESTIONS(blocked)} />
+            <ReviewPrompt kind="tarot" id={v.id} token={t} />
           </>
         )
           : v.isPaid ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} />
