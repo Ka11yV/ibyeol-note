@@ -14,6 +14,8 @@ import sample from "@/content/sample-report.json";
 export const metadata: Metadata = {
   title: "예시 리포트 — 이별노트",
   description: "지어낸 연인의 카카오톡 대화로 만든 이별노트 상세 리포트 예시예요.",
+  alternates: { canonical: "/sample" },
+  openGraph: { type: "website", siteName: "이별노트", locale: "ko_KR", title: "이별노트 상세 리포트 예시", description: "지어낸 연인의 카카오톡 대화로 만든 상세 리포트 예시예요.", images: [{ url: "/og/sample.png", width: 1200, height: 630 }] },
 };
 
 /** 데스크톱에서 노트 여백(180 + 간격 40)만큼 들여 본문 칸에 맞춘다 (결과 화면과 같음) */

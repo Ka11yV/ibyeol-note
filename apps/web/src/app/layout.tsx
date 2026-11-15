@@ -1,10 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { SITE_INDEXABLE } from "@/lib/site";
+import { SITE_INDEXABLE, SITE_URL } from "@/lib/site";
+
+const DESCRIPTION = "카카오톡 대화로 두 사람의 애착 신호와 관계 패턴을 살펴보고, 다음 걸음을 정리해 드려요.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "이별노트 — 카톡 대화로 다시 읽는 두 사람",
-  description: "카카오톡 대화로 두 사람의 애착 신호와 관계 패턴을 살펴보고, 다음 걸음을 정리해 드려요.",
+  description: DESCRIPTION,
+  applicationName: "이별노트",
+  // 카톡·인스타 등에 링크를 보낼 때 뜨는 미리보기 (페이지마다 덮어쓴다)
+  openGraph: {
+    type: "website", siteName: "이별노트", locale: "ko_KR",
+    title: "이별노트 — 그때 그 대화, 다시 읽어 볼까요", description: DESCRIPTION,
+    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "이별노트" }],
+  },
+  twitter: { card: "summary_large_image" },
   // 출시 전에는 모든 페이지를 검색에서 뺀다 (lib/site.ts)
   ...(SITE_INDEXABLE ? {} : { robots: { index: false, follow: false } }),
 };

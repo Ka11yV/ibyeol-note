@@ -11,6 +11,8 @@ import {
 import { AnxiousLoopDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/anxious-after-breakup" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "불안형 애착: 이별 뒤 왜 나만 이렇게 힘들까", description: "확인하고 싶고, 대화를 다시 읽고, 한 번만 더 연락하고 싶은 마음. 불안형이 이별 뒤 더 힘든 이유.", images: [{ url: "/og/guide-anxious-after-breakup.png", width: 1200, height: 630 }] },
   title: "불안형 애착: 이별 뒤 왜 나만 이렇게 힘들까 — 이별노트",
   description:
     "확인하고 싶고, 밤마다 대화를 다시 읽고, 한 번만 더 연락하고 싶은 마음. 불안형 애착이 이별 뒤 더 힘든 이유와, 그 마음을 다루는 법을 연구로 정리했어요.",
@@ -53,7 +55,7 @@ const REFS = [
 
 export default function AnxiousPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 애착" title="불안형 애착: 이별 뒤 왜 나만 이렇게 힘들까">
+    <ArticleShell slug="anxious-after-breakup" kicker="심리 노트 · 애착" title="불안형 애착: 이별 뒤 왜 나만 이렇게 힘들까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>매달리는 건 약해서가 아니라, 연결을 지키려는 아주 오래된 반응이에요.</p>

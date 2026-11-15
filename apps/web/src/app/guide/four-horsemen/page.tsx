@@ -11,6 +11,8 @@ import { FourHorsemenDoodle } from "@/components/guide/post-doodles";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/four-horsemen" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "관계를 끝내는 네 가지 말버릇", description: "비난, 경멸, 방어, 담쌓기. 가트먼 연구가 찾은 이별의 신호가 카톡에서 어떻게 보이는지.", images: [{ url: "/og/guide-four-horsemen.png", width: 1200, height: 630 }] },
   title: "관계를 끝내는 네 가지 말버릇: 비난, 경멸, 방어, 담쌓기 — 이별노트",
   description:
     "40년 넘게 커플을 관찰한 가트먼 연구가 찾은, 이별을 예고하는 네 가지 대화 방식. 카톡에서 실제로 어떻게 보이는지, 대신 무엇을 말하면 좋은지 정리했어요.",
@@ -67,7 +69,7 @@ function Bubble({ text, tone }: { text: string; tone: "bad" | "good" }) {
 
 export default function FourHorsemenPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 갈등" title="관계를 끝내는 네 가지 말버릇">
+    <ArticleShell slug="four-horsemen" kicker="심리 노트 · 갈등" title="관계를 끝내는 네 가지 말버릇">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>관계는 큰 싸움 한 번으로 끝나지 않아요.</p>

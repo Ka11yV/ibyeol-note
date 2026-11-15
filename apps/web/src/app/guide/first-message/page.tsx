@@ -13,6 +13,8 @@ import { FirstMessageDoodle } from "@/components/guide/post-doodles";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/first-message" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "다시 연락한다면, 첫 메시지는 어떻게 써야 할까", description: "첫 메시지가 다음 대화를 정해요. 사과 연구로 본 첫 메시지의 원칙과 예시.", images: [{ url: "/og/guide-first-message.png", width: 1200, height: 630 }] },
   title: "다시 연락한다면, 첫 메시지는 어떻게 써야 할까 — 이별노트",
   description:
     "헤어진 연인에게 다시 연락하기로 했다면, 첫 메시지가 다음 대화를 정해요. 사과 연구와 관계 연구로 본 첫 메시지의 원칙과 예시를 정리했어요.",
@@ -35,7 +37,7 @@ function Bubble({ text, tone }: { text: string; tone: "bad" | "good" }) {
 
 export default function FirstMessagePost() {
   return (
-    <ArticleShell kicker="심리 노트 · 재회" title="다시 연락한다면, 첫 메시지는 어떻게 써야 할까">
+    <ArticleShell slug="first-message" kicker="심리 노트 · 재회" title="다시 연락한다면, 첫 메시지는 어떻게 써야 할까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>첫 메시지의 목적은 다시 만나자고 설득하는 게 아니에요.</p>

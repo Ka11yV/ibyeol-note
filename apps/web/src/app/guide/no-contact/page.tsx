@@ -12,6 +12,8 @@ import {
 import { NoContactFlowDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/no-contact" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "다시 만나고 싶다면, 노컨택부터 해야 하는 이유", description: "이별 직후의 연락이 왜 기회를 닫는지, 노컨택 동안 무엇을 해야 하는지 연구로 정리했어요.", images: [{ url: "/og/guide-no-contact.png", width: 1200, height: 630 }] },
   title: "다시 만나고 싶다면, 노컨택부터 해야 하는 이유 — 이별노트",
   description:
     "헤어진 연인과 다시 만나는 일은 생각보다 흔해요. 그런데 그 기회는 이별 직후의 연락으로 닫히곤 해요. 노컨택이 왜 첫 단계인지, 그동안 무엇을 해야 하는지 연구를 바탕으로 정리했어요.",
@@ -88,7 +90,7 @@ const REFS = [
 
 export default function NoContactPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 이별 후" title="다시 만나고 싶다면, 노컨택부터 해야 하는 이유">
+    <ArticleShell slug="no-contact" kicker="심리 노트 · 이별 후" title="다시 만나고 싶다면, 노컨택부터 해야 하는 이유">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>헤어진 연인과 다시 만나는 일은 생각보다 흔해요.</p>

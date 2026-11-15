@@ -6,4 +6,9 @@
 export const SITE_INDEXABLE = process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true";
 
 /** 항상 검색에서 빼는 경로 */
-export const PRIVATE_PATHS = ["/r/", "/checkout", "/analyze", "/api/"];
+export const PRIVATE_PATHS = ["/r/", "/checkout", "/analyze", "/api/", "/tarot/r/", "/owner"];
+
+/**
+ * 사이트 주소 (공유 미리보기·사이트맵·검색용 정식 주소에 쓴다). 도메인을 사면 deploy/build.env 의 NEXT_PUBLIC_SITE_URL 만 바꾸고 다시 배포.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://150-230-255-75.sslip.io").replace(/\/+$/, "");

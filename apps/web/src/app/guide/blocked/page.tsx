@@ -13,6 +13,8 @@ import {
 import { BlockedDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/blocked" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "상대가 차단했어요, 무슨 마음일까요", description: "미워서일까요, 힘들어서일까요. 차단하는 마음과, 차단당했을 때 해야 할 것과 하지 말아야 할 것.", images: [{ url: "/og/guide-blocked.png", width: 1200, height: 630 }] },
   title: "상대가 차단했어요, 무슨 마음일까요 — 이별노트",
   description:
     "헤어진 그 사람이 나를 차단했어요. 미워서일까요, 힘들어서일까요? 차단하는 마음에 대한 연구와, 차단당했을 때 해야 할 것과 하지 말아야 할 것을 정리했어요.",
@@ -29,7 +31,7 @@ const REFS = [
 
 export default function BlockedPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 상대의 마음" title="상대가 차단했어요, 무슨 마음일까요">
+    <ArticleShell slug="blocked" kicker="심리 노트 · 상대의 마음" title="상대가 차단했어요, 무슨 마음일까요">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>차단은 미움의 표시라기보다, 더는 흔들리지 않겠다는 표시인 경우가 많아요.</p>

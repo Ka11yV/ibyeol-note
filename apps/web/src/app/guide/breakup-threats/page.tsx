@@ -10,6 +10,8 @@ import {
 import { BreakupThreatDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/breakup-threats" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "“헤어지자”를 자주 말하는 연인", description: "화가 나면 \"헤어지자\", 다음 날엔 \"미안해\". 이별을 자주 꺼내는 마음과, 그 말이 관계에 남기는 것.", images: [{ url: "/og/guide-breakup-threats.png", width: 1200, height: 630 }] },
   title: "\"헤어지자\"를 자주 말하는 연인 — 이별노트",
   description:
     "화가 나면 \"헤어지자\", 다음 날엔 \"미안해\". 이별을 자주 꺼내는 마음, 그리고 그 말이 관계에 남기는 것을 애착 연구로 정리했어요.",
@@ -24,7 +26,7 @@ const REFS = [
 
 export default function BreakupThreatsPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 갈등" title="“헤어지자”를 자주 말하는 연인">
+    <ArticleShell slug="breakup-threats" kicker="심리 노트 · 갈등" title="“헤어지자”를 자주 말하는 연인">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>&ldquo;헤어지자&rdquo;는 많은 경우, 헤어지고 싶다는 말이 아니에요.</p>

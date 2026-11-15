@@ -12,6 +12,8 @@ import {
 import { AttachmentPie } from "@/components/guide/doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/avoidant-after-breakup" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "회피형은 왜 이별 후 아무렇지 않아 보일까", description: "헤어진 뒤 너무 멀쩡해 보이는 그 사람. 마음을 꺼 두는 회피 애착과, 매달릴수록 멀어지는 이유.", images: [{ url: "/og/guide-avoidant-after-breakup.png", width: 1200, height: 630 }] },
   title: "회피형은 왜 이별 후 아무렇지 않아 보일까 — 이별노트",
   description:
     "헤어진 뒤 너무 멀쩡해 보이는 회피형 상대. 정말 괜찮은 걸까요? 회피 애착의 '마음 꺼 두기' 전략과, 매달릴수록 멀어지는 이유를 연구로 정리했어요.",
@@ -43,7 +45,7 @@ const REFS = [
 
 export default function AvoidantPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 애착" title="회피형은 왜 이별 후 아무렇지 않아 보일까">
+    <ArticleShell slug="avoidant-after-breakup" kicker="심리 노트 · 애착" title="회피형은 왜 이별 후 아무렇지 않아 보일까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>회피형이 아무렇지 않아 보이는 건, 아무렇지 않아서가 아닐 수 있어요.</p>

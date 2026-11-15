@@ -11,6 +11,8 @@ import { AttachmentMap } from "@/components/result/attachment-map";
 import { SiteFooter } from "@/components/legal/site-footer";
 import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
 import { cn } from "@/lib/utils";
+import { TarotCard } from "@/components/tarot/tarot-card";
+import { GUIDE_POSTS } from "@/lib/guide";
 
 type Who = "나" | "상대";
 
@@ -168,6 +170,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <p className="border-t border-border pt-6 text-[15px] leading-7 text-muted-foreground md:pl-[240px]">
             요약은 무료로 먼저 보고, 노트 전체는 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
           </p>
+        </section>
+
+        {/* 더 둘러보기: 타로와 심리 노트 */}
+        <section className="mt-20 grid gap-4 md:grid-cols-2">
+          <Link href="/tarot" className="group flex items-center gap-5 rounded-2xl bg-card p-5 ring-1 ring-border transition-colors hover:bg-muted/50">
+            <div className="w-[72px] shrink-0 -rotate-3"><TarotCard n={17} /></div>
+            <div className="flex flex-col gap-1.5">
+              <span className="font-hand text-[20px] leading-none text-primary">이별 타로</span>
+              <span className="font-serif text-[20px] leading-snug">카드 세 장에 물어볼까요</span>
+              <span className="text-sm leading-6 text-muted-foreground">그 사람의 마음, 우리 다시 이어질까. 카드와 기본 뜻은 무료예요.</span>
+            </div>
+          </Link>
+          <Link href="/guide" className="group flex flex-col gap-1.5 rounded-2xl bg-card p-5 ring-1 ring-border transition-colors hover:bg-muted/50">
+            <span className="font-hand text-[20px] leading-none text-primary">심리 노트</span>
+            <span className="font-serif text-[20px] leading-snug">연애와 이별을 심리학으로 읽어요</span>
+            <span className="text-sm leading-6 text-muted-foreground">회피형이 왜 멀쩡해 보이는지, 노컨택은 왜 필요한지, 차단은 무슨 마음인지. 연구를 바탕으로 쓴 글 {GUIDE_POSTS.length}편.</span>
+          </Link>
         </section>
 
         {/* 개인정보 원칙 3줄 */}

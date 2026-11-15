@@ -10,6 +10,8 @@ import {
 import { SnsSignalsDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/sns-signals" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "스토리를 보고, 프사를 바꾸고: 이별 후 SNS 신호 읽기", description: "그 사람이 내 스토리를 봐요. 프사를 내렸어요. 보고 있다는 것과 돌아오고 싶다는 것은 달라요.", images: [{ url: "/og/guide-sns-signals.png", width: 1200, height: 630 }] },
   title: "스토리를 보고, 프사를 바꾸고: 이별 후 SNS 신호 읽기 — 이별노트",
   description:
     "헤어진 그 사람이 내 스토리를 봐요. 프사를 내렸어요. 무슨 뜻일까요? 이별 뒤 SNS 확인에 대한 연구와, 신호를 읽을 때 빠지기 쉬운 함정을 정리했어요.",
@@ -22,7 +24,7 @@ const REFS = [
 
 export default function SnsSignalsPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 이별 후" title="스토리를 보고, 프사를 바꾸고: 이별 후 SNS 신호 읽기">
+    <ArticleShell slug="sns-signals" kicker="심리 노트 · 이별 후" title="스토리를 보고, 프사를 바꾸고: 이별 후 SNS 신호 읽기">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>그 사람이 내 스토리를 봤다는 건, 나를 보고 있다는 뜻이에요.</p>

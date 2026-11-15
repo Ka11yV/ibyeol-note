@@ -11,6 +11,8 @@ import {
 import { ReplyTrendDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/kakao-reply-signals" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "읽씹, 늦은 답장, 짧은 답: 카톡 답장으로 마음을 알 수 있을까", description: "답장 한 번은 거의 아무것도 말해 주지 않아요. 정말 봐야 할 신호는 몇 주에 걸친 흐름이에요.", images: [{ url: "/og/guide-kakao-reply-signals.png", width: 1200, height: 630 }] },
   title: "읽씹, 늦은 답장, 짧은 답: 카톡 답장으로 마음을 알 수 있을까 — 이별노트",
   description:
     "답장 속도와 길이로 상대의 마음을 읽을 수 있을까요. 연구가 말해 주는 것과 말해 주지 않는 것, 그리고 정말 봐야 할 신호를 정리했어요.",
@@ -36,7 +38,7 @@ const REFS = [
 
 export default function ReplySignalsPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 카톡" title="읽씹, 늦은 답장, 짧은 답: 카톡 답장으로 마음을 알 수 있을까">
+    <ArticleShell slug="kakao-reply-signals" kicker="심리 노트 · 카톡" title="읽씹, 늦은 답장, 짧은 답: 카톡 답장으로 마음을 알 수 있을까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>답장 한 번은 거의 아무것도 말해 주지 않아요.</p>

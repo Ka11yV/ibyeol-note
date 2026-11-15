@@ -12,6 +12,8 @@ import {
 import { OneWhoLeftScaleDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/the-one-who-left" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "헤어지자고 한 사람은 괜찮을까", description: "먼저 떠난 사람의 죄책감과 오래 고민한 시간, 그리고 다시 연락했을 때 어떻게 받아들이는지.", images: [{ url: "/og/guide-the-one-who-left.png", width: 1200, height: 630 }] },
   title: "헤어지자고 한 사람은 괜찮을까: 이별을 통보한 쪽의 심리 — 이별노트",
   description:
     "먼저 헤어지자고 한 그 사람은 지금 어떤 마음일까요. 통보한 쪽의 죄책감, 오래 고민한 시간, 그리고 다시 연락했을 때 어떻게 받아들이는지 연구로 정리했어요.",
@@ -26,7 +28,7 @@ const REFS = [
 
 export default function OneWhoLeftPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 상대의 마음" title="헤어지자고 한 사람은 괜찮을까">
+    <ArticleShell slug="the-one-who-left" kicker="심리 노트 · 상대의 마음" title="헤어지자고 한 사람은 괜찮을까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>먼저 떠난 사람도 아파요. 다만 아픔의 모양이 달라요.</p>

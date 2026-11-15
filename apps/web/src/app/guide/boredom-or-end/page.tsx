@@ -11,6 +11,8 @@ import {
 import { BoredomForkDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/boredom-or-end" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "권태기였을까, 끝이었을까", description: "설렘이 줄어드는 건 거의 모든 관계에 와요. 권태와 끝을 가르는 신호와, 권태기로 헤어졌다면 알아야 할 것.", images: [{ url: "/og/guide-boredom-or-end.png", width: 1200, height: 630 }] },
   title: "권태기였을까, 끝이었을까 — 이별노트",
   description:
     "설렘이 사라진 건 권태기일까요, 마음이 끝난 걸까요. 권태가 관계에 미치는 영향, 권태와 끝을 구분하는 신호, 권태기로 헤어졌다면 알아야 할 것을 연구로 정리했어요.",
@@ -25,7 +27,7 @@ const REFS = [
 
 export default function BoredomPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 관계" title="권태기였을까, 끝이었을까">
+    <ArticleShell slug="boredom-or-end" kicker="심리 노트 · 관계" title="권태기였을까, 끝이었을까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>설렘이 줄어드는 건 거의 모든 관계에 와요.</p>

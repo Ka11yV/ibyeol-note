@@ -13,6 +13,8 @@ import {
 import { AvoidantRegretDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/avoidant-regret" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "회피형은 헤어진 후 후회할까: 뒤늦게 흔들리는 이유", description: "이별 직후엔 멀쩡하다가 뒤늦게 흔들린다는 말, 연구로 확인된 것과 아닌 것을 나눠 봤어요.", images: [{ url: "/og/guide-avoidant-regret.png", width: 1200, height: 630 }] },
   title: "회피형은 헤어진 후 후회할까: 뒤늦게 흔들리는 이유 — 이별노트",
   description:
     "회피형은 이별 직후엔 괜찮다가 뒤늦게 후회한다는 말, 사실일까요. 연구가 보여 주는 것과 아직 아무도 확인하지 못한 것, 그리고 후회해도 연락하지 않는 이유를 정리했어요.",
@@ -27,7 +29,7 @@ const REFS = [
 
 export default function AvoidantRegretPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 애착" title="회피형은 헤어진 후 후회할까: 뒤늦게 흔들리는 이유">
+    <ArticleShell slug="avoidant-regret" kicker="심리 노트 · 애착" title="회피형은 헤어진 후 후회할까: 뒤늦게 흔들리는 이유">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>회피형의 후회는 늦게 오고, 조용히 와요.</p>

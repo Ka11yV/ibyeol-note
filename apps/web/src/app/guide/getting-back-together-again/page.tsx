@@ -11,6 +11,8 @@ import {
 import { AgainLoopDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/getting-back-together-again" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "다시 만난 연인이 또 헤어지는 이유", description: "재회는 흔하지만 같은 이유로 또 헤어지기도 해요. 두 번째를 다르게 만드는 조건.", images: [{ url: "/og/guide-getting-back-together-again.png", width: 1200, height: 630 }] },
   title: "다시 만난 연인이 또 헤어지는 이유 — 이별노트",
   description:
     "재회는 생각보다 흔하지만, 같은 이유로 또 헤어지는 연인도 많아요. 헤어졌다 다시 만나는 관계에 대한 연구와, 두 번째는 다르게 만드는 조건을 정리했어요.",
@@ -31,7 +33,7 @@ const REFS = [
 
 export default function AgainPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 재회" title="다시 만난 연인이 또 헤어지는 이유">
+    <ArticleShell slug="getting-back-together-again" kicker="심리 노트 · 재회" title="다시 만난 연인이 또 헤어지는 이유">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>다시 만나는 건 어렵지 않을 수 있어요.</p>

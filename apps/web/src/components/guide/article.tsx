@@ -4,9 +4,21 @@
  */
 import Link from "next/link";
 import { SiteFooter } from "@/components/legal/site-footer";
+import { postBySlug, relatedPosts } from "@/lib/guide";
+import { SITE_URL } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
 
-export function ArticleShell({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
+export function ArticleShell({ kicker, title, slug, children }: { kicker: string; title: string; slug: string; children: React.ReactNode }) {
+  const post = postBySlug(slug);
+  const related = relatedPosts(slug);
+  // 구글이 '글'로 알아보게 하는 정보 (구조화 데이터)
+  const jsonLd = {
+    "@context": "https://schema.org", "@type": "Article",
+    headline: title, description: post?.summary, inLanguage: "ko",
+    datePublished: post?.published, dateModified: post?.published,
+    mainEntityOfPage: `${SITE_URL}/guide/${slug}`, image: `${SITE_URL}/og/guide-${slug}.png`,
+    author: { "@type": "Organization", name: "이별노트" }, publisher: { "@type": "Organization", name: "이별노트" },
+  };
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col overflow-x-clip px-5 md:px-8">
       <header className="flex items-center justify-between py-5">
@@ -21,7 +33,23 @@ export function ArticleShell({ kicker, title, children }: { kicker: string; titl
           <span className="font-hand text-[22px] leading-none text-primary">{kicker}</span>
           <h1 className="font-serif text-[34px] leading-[1.28] md:text-[46px]">{title}</h1>
         </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         {children}
+        {related.length > 0 && (
+          <section className="mt-10 flex flex-col gap-3 border-t border-border pt-8">
+            <h2 className="font-serif text-[22px]">함께 읽으면 좋은 글</h2>
+            <ul className="flex flex-col gap-2">
+              {related.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/guide/${p.slug}`} className="flex flex-col gap-1 rounded-xl bg-card px-4 py-3 ring-1 ring-border transition-colors hover:bg-muted/60">
+                    <span className="font-hand text-lg leading-none text-primary">{p.topic}</span>
+                    <span className="font-serif text-[17px] leading-snug">{p.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <p className="mt-6 rounded-xl bg-muted/70 p-5 text-[15px] leading-7">
           많이 힘들고 나쁜 생각이 들 때는 혼자 버티지 마세요. 자살예방상담전화 <b className="font-medium">109</b>,
           정신건강위기상담전화 <b className="font-medium">1577-0199</b>에서 24시간 이야기를 들어 줘요.

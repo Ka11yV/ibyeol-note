@@ -11,6 +11,8 @@ import {
 import { ExReachedOutDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/ex-reached-out" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "헤어진 연인에게 연락이 왔어요, 무슨 마음일까", description: "\"잘 지내?\" 한 줄, 새벽의 전화. 연락하는 이유는 하나가 아니에요. 답하기 전에 확인할 것과 답하는 법.", images: [{ url: "/og/guide-ex-reached-out.png", width: 1200, height: 630 }] },
   title: "헤어진 연인에게 연락이 왔어요, 무슨 마음일까 — 이별노트",
   description:
     "\"잘 지내?\" 한 줄, 새벽의 전화. 헤어진 연인이 연락하는 이유는 하나가 아니에요. 연구로 본 연락의 동기와, 답하기 전에 확인할 것, 답하는 법을 정리했어요.",
@@ -24,7 +26,7 @@ const REFS = [
 
 export default function ExReachedOutPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 상대의 마음" title="헤어진 연인에게 연락이 왔어요, 무슨 마음일까">
+    <ArticleShell slug="ex-reached-out" kicker="심리 노트 · 상대의 마음" title="헤어진 연인에게 연락이 왔어요, 무슨 마음일까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>연락이 왔다는 건, 그 사람이 나를 떠올렸다는 뜻이에요.</p>

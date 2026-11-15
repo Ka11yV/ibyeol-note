@@ -10,6 +10,8 @@ import {
 import { ReboundDoodle } from "@/components/guide/post-doodles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guide/rebound" },
+  openGraph: { type: "article", siteName: "이별노트", locale: "ko_KR", title: "환승이별: 그 사람은 왜 그렇게 빨리 다른 사람을 만날까", description: "빨리 다른 사람을 만난다고 빨리 잊었다는 뜻은 아니에요. 리바운드 관계에 대한 연구.", images: [{ url: "/og/guide-rebound.png", width: 1200, height: 630 }] },
   title: "환승이별: 그 사람은 왜 그렇게 빨리 다른 사람을 만날까 — 이별노트",
   description:
     "헤어진 지 얼마 안 돼 새 사람을 만나는 그 사람. 나를 금방 잊은 걸까요? 이별 직후의 새 관계, 리바운드에 대한 연구와 지금 내가 할 수 있는 것을 정리했어요.",
@@ -22,7 +24,7 @@ const REFS = [
 
 export default function ReboundPost() {
   return (
-    <ArticleShell kicker="심리 노트 · 상대의 마음" title="환승이별: 그 사람은 왜 그렇게 빨리 다른 사람을 만날까">
+    <ArticleShell slug="rebound" kicker="심리 노트 · 상대의 마음" title="환승이별: 그 사람은 왜 그렇게 빨리 다른 사람을 만날까">
       <Paper tilt className="mb-4 mt-6">
         <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
           <p>빨리 다른 사람을 만난다고 해서, 빨리 잊었다는 뜻은 아니에요.</p>
