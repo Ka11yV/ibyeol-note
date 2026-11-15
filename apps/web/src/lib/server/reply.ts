@@ -60,7 +60,7 @@ export type ReplyHelpResult =
 /**
  * 한 번 쓰기. 먼저 사용 기록을 넣고(자리 잡기), 넘치면 지운다. 생성이 실패하면 기록을 지워 횟수를 돌려준다.
  */
-export async function useReplyHelp(id: string, token: string | null, req: ReplyHelpRequest): Promise<ReplyHelpResult> {
+export async function spendReplyHelp(id: string, token: string | null, req: ReplyHelpRequest): Promise<ReplyHelpResult> {
   const row = await loadPaid(id, token);
   if (!row || !row.report) return { ok: false, error: "not_found" };
   const paid = await paidAt(row);

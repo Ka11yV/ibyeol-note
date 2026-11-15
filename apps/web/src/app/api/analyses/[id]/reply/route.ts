@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ReplyHelpRequestSchema } from "@/lib/analysis/schema";
-import { useReplyHelp } from "@/lib/server/reply";
+import { spendReplyHelp } from "@/lib/server/reply";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!parsed.success) return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
 
   try {
-    const r = await useReplyHelp(id, request.nextUrl.searchParams.get("t"), parsed.data);
+    const r = await spendReplyHelp(id, request.nextUrl.searchParams.get("t"), parsed.data);
     if (r.ok) return NextResponse.json({ ...r.result.output, safetyFlag: r.result.safetyFlag, allowance: r.allowance });
     const status = { not_found: 404, used_up: 429, expired: 410, failed: 502 }[r.error];
     return NextResponse.json({ error: r.error }, { status });
