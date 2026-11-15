@@ -64,7 +64,8 @@ export async function applyPayment(d: Extract<GrobleDecision, { action: "mark_pa
   const { error: oErr } = await db()
     .from("orders")
     .update({
-      status: "paid", provider_payment_id: d.merchantUid, amount: d.amount, currency: "KRW",
+      // 쿠폰으로 0원이면 주문 금액(정가)은 그대로 둔다 (orders.amount > 0 제약)
+      status: "paid", provider_payment_id: d.merchantUid, ...(d.amount > 0 ? { amount: d.amount } : {}), currency: "KRW",
       paid_at: new Date().toISOString(),
     })
     .eq("id", d.orderId)

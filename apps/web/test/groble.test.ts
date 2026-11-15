@@ -56,7 +56,9 @@ describe("decideGrobleEvent", () => {
     expect(decideGrobleEvent(completed({ sellerReference: "usr_sample_42" }), CONTENT)).toMatchObject({ reason: "no_reference" });
   });
   it("금액 0원·원화 아님·수량 2개는 무시", () => {
-    expect(decideGrobleEvent(completed({ pricing: { currency: "KRW", finalAmount: 0 } }), CONTENT)).toMatchObject({ reason: "amount" });
+    // 100% 쿠폰(0원)은 반영, 음수는 거부
+    expect(decideGrobleEvent(completed({ pricing: { currency: "KRW", finalAmount: 0 } }), CONTENT)).toMatchObject({ action: "mark_paid", amount: 0 });
+    expect(decideGrobleEvent(completed({ pricing: { currency: "KRW", finalAmount: -1 } }), CONTENT)).toMatchObject({ reason: "amount" });
     expect(decideGrobleEvent(completed({ pricing: { currency: "USD", finalAmount: 9900 } }), CONTENT)).toMatchObject({ reason: "amount" });
     expect(decideGrobleEvent(completed({ options: [{ quantity: 2 }] }), CONTENT)).toMatchObject({ reason: "quantity" });
   });

@@ -123,7 +123,8 @@ export function decideGrobleEvent(body: unknown, contentIds: string | string[]):
     const o = p.data.data.object;
     if (!ours.has(o.content.id)) return { action: "ignore", reason: "other_content" };
     if (!o.sellerReference || !UUID.test(o.sellerReference)) return { action: "ignore", reason: "no_reference" };
-    if (o.pricing.currency !== "KRW" || !Number.isSafeInteger(o.pricing.finalAmount) || o.pricing.finalAmount <= 0) {
+    // 0원은 판매자가 만든 100% 할인 쿠폰으로만 생긴다 (체험단·홍보용) → 반영한다
+    if (o.pricing.currency !== "KRW" || !Number.isSafeInteger(o.pricing.finalAmount) || o.pricing.finalAmount < 0) {
       return { action: "ignore", reason: "amount" };
     }
     const qty = o.options.reduce((n, x) => n + x.quantity, 0);
