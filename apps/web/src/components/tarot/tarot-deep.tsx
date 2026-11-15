@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,7 @@ const LINES = ["카드를 다시 펼쳐 보고 있어요", "그림 속 상징을
 
 /** 결제는 됐고 풀이가 아직 없을 때: 만들기를 요청하고 기다린다 */
 export function TarotDeepLoader({ id, token, initialFailed }: { id: string; token: string; initialFailed: boolean }) {
+  const router = useRouter();
   const [deep, setDeep] = useState<StoredTarotDeep | null>(null);
   const [failed, setFailed] = useState(false);
   const [line, setLine] = useState(0);
@@ -98,7 +100,8 @@ export function TarotDeepLoader({ id, token, initialFailed }: { id: string; toke
       for (let i = 0; i < 60 && !stopped; i++) {
         try {
           const res = await fetch(`/api/tarot/${id}/deep?t=${encodeURIComponent(token)}`, { method: "POST" });
-          if (res.ok) { setDeep(((await res.json()) as { deep: StoredTarotDeep }).deep); return; }
+          // 다 만들어지면 서버 화면을 다시 그려 '이어서 묻기'까지 함께 보여 준다
+          if (res.ok) { setDeep(((await res.json()) as { deep: StoredTarotDeep }).deep); router.refresh(); return; }
           if (res.status !== 409) { setFailed(true); return; }   // 409: 다른 탭에서 만드는 중 → 잠시 뒤 다시
         } catch { /* 잠시 뒤 다시 */ }
         await new Promise((r) => setTimeout(r, 3000));
@@ -106,7 +109,7 @@ export function TarotDeepLoader({ id, token, initialFailed }: { id: string; toke
       if (!stopped) setFailed(true);
     })();
     return () => { stopped = true; clearInterval(tick); };
-  }, [id, token, attempt]);
+  }, [id, token, attempt, router]);
 
   if (deep) return <TarotDeepView deep={deep} />;
   if (failed || attempt === 0) {

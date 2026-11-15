@@ -75,7 +75,26 @@ export const TarotDeepOutput = z.object({
   advice: z.array(z.string()).length(3).describe("지금 해 볼 수 있는 구체적인 행동 3가지, 각 1~2문장"),
   reflection: z.string().describe("스스로에게 물어보면 좋을 질문 하나"),
   closing: z.string().describe("따뜻한 마무리 한 문장"),
+  nextQuestions: z.array(z.string()).length(3).describe("이 사람이 이어서 물어볼 만한 질문 3개 (이 카드와 상황에 맞춘 짧은 질문)"),
 });
 export type TarotDeepT = z.infer<typeof TarotDeepOutput>;
-export type StoredTarotDeep = TarotDeepT | TarotDeepV1;
+
+/** 이어서 묻기: 질문 하나에 보충 카드 한 장 */
+export const FOLLOWUP_LIMIT = 5;
+
+export const TarotFollowupRequestSchema = z.object({
+  question: z.string().trim().min(2).max(200),
+  clientSafetyFlag: z.boolean().default(false),
+});
+
+export const TarotFollowupOutput = z.object({
+  cardNote: z.string().describe("보충 카드 그림 속 상징 한두 가지와 이 질문에서의 뜻 1~2문장"),
+  answer: z.string().describe("질문에 대한 답 4~6문장. 앞의 카드들과 보충 카드를 엮어서"),
+  nextQuestions: z.array(z.string()).max(2).describe("이어서 물어볼 만한 짧은 질문 2개. 마지막 답이면 빈 배열"),
+  closing: z.string().nullable().describe("마지막 답일 때만: 오늘 리딩을 따뜻하게 마무리하는 2~3문장. 아니면 null"),
+});
+export type TarotFollowupOut = z.infer<typeof TarotFollowupOutput>;
+export interface TarotFollowup extends TarotFollowupOut { question: string; card: DrawnCard }
+/** 저장 형태: 깊은 풀이 + 이어서 묻기 기록(같은 칸에 함께 둔다) */
+export type StoredTarotDeep = (TarotDeepT | TarotDeepV1) & { followups?: TarotFollowup[] };
 export const isDeepV2 = (d: StoredTarotDeep): d is TarotDeepT => "cards" in d;

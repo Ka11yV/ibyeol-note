@@ -3,8 +3,10 @@ import { randomInt } from "node:crypto";
 import { detectSelfHarm } from "@reconnect/analyzer";
 import { AnalysisFailedError } from "../analysis/generate";
 import { createOpenAICaller, DEFAULT_MODEL } from "../analysis/openai-client";
-import { generateTarotDeep } from "../tarot/deep";
-import { DrawnCardsSchema, type DrawnCard, type StoredTarotDeep, type TarotCreate, type TarotKind, type TarotSituation } from "../tarot/spread";
+import { generateTarotDeep, generateTarotFollowup } from "../tarot/deep";
+import {
+  DrawnCardsSchema, FOLLOWUP_LIMIT, isDeepV2, type DrawnCard, type StoredTarotDeep, type TarotCreate, type TarotFollowup, type TarotKind, type TarotSituation,
+} from "../tarot/spread";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
 
@@ -115,6 +117,53 @@ export async function makeDeepReading(id: string, token: string | null): Promise
   } catch (e) {
     await db().from("tarot_readings").update({ status: "failed" }).eq("id", id);
     console.error("[tarot] deep failed", { id, reason: e instanceof AnalysisFailedError ? e.message : (e as Error)?.name });
+    return { ok: false, error: "failed" };
+  }
+}
+
+/** 덱에 남은 카드에서 보충 카드 한 장 (펼친 카드·앞선 보충 카드는 빼고) */
+export function drawClarifier(used: number[], rand: (max: number) => number = randomInt): DrawnCard {
+  const left = Array.from({ length: 22 }, (_, i) => i).filter((n) => !used.includes(n));
+  return { n: left[rand(left.length)], reversed: rand(3) === 0 };
+}
+
+export type FollowupResult =
+  | { ok: true; followup: TarotFollowup; remaining: number; safetyFlag: boolean }
+  | { ok: false; error: "not_found" | "not_ready" | "done" | "failed" };
+
+/** 이어서 묻기 (결제 + 깊은 풀이 뒤, 다섯 번까지). 질문은 가린 것만 받고, 기록은 깊은 풀이 칸에 함께 둔다(30일 뒤 함께 삭제) */
+export async function askFollowup(id: string, token: string | null, question: string, clientSafetyFlag: boolean): Promise<FollowupResult> {
+  const r = await load(id, token);
+  if (!r) return { ok: false, error: "not_found" };
+  if (!r.is_paid || !r.ai_reading) return { ok: false, error: "not_ready" };
+  const deep = r.ai_reading;
+  const prev = deep.followups ?? [];
+  if (prev.length >= FOLLOWUP_LIMIT) return { ok: false, error: "done" };
+
+  const cards = DrawnCardsSchema.parse(r.cards);
+  const clarifier = drawClarifier([...cards.map((c) => c.n), ...prev.map((p) => p.card.n)]);
+  const isLast = prev.length + 1 >= FOLLOWUP_LIMIT;
+  const readingSummary = isDeepV2(deep)
+    ? `풀이 요약: ${deep.headline} ${deep.answer}${deep.theirHeart ? ` 그 사람의 마음: ${deep.theirHeart}` : ""}`
+    : `풀이 요약: ${deep.headline} ${deep.answer}`;
+  const safety = clientSafetyFlag || detectSelfHarm([question]);
+
+  try {
+    const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL;
+    const { output, meta } = await generateTarotFollowup({
+      kind: r.kind, situation: r.situation, cards, readingSummary,
+      previous: prev.map((p) => ({ question: p.question, card: p.card, answer: p.answer })),
+      question, clarifier, isLast,
+    }, createOpenAICaller(), model);
+    const followup: TarotFollowup = { ...output, question, card: clarifier };
+    const { error } = await db().from("tarot_readings")
+      .update({ ai_reading: { ...deep, followups: [...prev, followup] }, ...(safety ? { safety_flag: true } : {}) })
+      .eq("id", id);
+    if (error) throw new Error(`followup save failed: ${error.code}`);
+    console.info("[tarot] followup", { id, n: prev.length + 1, attempts: meta.attempts, failures: meta.failures });
+    return { ok: true, followup, remaining: FOLLOWUP_LIMIT - prev.length - 1, safetyFlag: safety || r.safety_flag };
+  } catch (e) {
+    console.error("[tarot] followup failed", { id, reason: e instanceof AnalysisFailedError ? e.message : (e as Error)?.name });
     return { ok: false, error: "failed" };
   }
 }

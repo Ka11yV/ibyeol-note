@@ -7,10 +7,15 @@ import { SafetyBanner } from "@/components/result/safety-banner";
 import { TarotDeepLoader, TarotDeepPaywall, TarotDeepView } from "@/components/tarot/tarot-deep";
 import { TarotReveal } from "@/components/tarot/tarot-reveal";
 import { RememberTarot } from "@/components/tarot/recent-tarot";
+import { TarotFollowups } from "@/components/tarot/tarot-followups";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
 import { getTarot } from "@/lib/server/tarot";
-import { KIND_LABEL, SITUATION_LABEL } from "@/lib/tarot/spread";
+import { isDeepV2, KIND_LABEL, SITUATION_LABEL } from "@/lib/tarot/spread";
+
+const DEFAULT_SUGGESTIONS = (blocked: boolean) => blocked
+  ? ["이 마음을 어떻게 정리하면 좋을까요?", "제가 이 관계에서 배운 건 뭘까요?", "지금 저에게 필요한 건 뭘까요?"]
+  : ["그 사람은 후회하고 있을까요?", "제가 먼저 다가가도 될까요?", "이 관계에서 제가 놓친 건 뭘까요?"];
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -54,7 +59,13 @@ export default async function TarotResultPage({ params, searchParams }: {
           </p>
         )}
 
-        {v.deep ? <TarotDeepView deep={v.deep} />
+        {v.deep ? (
+          <>
+            <TarotDeepView deep={v.deep} />
+            <TarotFollowups id={v.id} token={t} initial={v.deep.followups ?? []} blocked={blocked}
+              suggestions={isDeepV2(v.deep) && v.deep.nextQuestions?.length ? v.deep.nextQuestions : DEFAULT_SUGGESTIONS(blocked)} />
+          </>
+        )
           : v.isPaid ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} />
           : <TarotDeepPaywall id={v.id} token={t} priceLabel={price()} available={!!readGrobleTarotProductId()} blocked={blocked} extraCount={v.extraCount} />}
 

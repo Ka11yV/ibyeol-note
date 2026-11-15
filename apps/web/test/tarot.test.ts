@@ -23,6 +23,7 @@ const deep = (over: Partial<TarotDeepT> = {}): TarotDeepT => ({
   advice: ["두 사람이 어디서 엇갈렸는지 적어 보세요.", "오늘은 일찍 잠자리에 드세요.", "믿는 친구에게 마음을 털어놓아 보세요."],
   reflection: "나는 그 사람을 그리워하는 걸까, 그때의 나를 그리워하는 걸까요?",
   closing: "오늘의 마음도 충분히 괜찮아요.",
+  nextQuestions: ["그 사람은 후회하고 있을까요?", "제가 먼저 다가가도 될까요?", "제가 놓친 건 뭘까요?"],
   ...over,
 });
 const ok = (o: unknown) => ({ ok: true as const, text: JSON.stringify(o) });
@@ -99,5 +100,30 @@ describe("차단 상황 검사의 오탐", () => {
   it("'연락을 시도하기보다'는 접근 권유가 아니다", () => {
     expect(findTarotIssues(deep({ advice: ["지금은 연락을 시도하기보다, 내 마음을 적어 보세요.", "b", "c"] }), "blocked")).toEqual([]);
     expect(findTarotIssues(deep({ advice: ["연락하지 마세요.", "b", "c"] }), "blocked")).toEqual([]);
+  });
+});
+
+import { drawClarifier } from "../src/lib/server/tarot";
+import { findFollowupIssues, generateTarotFollowup } from "../src/lib/tarot/deep";
+
+describe("이어서 묻기", () => {
+  const fu = (over = {}) => ({ cardNote: "달 아래 두 탑이 서 있어요.", answer: "카드는 아직 마음이 흐릿하다고 말해요.", nextQuestions: ["a?", "b?"], closing: null, ...over });
+  it("보충 카드는 이미 펼친 카드와 겹치지 않는다", () => {
+    const used = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+    for (let k = 0; k < 20; k++) expect(drawClarifier(used).n).toBe(21);
+  });
+  it("마지막 답에는 마무리가 있어야 한다", () => {
+    expect(findFollowupIssues(fu(), "broke_up", true)).toContain("missing_closing");
+    expect(findFollowupIssues(fu({ closing: "오늘은 여기까지예요." }), "broke_up", true)).toEqual([]);
+    expect(findFollowupIssues(fu({ answer: "2주 안에 연락이 와요." }), "broke_up", false)).toContain("prediction");
+  });
+  it("마지막 답에서는 다음 질문을 보여 주지 않는다", async () => {
+    const call = vi.fn<CallModel>(async () => ok(fu({ closing: "오늘은 여기까지예요." })));
+    const r = await generateTarotFollowup({
+      kind: "reunion", situation: "broke_up", cards: [{ n: 0, reversed: false }, { n: 1, reversed: false }, { n: 2, reversed: false }],
+      readingSummary: "요약", previous: [], question: "그 사람은 후회할까요?", clarifier: { n: 18, reversed: false }, isLast: true,
+    }, call);
+    expect(r.output.nextQuestions).toEqual([]);
+    expect(r.output.closing).toBeTruthy();
   });
 });
