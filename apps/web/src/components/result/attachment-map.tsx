@@ -11,7 +11,8 @@ const H = PAD_T + INNER + PAD_B;
 const x = (v: number) => PAD_L + v * INNER;
 const y = (v: number) => PAD_T + (1 - v) * INNER;
 
-export function AttachmentMap({ me, partner }: { me: Dim; partner: Dim }) {
+/** compact: 랜딩 미리보기용 — 바깥 카드와 설명 문단을 뺀다 */
+export function AttachmentMap({ me, partner, compact = false }: { me: Dim; partner: Dim; compact?: boolean }) {
   const points = [
     { who: "나", d: me, color: "var(--series-me)" },
     { who: "상대", d: partner, color: "var(--series-partner)" },
@@ -27,7 +28,7 @@ export function AttachmentMap({ me, partner }: { me: Dim; partner: Dim }) {
   const ink = "var(--muted-foreground)";
 
   return (
-    <figure className="flex flex-col gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
+    <figure className={compact ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-xl bg-card p-5 ring-1 ring-border"}>
       <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full max-w-[340px]" role="img"
         aria-label={`애착 2차원 지도. 나: 불안 ${Math.round(me.anxiety * 100)}, 회피 ${Math.round(me.avoidance * 100)}. 상대: 불안 ${Math.round(partner.anxiety * 100)}, 회피 ${Math.round(partner.avoidance * 100)}.`}>
         <rect x={PAD_L} y={PAD_T} width={INNER} height={INNER} rx={10} fill="var(--muted)" />
@@ -67,9 +68,11 @@ export function AttachmentMap({ me, partner }: { me: Dim; partner: Dim }) {
             </span>
           ))}
         </div>
-        <p className="text-center text-xs leading-5 text-muted-foreground">
-          애착 불안(버림받을까 걱정)과 애착 회피(가까워지는 게 불편)의 두 축으로 본 위치예요. 가운데 선이 기준이에요.
-        </p>
+        {!compact && (
+          <p className="text-center text-xs leading-5 text-muted-foreground">
+            애착 불안(버림받을까 걱정)과 애착 회피(가까워지는 게 불편)의 두 축으로 본 위치예요. 가운데 선이 기준이에요.
+          </p>
+        )}
       </figcaption>
     </figure>
   );

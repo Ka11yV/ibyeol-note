@@ -21,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
-      <body className="min-h-dvh bg-background antialiased">{children}</body>
+      <body className="min-h-dvh bg-background break-keep antialiased">{children}</body>
     </html>
   );
 }
