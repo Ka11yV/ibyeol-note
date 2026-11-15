@@ -68,11 +68,13 @@ export async function getTarot(id: string, token: string | null): Promise<TarotV
 
 export type CreateTarotResult = { ok: true; id: string; token: string } | { ok: false; error: "rate_limited" };
 
-export async function createTarot(req: TarotCreate, ipHash: string): Promise<CreateTarotResult> {
+export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = false): Promise<CreateTarotResult> {
+  if (!skipLimit) {
   const { count, error: cErr } = await db().from("tarot_readings").select("id", { count: "exact", head: true })
     .eq("client_ip_hash", ipHash).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if (cErr || count === null) throw new Error(`tarot count failed: ${cErr?.code ?? "null_count"}`);
   if (count >= TAROT_PER_IP_PER_DAY) return { ok: false, error: "rate_limited" };
+  }
 
   const { token, hash } = newAccessToken();
   const question = req.kind === "custom" ? req.question ?? null : null;

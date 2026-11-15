@@ -3,6 +3,7 @@ import { AnalyzeRequestSchema } from "@/lib/analysis/schema";
 import { clientIp } from "@/lib/analysis/rate-limit-policy";
 import { createAnalysis, reuseByFingerprint, runSummary } from "@/lib/server/analyses";
 import { chatFingerprint } from "@/lib/server/fingerprint";
+import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
 import { checkRateLimit, hashIp } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -34,7 +35,8 @@ export async function POST(request: NextRequest) {
     if (reused) return NextResponse.json({ ...reused, reused: true }, { status: 200 });
 
     const ipHash = hashIp(clientIp(request.headers));
-    const decision = await checkRateLimit(ipHash);
+    // 운영자 브라우저(/owner 에서 켬)는 하루 제한을 받지 않는다 (테스트용)
+    const decision = isOwnerRequest(request.cookies.get(OWNER_COOKIE)?.value) ? { allowed: true as const } : await checkRateLimit(ipHash);
     if (!decision.allowed) {
       console.warn("[api/analyses] rate limited", { reason: decision.reason });
       return NextResponse.json(

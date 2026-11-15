@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/analysis/rate-limit-policy";
 import { hashIp } from "@/lib/server/rate-limit";
 import { createTarot } from "@/lib/server/tarot";
+import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
 import { TarotCreateSchema } from "@/lib/tarot/spread";
 
 export const runtime = "nodejs";
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
   const parsed = TarotCreateSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
   try {
-    const r = await createTarot(parsed.data, hashIp(clientIp(request.headers)));
+    const r = await createTarot(parsed.data, hashIp(clientIp(request.headers)), isOwnerRequest(request.cookies.get(OWNER_COOKIE)?.value));
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 429 });
     return NextResponse.json({ id: r.id, token: r.token }, { status: 201 });
   } catch (e) {
