@@ -59,6 +59,10 @@ export async function POST(request: NextRequest) {
     console.error("[groble-webhook] DB 반영 실패", { ...meta, message: (e as Error)?.message });
     return NextResponse.json({ error: "server_error" }, { status: 500 });   // 그로블이 재전송한다
   }
-  if (meta.type === "payment.completed") console.warn("[groble-webhook] 결제 이벤트 무시", { ...meta, reason: decision.reason });
+  if (meta.type === "payment.completed") {
+    // 상품 ID는 개인정보가 아니라 남긴다 (우리 상품 ID 설정이 맞는지 확인용). 구매자 정보는 남기지 않는다
+    const contentId = (body as { data?: { object?: { content?: { id?: unknown } } } }).data?.object?.content?.id;
+    console.warn("[groble-webhook] 결제 이벤트 무시", { ...meta, reason: decision.reason, contentId: typeof contentId === "string" ? contentId.slice(0, 64) : null, expected: contentIds });
+  }
   return NextResponse.json({ ok: true, ignored: decision.reason });
 }
