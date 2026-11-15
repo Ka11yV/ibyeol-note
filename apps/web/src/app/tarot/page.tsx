@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/legal/site-footer";
 import { TarotAsk } from "@/components/tarot/tarot-ask";
+import { RecentTarotList } from "@/components/tarot/recent-tarot";
 
 export const metadata: Metadata = {
   title: "이별 타로 — 이별노트",
@@ -23,6 +24,7 @@ export default function TarotPage() {
           <p className="text-[16px] leading-7 text-secondary-foreground">지나온 흐름, 지금, 앞으로. 카드와 기본 뜻은 무료로 볼 수 있어요.</p>
         </div>
         <TarotAsk />
+        <RecentTarotList />
         <p className="text-xs leading-5 text-muted-foreground">
           타로는 재미로 보는 콘텐츠예요. 두 사람 사이에 실제로 무슨 일이 있었는지는 대화에 더 정확하게 남아 있어요.
         </p>

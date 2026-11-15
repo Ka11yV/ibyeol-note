@@ -1,10 +1,10 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { detectSelfHarm } from "@reconnect/analyzer";
-import { AnalysisFailedError, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
-import { createOpenAICaller } from "../analysis/openai-client";
+import { AnalysisFailedError } from "../analysis/generate";
+import { createOpenAICaller, DEFAULT_MODEL } from "../analysis/openai-client";
 import { generateTarotDeep } from "../tarot/deep";
-import { DrawnCardsSchema, type DrawnCard, type TarotCreate, type TarotDeepT, type TarotKind, type TarotSituation } from "../tarot/spread";
+import { DrawnCardsSchema, type DrawnCard, type StoredTarotDeep, type TarotCreate, type TarotKind, type TarotSituation } from "../tarot/spread";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
 
@@ -15,11 +15,11 @@ import { isUuid, newAccessToken, verifyToken } from "./token";
 export const TAROT_PER_IP_PER_DAY = 10;
 const GENERATING_STUCK_MS = 5 * 60_000;
 
-/** 22장에서 겹치지 않게 3장, 각 장은 1/3 확률로 역방향 */
-export function drawCards(rand: (max: number) => number = randomInt): DrawnCard[] {
+/** 22장에서 겹치지 않게 5장(앞 3장 무료, 뒤 2장은 결제 후 공개), 각 장은 1/3 확률로 역방향 */
+export function drawCards(rand: (max: number) => number = randomInt, count = 5): DrawnCard[] {
   const deck = Array.from({ length: 22 }, (_, i) => i);
   const out: DrawnCard[] = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < count; i++) {
     const [n] = deck.splice(rand(deck.length), 1);
     out.push({ n, reversed: rand(3) === 0 });
   }
@@ -28,28 +28,36 @@ export function drawCards(rand: (max: number) => number = randomInt): DrawnCard[
 
 export interface TarotView {
   id: string; kind: TarotKind; situation: TarotSituation; cards: DrawnCard[];
-  isPaid: boolean; status: "drawn" | "generating" | "ready" | "failed"; deep: TarotDeepT | null; safetyFlag: boolean; hasQuestion: boolean;
+  isPaid: boolean; status: "drawn" | "generating" | "ready" | "failed"; deep: StoredTarotDeep | null; safetyFlag: boolean; hasQuestion: boolean;
+  /** 결제 전에도 '더 펼칠 카드가 있다'는 건 알려 준다 (카드 내용은 결제 후에만) */
+  extraCount: number;
+  createdAt: string;
 }
 
 interface Row {
   id: string; token_hash: string; kind: TarotKind; situation: TarotSituation; question: string | null; cards: unknown;
-  is_paid: boolean; status: TarotView["status"]; generating_since: string | null; ai_reading: TarotDeepT | null; safety_flag: boolean;
+  is_paid: boolean; status: TarotView["status"]; generating_since: string | null; ai_reading: StoredTarotDeep | null; safety_flag: boolean;
+  created_at: string;
 }
 
 async function load(id: string, token: string | null): Promise<Row | null> {
   if (!isUuid(id)) return null;
   const { data } = await db().from("tarot_readings")
-    .select("id, token_hash, kind, situation, question, cards, is_paid, status, generating_since, ai_reading, safety_flag")
+    .select("id, token_hash, kind, situation, question, cards, is_paid, status, generating_since, ai_reading, safety_flag, created_at")
     .eq("id", id).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (!data || !verifyToken(token, data.token_hash)) return null;
   return data as Row;
 }
 
-const toView = (r: Row): TarotView => ({
-  id: r.id, kind: r.kind, situation: r.situation, cards: DrawnCardsSchema.parse(r.cards),
+/** 결제 전에는 앞 3장만 내보낸다 (뒤 2장은 페이지 소스에서도 보이지 않게) */
+const toView = (r: Row): TarotView => {
+  const all = DrawnCardsSchema.parse(r.cards);
+  return {
+  id: r.id, kind: r.kind, situation: r.situation, cards: r.is_paid ? all : all.slice(0, 3), extraCount: all.length - 3,
   isPaid: r.is_paid, status: r.status, deep: r.is_paid ? r.ai_reading : null, safetyFlag: r.safety_flag,
-  hasQuestion: !!r.question,
-});
+  hasQuestion: !!r.question, createdAt: r.created_at,
+  };
+};
 
 export async function getTarot(id: string, token: string | null): Promise<TarotView | null> {
   const r = await load(id, token);
@@ -93,7 +101,8 @@ export async function makeDeepReading(id: string, token: string | null): Promise
   if (!claimed?.length) return { ok: false, error: "busy" };
 
   try {
-    const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
+    // 깊은 풀이는 상세 리포트와 같은 큰 모델 (작은 모델은 풀이가 얕았다)
+    const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL;
     const { output, meta } = await generateTarotDeep(
       { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards) },
       createOpenAICaller(), model,

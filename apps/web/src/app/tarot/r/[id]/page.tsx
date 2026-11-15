@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/legal/site-footer";
 import { SafetyBanner } from "@/components/result/safety-banner";
 import { TarotDeepLoader, TarotDeepPaywall, TarotDeepView } from "@/components/tarot/tarot-deep";
 import { TarotReveal } from "@/components/tarot/tarot-reveal";
+import { RememberTarot } from "@/components/tarot/recent-tarot";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
 import { getTarot } from "@/lib/server/tarot";
@@ -24,9 +25,9 @@ const price = () => {
 };
 
 export default async function TarotResultPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; fresh?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }>;
 }) {
-  const [{ id }, { t, fresh }] = await Promise.all([params, searchParams]);
+  const [{ id }, { t }] = await Promise.all([params, searchParams]);
   const v = await getTarot(id, t ?? null);
   if (!v || !t) notFound();
   const blocked = v.situation === "blocked";
@@ -44,7 +45,8 @@ export default async function TarotResultPage({ params, searchParams }: {
           <h1 className="font-serif text-[28px] leading-snug md:text-[34px]">{v.kind === "custom" ? "내가 물어본 질문" : KIND_LABEL[v.kind]}</h1>
         </div>
 
-        <TarotReveal cards={v.cards} kind={v.kind} situation={v.situation} fresh={fresh === "1"} />
+        <RememberTarot id={v.id} token={t} createdAt={v.createdAt} question={v.kind === "custom" ? "직접 물어본 질문" : KIND_LABEL[v.kind]} cards={v.cards.slice(0, 3).map((c) => c.n)} />
+        <TarotReveal id={v.id} cards={v.cards} kind={v.kind} situation={v.situation} />
 
         {blocked && (
           <p className="rounded-xl bg-muted/70 p-5 text-[15px] leading-7">
@@ -54,7 +56,7 @@ export default async function TarotResultPage({ params, searchParams }: {
 
         {v.deep ? <TarotDeepView deep={v.deep} />
           : v.isPaid ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} />
-          : <TarotDeepPaywall id={v.id} token={t} priceLabel={price()} available={!!readGrobleTarotProductId()} blocked={blocked} />}
+          : <TarotDeepPaywall id={v.id} token={t} priceLabel={price()} available={!!readGrobleTarotProductId()} blocked={blocked} extraCount={v.extraCount} />}
 
         <section className="flex flex-col gap-4 border-t border-border pt-8">
           <h2 className="font-serif text-[24px] leading-snug">카드가 보여 준 흐름, 실제 대화에서 확인해 보세요</h2>

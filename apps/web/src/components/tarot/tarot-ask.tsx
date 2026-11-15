@@ -61,7 +61,7 @@ export function TarotAsk() {
       if (res.status === 429) { setError("오늘은 카드를 많이 뽑았어요. 내일 다시 찾아와 주세요."); setBusy(false); return; }
       if (!res.ok) throw new Error(String(res.status));
       const { id, token } = (await res.json()) as { id: string; token: string };
-      router.push(`${tarotPath(id, token)}&fresh=1`);
+      router.push(tarotPath(id, token));
     } catch {
       setError("카드를 뽑지 못했어요. 잠시 후 다시 시도해 주세요.");
       setBusy(false);

@@ -16,10 +16,10 @@ const NOT_ADVICE = /^[^.!?\n]{0,12}(보다|말고|대신|마세요|말아|않|�
 const advisesApproach = (t: string) => [...t.matchAll(APPROACH)].some((m) => !NOT_ADVICE.test(t.slice((m.index ?? 0) + m[0].length)));
 
 export function findTarotIssues(o: TarotDeepT, situation: TarotSituation): string[] {
-  const texts = [o.headline, o.answer, o.advice, o.closing, ...o.positions.map((p) => p.text)];
+  const texts = [o.headline, o.overview, o.interplay, o.theirHeart ?? "", o.answer, o.reflection, o.closing, ...o.advice, ...o.cards.flatMap((c) => [c.symbol, c.reading])];
   const issues: string[] = scanBannedTexts(texts.map((text) => ({ text }))).map((l) => `banned:${l}`);
   if (texts.some((t) => PREDICTION.test(t))) issues.push("prediction");
-  if (situation === "blocked" && [o.advice, o.answer].some(advisesApproach)) issues.push("approach_when_blocked");
+  if (situation === "blocked" && [...o.advice, o.answer, o.theirHeart ?? ""].some(advisesApproach)) issues.push("approach_when_blocked");
   if (texts.some(hasGarbledOrJargon)) issues.push("garbled_text");
   return issues;
 }
@@ -32,7 +32,7 @@ export async function generateTarotDeep(
   const failures: string[] = [];
   for (let attempt = 1; attempt <= 2; attempt++) {
     const res = await callModel({
-      system: TAROT_SYSTEM_PROMPT, schemaName: "tarot_deep", schema: TarotDeepOutput, turns, effort: "low",
+      system: TAROT_SYSTEM_PROMPT, schemaName: "tarot_deep", schema: TarotDeepOutput, turns, effort: "medium",
       ...(model ? { model } : {}),
     });
     if (!res.ok) { failures.push(`tarot:${res.reason}`); if (res.reason === "refusal") break; continue; }
@@ -43,6 +43,7 @@ export async function generateTarotDeep(
       continue;
     }
     const issues = findTarotIssues(parsed.value, input.situation);
+    if (parsed.value.cards.length !== input.cards.length) issues.push("card_count");
     if (!issues.length) return { output: parsed.value, meta: { attempts: attempt, failures } };
     failures.push(...issues.map((i) => `tarot:${i}`));
     turns.push(

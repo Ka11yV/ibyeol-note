@@ -11,13 +11,17 @@ vi.mock("server-only", () => ({}));
 
 const deep = (over: Partial<TarotDeepT> = {}): TarotDeepT => ({
   headline: "상처 뒤에 희망이 보이는 흐름이에요.",
-  positions: [
-    { position: "지나온 흐름", text: "탑은 갑작스러운 무너짐을 말해요." },
-    { position: "지금", text: "은둔자는 혼자만의 시간을 말해요." },
-    { position: "앞으로", text: "별은 회복과 희망을 말해요." },
+  overview: "무너진 자리에서 혼자의 시간을 지나 희망을 보는 흐름이에요.",
+  cards: [
+    { position: "지나온 흐름", symbol: "번개가 탑의 왕관을 떨어뜨려요.", reading: "탑은 갑작스러운 무너짐을 말해요." },
+    { position: "지금", symbol: "은둔자는 등불 하나만 들고 있어요.", reading: "은둔자는 혼자만의 시간을 말해요." },
+    { position: "앞으로", symbol: "별 아래 물을 붓는 사람이 있어요.", reading: "별은 회복과 희망을 말해요." },
   ],
+  interplay: "무너짐 뒤의 고요가 희망으로 이어져요.",
+  theirHeart: null,
   answer: "카드는 서두르지 않을 때 다시 이어질 흐름이 있다고 말해요.",
-  advice: "지금은 두 사람이 어디서 엇갈렸는지 돌아보는 시간을 가져 보세요.",
+  advice: ["두 사람이 어디서 엇갈렸는지 적어 보세요.", "오늘은 일찍 잠자리에 드세요.", "믿는 친구에게 마음을 털어놓아 보세요."],
+  reflection: "나는 그 사람을 그리워하는 걸까, 그때의 나를 그리워하는 걸까요?",
   closing: "오늘의 마음도 충분히 괜찮아요.",
   ...over,
 });
@@ -29,11 +33,23 @@ describe("타로", () => {
     for (const c of MAJOR_CARDS) for (const r of [c.upright, c.reversed]) expect(r.general && r.love && r.reunion).toBeTruthy();
   });
 
-  it("뽑은 3장은 겹치지 않는다", () => {
+  it("뽑은 5장은 겹치지 않는다 (앞 3장 무료, 뒤 2장 결제 후)", () => {
     for (let k = 0; k < 200; k++) {
       const d = drawCards();
-      expect(new Set(d.map((c) => c.n)).size).toBe(3);
+      expect(d).toHaveLength(5);
+      expect(new Set(d.map((c) => c.n)).size).toBe(5);
     }
+  });
+
+  it("풀이의 카드 수가 뽑은 카드 수와 다르면 다시 쓰게 한다", async () => {
+    const five = [{ n: 16, reversed: false }, { n: 9, reversed: true }, { n: 17, reversed: false }, { n: 6, reversed: false }, { n: 15, reversed: true }];
+    const call = vi.fn<CallModel>().mockResolvedValueOnce(ok(deep())).mockResolvedValueOnce(ok(deep({
+      cards: [...deep().cards, { position: "그 사람의 마음", symbol: "s", reading: "r" }, { position: "우리 사이를 막는 것", symbol: "s", reading: "r" }],
+      theirHeart: "카드는 그 사람도 마음을 정리하는 중이라고 말해요.",
+    })));
+    const r = await generateTarotDeep({ kind: "reunion", situation: "no_contact", question: null, cards: five }, call);
+    expect(r.meta.failures).toContain("tarot:card_count");
+    expect(r.output.cards).toHaveLength(5);
   });
 
   it("무료 뜻: 재회 질문은 재회 해석, 차단 상황이면 재회 해석 대신 연애 해석", () => {
@@ -56,8 +72,8 @@ describe("타로", () => {
   });
 
   it("차단 상황에서 연락하라는 말은 다시 쓰게 한다", async () => {
-    expect(findTarotIssues(deep({ advice: "먼저 연락해 보세요." }), "blocked")).toContain("approach_when_blocked");
-    const call = vi.fn<CallModel>().mockResolvedValueOnce(ok(deep({ advice: "먼저 연락해 보세요." }))).mockResolvedValueOnce(ok(deep()));
+    expect(findTarotIssues(deep({ advice: ["먼저 연락해 보세요.", "b", "c"] }), "blocked")).toContain("approach_when_blocked");
+    const call = vi.fn<CallModel>().mockResolvedValueOnce(ok(deep({ advice: ["먼저 연락해 보세요.", "b", "c"] }))).mockResolvedValueOnce(ok(deep()));
     const r = await generateTarotDeep({ kind: "reunion", situation: "blocked", question: null, cards: [{ n: 16, reversed: false }, { n: 9, reversed: true }, { n: 17, reversed: false }] }, call);
     expect(r.meta.attempts).toBe(2);
   });
@@ -81,7 +97,7 @@ describe("타로", () => {
 
 describe("차단 상황 검사의 오탐", () => {
   it("'연락을 시도하기보다'는 접근 권유가 아니다", () => {
-    expect(findTarotIssues(deep({ advice: "지금은 연락을 시도하기보다, 내 마음을 적어 보세요." }), "blocked")).toEqual([]);
-    expect(findTarotIssues(deep({ advice: "연락하지 마세요." }), "blocked")).toEqual([]);
+    expect(findTarotIssues(deep({ advice: ["지금은 연락을 시도하기보다, 내 마음을 적어 보세요.", "b", "c"] }), "blocked")).toEqual([]);
+    expect(findTarotIssues(deep({ advice: ["연락하지 마세요.", "b", "c"] }), "blocked")).toEqual([]);
   });
 });

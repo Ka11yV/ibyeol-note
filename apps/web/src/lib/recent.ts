@@ -24,9 +24,10 @@ export function saveRecent(item: RecentItem) {
   }
 }
 
-export function removeRecent(id: string) {
+export function removeRecent(ids: string | string[]) {
+  const drop = Array.isArray(ids) ? ids : [ids];
   try {
-    localStorage.setItem(KEY, JSON.stringify(loadRecent().filter((r) => r.id !== id)));
+    localStorage.setItem(KEY, JSON.stringify(loadRecent().filter((r) => !drop.includes(r.id))));
   } catch {
     /* 무시 */
   }

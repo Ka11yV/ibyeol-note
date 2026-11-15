@@ -4,39 +4,88 @@ import { useEffect, useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { savePendingCheckout } from "@/lib/pending-checkout";
-import type { TarotDeepT } from "@/lib/tarot/spread";
+import { EXTRA_POSITIONS, isDeepV2, type StoredTarotDeep } from "@/lib/tarot/spread";
+import { TarotBack } from "./tarot-card";
 
-/** 깊은 풀이 보여 주기 */
-export function TarotDeepView({ deep }: { deep: TarotDeepT }) {
+function Label({ children }: { children: React.ReactNode }) {
+  return <span className="font-hand text-[22px] leading-none text-primary">{children}</span>;
+}
+
+/** 깊은 풀이 보여 주기 (새 형식: 카드 상징·자리별 풀이·카드 사이의 이야기·그 사람의 마음 / 예전 형식도 그대로 보여 준다) */
+export function TarotDeepView({ deep }: { deep: StoredTarotDeep }) {
+  if (!isDeepV2(deep)) {
+    return (
+      <section className="paper relative flex flex-col gap-6 rounded-[4px] py-8 pl-[calc(var(--margin-x)+16px)] pr-6">
+        <span className="tape" aria-hidden />
+        <Label>깊은 풀이</Label>
+        <h2 className="font-serif text-[24px] leading-snug">{deep.headline}</h2>
+        {deep.positions.map((p) => (
+          <div key={p.position} className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">{p.position}</span>
+            <p className="text-[16px] leading-8">{p.text}</p>
+          </div>
+        ))}
+        <div className="flex flex-col gap-1"><Label>카드의 답</Label><p className="text-[16px] leading-8">{deep.answer}</p></div>
+        <div className="flex flex-col gap-1"><Label>지금 해 볼 수 있는 것</Label><p className="text-[16px] leading-8">{deep.advice}</p></div>
+        <p className="font-serif text-[17px] leading-8 text-secondary-foreground">{deep.closing}</p>
+      </section>
+    );
+  }
   return (
-    <section className="paper relative flex flex-col gap-6 rounded-[4px] py-8 pl-[calc(var(--margin-x)+16px)] pr-6">
+    <section className="paper relative flex flex-col gap-8 rounded-[4px] py-8 pl-[calc(var(--margin-x)+16px)] pr-6">
       <span className="tape" aria-hidden />
-      <span className="font-hand text-[24px] leading-none text-primary">깊은 풀이</span>
-      <h2 className="font-serif text-[24px] leading-snug">{deep.headline}</h2>
-      {deep.positions.map((p) => (
-        <div key={p.position} className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">{p.position}</span>
-          <p className="text-[16px] leading-8">{p.text}</p>
+      <div className="flex flex-col gap-3">
+        <Label>깊은 풀이</Label>
+        <h2 className="font-serif text-[24px] leading-snug md:text-[26px]">{deep.headline}</h2>
+        <p className="text-[16px] leading-8 text-secondary-foreground">{deep.overview}</p>
+      </div>
+
+      {deep.cards.map((c) => (
+        <div key={c.position} className="flex flex-col gap-2 border-t border-foreground/10 pt-6">
+          <span className="text-xs text-muted-foreground">{c.position}</span>
+          <p className="font-serif text-[16px] leading-7 text-primary">{c.symbol}</p>
+          <p className="text-[16px] leading-8">{c.reading}</p>
         </div>
       ))}
-      <div className="flex flex-col gap-1">
-        <span className="font-hand text-[22px] leading-none text-primary">카드의 답</span>
+
+      <div className="flex flex-col gap-2 border-t border-foreground/10 pt-6">
+        <Label>카드들이 함께 하는 이야기</Label>
+        <p className="text-[16px] leading-8">{deep.interplay}</p>
+      </div>
+      {deep.theirHeart && (
+        <div className="flex flex-col gap-2">
+          <Label>그 사람의 마음</Label>
+          <p className="text-[16px] leading-8">{deep.theirHeart}</p>
+        </div>
+      )}
+      <div className="flex flex-col gap-2">
+        <Label>카드의 답</Label>
         <p className="text-[16px] leading-8">{deep.answer}</p>
       </div>
-      <div className="flex flex-col gap-1">
-        <span className="font-hand text-[22px] leading-none text-primary">지금 해 볼 수 있는 것</span>
-        <p className="text-[16px] leading-8">{deep.advice}</p>
+      <div className="flex flex-col gap-3">
+        <Label>지금 해 볼 수 있는 것</Label>
+        <ol className="flex flex-col gap-3">
+          {deep.advice.map((a, i) => (
+            <li key={i} className="grid grid-cols-[24px_1fr] text-[16px] leading-8">
+              <span className="font-serif tabular-nums text-primary">{i + 1}</span><span>{a}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="flex flex-col gap-1 rounded-xl bg-background/70 p-4">
+        <span className="text-xs text-muted-foreground">오늘 밤 스스로에게</span>
+        <p className="font-serif text-[18px] leading-8">{deep.reflection}</p>
       </div>
       <p className="font-serif text-[17px] leading-8 text-secondary-foreground">{deep.closing}</p>
     </section>
   );
 }
 
-const LINES = ["카드를 다시 펼쳐 보고 있어요", "세 장을 이어서 읽고 있어요", "질문에 맞는 답을 고르고 있어요"];
+const LINES = ["카드를 다시 펼쳐 보고 있어요", "그림 속 상징을 읽고 있어요", "카드들을 하나의 이야기로 잇고 있어요", "질문에 맞는 답을 고르고 있어요"];
 
 /** 결제는 됐고 풀이가 아직 없을 때: 만들기를 요청하고 기다린다 */
 export function TarotDeepLoader({ id, token, initialFailed }: { id: string; token: string; initialFailed: boolean }) {
-  const [deep, setDeep] = useState<TarotDeepT | null>(null);
+  const [deep, setDeep] = useState<StoredTarotDeep | null>(null);
   const [failed, setFailed] = useState(false);
   const [line, setLine] = useState(0);
   const [attempt, setAttempt] = useState(initialFailed ? 0 : 1);
@@ -44,12 +93,12 @@ export function TarotDeepLoader({ id, token, initialFailed }: { id: string; toke
   useEffect(() => {
     if (attempt === 0) return;
     let stopped = false;
-    const tick = setInterval(() => setLine((l) => Math.min(l + 1, LINES.length - 1)), 3000);
+    const tick = setInterval(() => setLine((l) => Math.min(l + 1, LINES.length - 1)), 6000);
     (async () => {
-      for (let i = 0; i < 40 && !stopped; i++) {
+      for (let i = 0; i < 60 && !stopped; i++) {
         try {
           const res = await fetch(`/api/tarot/${id}/deep?t=${encodeURIComponent(token)}`, { method: "POST" });
-          if (res.ok) { setDeep(((await res.json()) as { deep: TarotDeepT }).deep); return; }
+          if (res.ok) { setDeep(((await res.json()) as { deep: StoredTarotDeep }).deep); return; }
           if (res.status !== 409) { setFailed(true); return; }   // 409: 다른 탭에서 만드는 중 → 잠시 뒤 다시
         } catch { /* 잠시 뒤 다시 */ }
         await new Promise((r) => setTimeout(r, 3000));
@@ -69,15 +118,16 @@ export function TarotDeepLoader({ id, token, initialFailed }: { id: string; toke
     );
   }
   return (
-    <div className="flex items-center justify-center gap-2 rounded-2xl bg-muted/70 p-8 text-[15px] text-muted-foreground" aria-live="polite">
-      <Loader2 className="size-4 animate-spin" aria-hidden />{LINES[line]}
+    <div className="flex flex-col items-center gap-2 rounded-2xl bg-muted/70 p-8 text-center text-[15px] text-muted-foreground" aria-live="polite">
+      <span className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" aria-hidden />{LINES[line]}</span>
+      <span className="text-xs">카드 다섯 장을 하나씩 읽느라 1분 안쪽 걸려요</span>
     </div>
   );
 }
 
-/** 결제 전: 깊은 풀이 안내 + 결제 버튼 */
-export function TarotDeepPaywall({ id, token, priceLabel, available, blocked }: {
-  id: string; token: string; priceLabel: string; available: boolean; blocked: boolean;
+/** 결제 전: 엎어 둔 두 장 + 깊은 풀이 안내 + 결제 버튼 */
+export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, extraCount }: {
+  id: string; token: string; priceLabel: string; available: boolean; blocked: boolean; extraCount: number;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,13 +148,31 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked }: 
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+    <section className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="size-3.5" strokeWidth={1.5} aria-hidden />깊은 풀이</span>
-      <h2 className="font-serif text-[22px] leading-snug">세 장이 내 질문에 하는 이야기</h2>
+      <h2 className="font-serif text-[22px] leading-snug">
+        {extraCount > 0 ? "카드 두 장을 더 펼쳐 볼까요" : "세 장이 내 질문에 하는 이야기"}
+      </h2>
+
+      {extraCount > 0 && (
+        <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
+          {EXTRA_POSITIONS.slice(0, extraCount).map((p) => (
+            <div key={p} className="flex flex-col items-center gap-2">
+              <span className="font-hand text-[20px] leading-none text-primary">{p}</span>
+              <div className="relative w-full">
+                <TarotBack className="rounded-[10px] shadow-[0_6px_16px_-8px_oklch(0.25_0.012_50/35%)]" />
+                <Lock className="absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 text-primary" strokeWidth={1.5} aria-hidden />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <ul className="flex flex-col gap-1.5 text-[15px] leading-7 text-secondary-foreground">
-        <li>세 장을 하나의 이야기로 이어 읽은 흐름</li>
-        <li>{blocked ? "지금 내 마음을 정리하는 데 카드가 하는 말" : "질문에 대한 카드의 답"}</li>
-        <li>지금 해 볼 수 있는 것</li>
+        {extraCount > 0 && <li>{blocked ? "그 사람의 마음, 그리고 지금 내 마음을 붙잡고 있는 것" : "그 사람의 마음, 그리고 우리 사이를 막고 있는 것"}</li>}
+        <li>카드 그림 속 상징으로 읽는 장마다의 깊은 풀이</li>
+        <li>카드들이 서로 이어지는 이야기와 질문에 대한 카드의 답</li>
+        <li>오늘부터 해 볼 수 있는 구체적인 행동 세 가지</li>
       </ul>
       {available ? (
         <Button size="lg" className="h-12 rounded-full text-base" disabled={busy} onClick={pay}>
