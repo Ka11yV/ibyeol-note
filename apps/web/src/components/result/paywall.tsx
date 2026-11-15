@@ -116,6 +116,9 @@ export function Paywall({ id, token, teaser, goal, preview }: {
         <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
           {PRICE_LABEL} · 상세 리포트 열기
         </Link>
+        <Link href="/sample" target="_blank" className="py-1 text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          상세 리포트 예시 먼저 보기
+        </Link>
         <p className="text-center text-sm leading-6 text-muted-foreground">
           결제가 확인되면 바로 분석을 시작해 1~2분이면 완성돼요. 분석이 실패하면 전액 환불돼요.
           <br />

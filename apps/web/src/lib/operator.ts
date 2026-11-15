@@ -24,7 +24,7 @@ export const OPERATOR = {
 
 export const fill = (v: string | null, label: string) => v ?? `[작성 필요: ${label}]`;
 
-export const SERVICE_NAME = "다시, 우리";
+export const SERVICE_NAME = "이별노트";
 /** 정책 시행일 */
 export const POLICY_EFFECTIVE_DATE = "2026년 11월 15일";
 /** 결과 자동 삭제 기간 */

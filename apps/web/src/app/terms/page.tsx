@@ -3,7 +3,7 @@ import { A, Clause, LegalPage, List } from "@/components/legal/legal-page";
 import { fill, OPERATOR, PAYMENT_INTERMEDIARY, RETENTION_DAYS, SERVICE_NAME } from "@/lib/operator";
 import { PRICE_LABEL } from "@/lib/price";
 
-export const metadata: Metadata = { title: "이용약관 — 다시, 우리" };
+export const metadata: Metadata = { title: "이용약관 — 이별노트" };
 
 export default function TermsPage() {
   const operator = fill(OPERATOR.name, "판매자 이름");

@@ -94,7 +94,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 md:px-8">
       <header className="flex items-center justify-between py-5">
-        <span className="font-serif text-lg">다시, 우리</span>
+        <span className="font-serif text-lg">이별노트</span>
         <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
           시작하기
         </Link>
@@ -157,6 +157,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               </div>
             </NoteRow>
           </ol>
+          <div className="border-t border-border py-6 md:pl-[240px]">
+            <Link href="/sample" className="inline-flex items-center gap-1 font-serif text-lg text-primary underline-offset-4 hover:underline">
+              지어낸 대화로 만든 전체 리포트 예시 보기 →
+            </Link>
+          </div>
           <p className="border-t border-border pt-6 text-[15px] leading-7 text-muted-foreground md:pl-[240px]">
             요약은 무료로 먼저 보고, 노트 전체는 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
           </p>

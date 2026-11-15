@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { A, Clause, LegalPage, List, Table } from "@/components/legal/legal-page";
 import { fill, OPERATOR, PAYMENT_INTERMEDIARY, RETENTION_DAYS, SERVICE_NAME } from "@/lib/operator";
 
-export const metadata: Metadata = { title: "개인정보처리방침 — 다시, 우리" };
+export const metadata: Metadata = { title: "개인정보처리방침 — 이별노트" };
 
 /*
  * 이 문서는 코드가 실제로 하는 일과 같아야 한다. 저장 항목·기간·위탁처를 바꾸면 여기도 함께 고친다.

@@ -3,7 +3,7 @@ import { PageShell } from "@/components/page-shell";
 import { CheckoutReturn } from "@/components/checkout/checkout-return";
 
 export const metadata: Metadata = {
-  title: "결제 확인 — 다시, 우리",
+  title: "결제 확인 — 이별노트",
   robots: { index: false, follow: false },
 };
 

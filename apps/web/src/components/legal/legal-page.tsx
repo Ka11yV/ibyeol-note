@@ -11,7 +11,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: R
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 md:px-8">
       <header className="flex items-center justify-between py-5">
-        <Link href="/" className="font-serif text-lg">다시, 우리</Link>
+        <Link href="/" className="font-serif text-lg">이별노트</Link>
       </header>
       <main className="flex flex-col gap-10 pb-16 pt-4">
         <div className="flex flex-col gap-3">

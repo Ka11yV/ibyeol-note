@@ -1,6 +1,6 @@
 # 하루 한 번 정리 작업: 만료된 분석 결과 삭제(90일·'지금 삭제' 후 24시간), 멈춘 분석 실패 처리, 5년 지난 거래 기록 삭제.
 # 호스팅과 무관하게 GitHub가 배포된 사이트의 /api/cron/maintenance 를 부른다.
-# 저장소 Settings → Secrets and variables → Actions 에 SITE_URL(예: https://dasiuri.kr)과 CRON_SECRET(서버와 같은 값)을 넣어야 돈다.
+# 저장소 Settings → Secrets and variables → Actions 에 SITE_URL(예: https://ibyeolnote.com)과 CRON_SECRET(서버와 같은 값)을 넣어야 돈다.
 name: Maintenance
 
 on:

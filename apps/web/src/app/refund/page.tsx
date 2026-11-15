@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { A, Clause, LegalPage, List } from "@/components/legal/legal-page";
 import { fill, OPERATOR, PAYMENT_INTERMEDIARY } from "@/lib/operator";
 
-export const metadata: Metadata = { title: "환불 정책 — 다시, 우리" };
+export const metadata: Metadata = { title: "환불 정책 — 이별노트" };
 
 /*
  * 판매자는 운영자, 결제는 통신판매중개자 그로블. 상세 리포트는 결제 직후 만들어지는 디지털 콘텐츠다.

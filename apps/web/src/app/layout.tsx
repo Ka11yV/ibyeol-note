@@ -3,7 +3,7 @@ import "./globals.css";
 import { SITE_INDEXABLE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "다시, 우리 — 카톡으로 보는 관계 패턴",
+  title: "이별노트 — 카톡 대화로 다시 읽는 두 사람",
   description: "카카오톡 대화로 두 사람의 애착 신호와 관계 패턴을 살펴보고, 다음 걸음을 정리해 드려요.",
   // 출시 전에는 모든 페이지를 검색에서 뺀다 (lib/site.ts)
   ...(SITE_INDEXABLE ? {} : { robots: { index: false, follow: false } }),

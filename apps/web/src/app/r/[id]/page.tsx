@@ -24,7 +24,7 @@ import { StickyCta } from "@/components/result/sticky-cta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "분석 결과 — 다시, 우리",
+  title: "분석 결과 — 이별노트",
   robots: { index: false, follow: false },
   referrer: "no-referrer",   // 토큰이 담긴 URL이 외부로 새지 않게
 };

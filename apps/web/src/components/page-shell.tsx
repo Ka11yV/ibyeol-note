@@ -8,7 +8,7 @@ export function PageShell({ children, step, wide = false }: { children: React.Re
     <div className={cn("mx-auto flex min-h-dvh w-full flex-col px-5", wide ? "max-w-4xl md:px-8" : "max-w-md")}>
       <header className="flex items-center justify-between py-5">
         <Link href="/" className="font-serif text-lg text-foreground">
-          다시, 우리
+          이별노트
         </Link>
         {step && <span className="text-xs text-muted-foreground">{step}</span>}
       </header>

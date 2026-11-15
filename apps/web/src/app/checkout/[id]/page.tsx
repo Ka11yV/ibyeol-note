@@ -12,7 +12,7 @@ import { trackFunnel } from "@/lib/server/funnel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "상세 리포트 결제 — 다시, 우리",
+  title: "상세 리포트 결제 — 이별노트",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

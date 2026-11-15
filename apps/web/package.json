@@ -11,6 +11,7 @@
     "analyze:sample": "tsx --env-file-if-exists=.env.local scripts/analyze-sample.mts",
     "db:check": "tsx --env-file-if-exists=.env.local scripts/db-check.mts",
     "e2e:api": "tsx scripts/e2e-api.mts",
+    "build:sample": "tsx --env-file-if-exists=.env.local scripts/build-sample.mts",
     "funnel": "tsx --env-file-if-exists=.env.local scripts/funnel.mts",
     "e2e:paid": "tsx --env-file-if-exists=.env.local scripts/e2e-paid-flow.mts",
     "dev:mark-paid": "tsx --env-file-if-exists=.env.local scripts/dev-mark-paid.mts",
