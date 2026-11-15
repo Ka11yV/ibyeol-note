@@ -1,0 +1,39 @@
+# 모든 push·PR에서 타입 검사 → 테스트 → 웹 빌드. 깨진 코드가 main에 들어가는 걸 막는다.
+# 비밀값 없이 돈다: 빌드는 환경 변수 없이도 되게 만들어 두었고(설정 누락은 실행 시점에 에러), 테스트는 외부 API를 부르지 않는다.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4   # 버전은 package.json 의 packageManager 를 따른다
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 타입 검사
+        run: pnpm typecheck
+
+      - name: 테스트
+        run: pnpm test
+
+      - name: 웹 빌드
+        run: pnpm --filter web build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
