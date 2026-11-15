@@ -28,12 +28,13 @@ export default function AnalyzePage() {
     const id = q.get("resume"), t = q.get("t");
     if (id && t) localAnalysis.setResume({ id, token: t });
   }, []);
-  const [method, setMethod] = useState<Method>("upload");
+  // 메일로 보내기를 쓸 수 있으면 기본으로 고른다 (파일을 찾을 필요가 없어 휴대폰에서 더 쉽다)
+  const [method, setMethod] = useState<Method>(INBOX_ENABLED ? "email" : "upload");
   const [agree, setAgree] = useState(consented);
 
-  const options: { key: Method; icon: typeof FileText; title: string; desc: string; disabled?: boolean }[] = [
+  const options: { key: Method; icon: typeof FileText; title: string; desc: string; disabled?: boolean; recommended?: boolean }[] = [
+    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 바로 보내요. 파일을 찾을 필요가 없어요.", disabled: !INBOX_ENABLED, recommended: INBOX_ENABLED },
     { key: "upload", icon: FileText, title: "파일로 올리기", desc: "카톡에서 내보낸 .txt · .csv · .zip 파일을 선택해요." },
-    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 바로 보내요. 파일을 찾을 필요가 없어요.", disabled: !INBOX_ENABLED },
   ];
 
   return (
@@ -50,7 +51,7 @@ export default function AnalyzePage() {
       )}
 
       <div role="radiogroup" aria-label="가져오는 방법" className="flex flex-col gap-3">
-        {options.map(({ key, icon: Icon, title, desc, disabled }) => (
+        {options.map(({ key, icon: Icon, title, desc, disabled, recommended }) => (
           <button
             key={key}
             type="button"
@@ -71,6 +72,9 @@ export default function AnalyzePage() {
               <span className="flex items-center gap-2 font-medium">
                 {title}
                 {disabled && <Badge variant="secondary">준비 중</Badge>}
+                {recommended && (
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">추천</span>
+                )}
               </span>
               <span className="text-sm text-muted-foreground">{desc}</span>
             </span>
