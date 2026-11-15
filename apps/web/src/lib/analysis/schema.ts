@@ -118,8 +118,18 @@ const Dimensions = z.object({
   avoidance: Score01.describe("ECR 애착 회피: 친밀함·의존에 대한 불편, 거리두기"),
 });
 
-/** 무료 요약 (작은 모델, 결제 전): 요약 + 두 사람의 애착 두 축 */
-export const SummaryOutputLLM = Summary.extend({ dimensions: z.object({ me: Dimensions, partner: Dimensions }) });
+/** 결제 안내에 보여 줄 '잠긴 내용의 예고편' (무료 요약과 같은 호출에서 만든다) */
+const PreviewLLM = z.object({
+  cycleName: z.string().describe("두 사람이 되풀이한 갈등 고리의 짧은 이름, 6~16자, 띄어 쓴 구 (예: 확인할수록 멀어지는 고리)"),
+  quoteId: z.string().describe("이 관계의 패턴이 가장 잘 드러나는 메시지 번호 하나 (예: m12). <transcript>에 있는 번호만"),
+  hooks: z.array(z.string()).length(3).describe("상세 리포트에서 풀어 줄 질문 3개. 이 대화에 맞춘 구체적 질문, 답은 쓰지 않음"),
+});
+
+/** 무료 요약 (작은 모델, 결제 전): 요약 + 두 사람의 애착 두 축 + 결제 안내용 예고편 */
+export const SummaryOutputLLM = Summary.extend({
+  dimensions: z.object({ me: Dimensions, partner: Dimensions }),
+  preview: PreviewLLM,
+});
 export type SummaryOutputLLMT = z.infer<typeof SummaryOutputLLM>;
 
 /** 부분 수정 응답 */
@@ -150,7 +160,15 @@ export type ReportT = StoredReportBase & {
 export type SummaryT = z.infer<typeof Summary>;
 type DimsT = z.infer<typeof Dimensions>;
 /** DB에 저장하는 요약. 결제 전 화면에 쓸 두 축과 분석 방향을 함께 둔다 (예전 결과에는 없음) */
-export type StoredSummaryT = SummaryT & { dimensions?: { me: DimsT; partner: DimsT }; mode?: "reunite" | "default" };
+export type Goal = "reunite" | "understand" | "move_on";
+/** 결제 안내용 예고편. quote는 메시지 번호를 실제 문장으로 바꾼 것 (리포트의 근거 인용과 같은 수준) */
+export interface PreviewT { cycleName: string; quote: { text: string; sender: "나" | "상대" } | null; hooks: string[] }
+export type StoredSummaryT = SummaryT & {
+  dimensions?: { me: DimsT; partner: DimsT };
+  mode?: "reunite" | "default";
+  goal?: Goal;
+  preview?: PreviewT;
+};
 export interface AnalysisOutputT { summary: SummaryT; report: ReportT }
 
 // ───────── 서버 입력 ─────────

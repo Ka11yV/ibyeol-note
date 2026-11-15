@@ -1,6 +1,7 @@
 /**
  * 개발 전용 E2E: 무료 요약 → (결제 흉내) → 상세 분석까지 실제 서버로 확인한다. OpenAI 비용이 든다 (요약 + 상세 1회).
- * 사용법: pnpm e2e:paid <대화 파일> <내 이름|@fewer> [base=http://localhost:3000]
+ * 사용법: pnpm e2e:paid <대화 파일> <내 이름|@fewer> [base=http://localhost:3000] [--summary-only]
+ *   --summary-only: 무료 요약까지만 만들고 결과 화면 주소를 출력 (결제 안내 화면 확인용, 비용 수 원)
  * 결제는 Paddle 대신 DB의 is_paid를 직접 바꾼다 (dev:mark-paid와 같음).
  */
 import { readFileSync } from "node:fs";
@@ -14,7 +15,9 @@ import { createClient } from "@supabase/supabase-js";
 if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production") {
   console.error("운영 환경에서는 실행할 수 없어요."); process.exit(1);
 }
-const [file, meArg, base = "http://localhost:3000"] = process.argv.slice(2);
+const argv = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const summaryOnly = process.argv.includes("--summary-only");
+const [file, meArg, base = "http://localhost:3000"] = argv;
 if (!file || !meArg) { console.error("사용법: pnpm e2e:paid <파일> <내 이름|@fewer> [base]"); process.exit(1); }
 
 const path = resolve(process.env.INIT_CWD ?? process.cwd(), file);
@@ -54,6 +57,10 @@ let v = await poll(viewUrl, (x) => x.status !== "analyzing", 60_000);
 console.log(`  무료 요약 ${((Date.now() - t0) / 1000).toFixed(1)}초`);
 check("요약 준비됨 (ready, locked)", v.status === "ready" && v.reportState === "locked" && !!v.summary);
 check("결제 전 리포트 없음", v.report === null);
+if (summaryOnly) {
+  console.log(`  결과 화면: ${base}/r/${id}?t=${encodeURIComponent(token)}`);
+  process.exit(failed ? 1 : 0);
+}
 
 // 2) 결제 전에는 상세 분석을 시작할 수 없음
 const early = await fetch(`${base}/api/analyses/${id}/report?t=${encodeURIComponent(token)}`, json(payload));

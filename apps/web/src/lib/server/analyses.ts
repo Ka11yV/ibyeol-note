@@ -2,7 +2,7 @@ import "server-only";
 import type { ChatStats } from "@reconnect/analyzer";
 import { AnalysisFailedError, generateAnalysis, generateSummary, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import { createOpenAICaller } from "../analysis/openai-client";
-import type { AnalyzeRequest, ReportT, StoredSummaryT, SummaryT } from "../analysis/schema";
+import type { AnalyzeRequest, Goal, PreviewT, ReportT, StoredSummaryT, SummaryT } from "../analysis/schema";
 import { deriveView, type ReportState } from "../analysis/view-state";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
@@ -27,6 +27,9 @@ export interface AnalysisView {
   dimensions: { me: Dims; partner: Dims } | null;
   /** '다시 만나고 싶어요'로 분석했는지 (결제 전 안내 문구에 씀) */
   reuniteMode: boolean;
+  /** 결제 안내용 예고편 (결제 전에만) */
+  preview: PreviewT | null;
+  goal: Goal | null;
   createdAt: string;
   expiresAt: string;
 }
@@ -141,6 +144,8 @@ export async function getAnalysisView(id: string, token: string | null): Promise
     report: v.report,
     dimensions: v.dimensions,
     reuniteMode: v.reuniteMode,
+    preview: v.preview,
+    goal: v.goal,
     createdAt: data.created_at,
     expiresAt: data.expires_at,
   };

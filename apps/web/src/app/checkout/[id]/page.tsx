@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
 import { PageShell } from "@/components/page-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { countryFromHeaders, readPaddleClientConfig } from "@/lib/payments/paddle-config";
 import { resultPath } from "@/lib/recent-path";
 import { getAnalysisView } from "@/lib/server/analyses";
+import { trackFunnel } from "@/lib/server/funnel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -39,6 +41,7 @@ export default async function CheckoutPage({ params, searchParams }: {
     );
   }
 
+  after(() => trackFunnel(id, "checkout_viewed"));
   return (
     <PageShell>
       <CheckoutClient id={id} token={t} config={config} countryCode={country} />

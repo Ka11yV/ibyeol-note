@@ -187,7 +187,7 @@ export function findJargonFields(out: Pick<AnalysisOutputLLMT, "summary" | "repo
 const GUARANTEE = /(반드시|꼭|확실히)\s?(다시\s?)?(만[나날난]|재회|돌아[오올와])|재회\s?(확률|가능성)\s?(은|이)?\s?\d+\s?%|\d+\s?%\s?(확률|가능성)/;
 
 /** 무료 요약 검사: 깨진 문장 · 작업 용어 · 재회 약속. 걸린 종류만 돌려준다 (로그용, 문장 없음) */
-export function findSummaryIssues(summary: SummaryT): string[] {
+export function findSummaryIssues(summary: SummaryT & { preview?: { cycleName: string; hooks: string[] } }): string[] {
   const issues = new Set<string>();
   for (const { text } of textFields(summary)) {
     if (GARBLED.some((re) => re.test(text))) issues.add("garbled_text");

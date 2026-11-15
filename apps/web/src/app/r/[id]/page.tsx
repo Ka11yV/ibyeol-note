@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { StatsView } from "@/components/analyze/stats-view";
 import { NoteSection } from "@/components/notes/pen";
 import { PageShell } from "@/components/page-shell";
@@ -17,6 +18,9 @@ import { StatusPoller } from "@/components/result/status-poller";
 import { SummaryView } from "@/components/result/summary-view";
 import { buttonVariants } from "@/components/ui/button";
 import { getAnalysisView } from "@/lib/server/analyses";
+import { trackFunnel } from "@/lib/server/funnel";
+import { PRICE_LABEL } from "@/lib/price";
+import { StickyCta } from "@/components/result/sticky-cta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -34,6 +38,10 @@ export default async function ResultPage({ params, searchParams }: {
   const [{ id }, { t }] = await Promise.all([params, searchParams]);
   const view = await getAnalysisView(id, t ?? null);
   if (!view || !t) notFound();
+
+  // 결제 전환 측정 (응답 뒤에 기록, 내용 없음)
+  if (view.status === "ready" && view.reportState === "locked") after(() => trackFunnel(view.id, "summary_viewed"));
+  if (view.reportState === "ready") after(() => trackFunnel(view.id, "report_viewed"));
 
   return (
     <PageShell wide>
@@ -79,12 +87,17 @@ export default async function ResultPage({ params, searchParams }: {
           <div className={`flex flex-col gap-12 ${COL}`}>
             <Disclaimer position="top" />
             <SummaryView summary={view.summary} dimensions={view.dimensions} />
+            {/* 결제 안내는 핵심 발견 바로 다음 */}
+            {view.reportState === "locked" && (
+              <Paywall id={view.id} token={t} teaser={view.summary.teaser} goal={view.goal} preview={view.preview} />
+            )}
             <LinkSaver emphasis={view.isPaid} />
           </div>
 
           {view.report && <ReportView report={view.report} />}
-          {view.reportState === "locked" && (
-            <div className={COL}><Paywall id={view.id} token={t} teaser={view.summary.teaser} reuniteMode={view.reuniteMode} /></div>
+          {/* 휴대폰: 결제 안내를 지나 내려가면 아래에 버튼 고정. 위기 신호가 있는 대화에서는 결제를 재촉하지 않는다 */}
+          {view.reportState === "locked" && !view.safetyFlag && (
+            <StickyCta href={`/checkout/${view.id}?t=${encodeURIComponent(t)}`} label={`${PRICE_LABEL} · 상세 리포트 열기`} />
           )}
 
           {view.stats && (

@@ -244,6 +244,12 @@ export interface SummaryResult {
   meta: { attempts: number; failures: string[] };
 }
 
+/** 메시지 번호 → 실제 문장. 없는 번호면 null (예고편에서 말풍선만 빠진다) */
+function resolveQuote(id: string, transcript: TranscriptMessage[]): { text: string; sender: "나" | "상대" } | null {
+  const m = transcript.find((x) => x.id === id.trim());
+  return m ? { text: m.text.length > 120 ? m.text.slice(0, 120) + "…" : m.text, sender: m.sender } : null;
+}
+
 /**
  * 결제 전 무료 요약: 작은 모델로 한 번 호출. 통계·행동 지표에 무게를 두고 대화는 일부만 넣는다.
  * primary는 두 축에서 다시 판정하고, 깨진 문장·작업 용어·재회 약속이 있으면 한 번 다시 쓰게 한다.
@@ -271,8 +277,8 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
       turns.push({ role: "assistant", content: res.text }, { role: "user", content: retryMsg(parsed.issues) });
       continue;
     }
-    const { dimensions, ...rest } = parsed.value;
-    const issues = findSummaryIssues(rest);
+    const { dimensions, preview, ...rest } = parsed.value;
+    const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: preview.hooks } });
     if (issues.length && attempt < MAX_SUMMARY_ATTEMPTS) {
       failures.push(...issues.map((i) => `summary:${i}`));
       turns.push(
@@ -288,6 +294,8 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
       partner: { ...rest.partner, primary: typeFromDimensions(dimensions.partner) },
       dimensions,
       mode: req.userContext?.goal === "reunite" ? "reunite" : "default",
+      ...(req.userContext?.goal ? { goal: req.userContext.goal } : {}),
+      preview: { cycleName: preview.cycleName.trim(), quote: resolveQuote(preview.quoteId, transcript), hooks: preview.hooks },
     };
     return { summary, safetyFlag, meta: { attempts: attempt, failures } };
   }

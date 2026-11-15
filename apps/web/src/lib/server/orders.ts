@@ -1,6 +1,7 @@
 import "server-only";
 import type { PaymentDecision } from "../payments/paddle-webhook";
 import { DELETED, getAnalysisView } from "./analyses";
+import { trackFunnel } from "./funnel";
 import { db } from "./supabase";
 
 export type CreateOrderResult =
@@ -24,6 +25,7 @@ export async function createOrder(analysisId: string, token: string | null): Pro
     .select("id")
     .single();
   if (error || !data) throw new Error(`order insert failed: ${error?.code ?? "unknown"}`);
+  await trackFunnel(analysisId, "checkout_opened");
   return { ok: true, orderId: data.id as string };
 }
 
@@ -61,5 +63,6 @@ export async function applyPayment(d: Extract<PaymentDecision, { action: "mark_p
     .neq("status", "paid");
   // 같은 거래가 다른 주문에 이미 붙어 있으면(unique 위반) 중복 처리로 본다
   if (oErr && oErr.code !== "23505") throw new Error(`order update failed: ${oErr.code}`);
+  await trackFunnel(d.analysisId, "paid");
   return oErr ? "already_paid" : "paid";
 }
