@@ -14,7 +14,7 @@ export default function TermsPage() {
     >
       <Clause n={1} title="운영자와 계약">
         <p>
-          서비스는 {operator}(이하 &lsquo;운영자&rsquo;, {fill(OPERATOR.address, "주소")}, {fill(OPERATOR.email, "이메일")}
+          서비스는 {operator}(이하 &lsquo;운영자&rsquo;, {OPERATOR.address ? `${OPERATOR.address}, ` : ""}{fill(OPERATOR.email, "이메일")}
           {OPERATOR.businessNumber ? `, 사업자등록번호 ${OPERATOR.businessNumber}` : ""})가 운영하고 판매해요.
           이용자는 서비스 이용과 상세 리포트 구매에 관해 운영자와 계약을 맺어요.
         </p>
