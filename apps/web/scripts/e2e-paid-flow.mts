@@ -2,7 +2,8 @@
  * 개발 전용 E2E: 무료 요약 → (결제 흉내) → 상세 분석까지 실제 서버로 확인한다. OpenAI 비용이 든다 (요약 + 상세 1회).
  * 사용법: pnpm e2e:paid <대화 파일> <내 이름|@fewer> [base=http://localhost:3000] [--summary-only]
  *   --summary-only: 무료 요약까지만 만들고 결과 화면 주소를 출력 (결제 안내 화면 확인용, 비용 수 원)
- * 결제는 Paddle 대신 DB의 is_paid를 직접 바꾼다 (dev:mark-paid와 같음).
+ * 결제: 주문 생성(/api/checkout) → 그로블 웹훅을 서명해서 보내 실제와 같은 경로로 반영한다 (GROBLE_WEBHOOK_SECRET 필요).
+ *   --db-paid: 웹훅 대신 DB의 is_paid를 직접 바꾼다
  */
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -10,6 +11,7 @@ import {
   anonymize, assertOneOnOne, computeStats, detectSelfHarm, extractKeySegments, parseKakaoExport,
   readExportFile, toSegmentPayload,
 } from "@reconnect/analyzer";
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production") {
@@ -68,9 +70,32 @@ check("결제 전 상세 분석 요청은 402", early.status === 402);
 const wrong = await fetch(`${base}/api/analyses/${id}/report?t=${"x".repeat(43)}`, json(payload));
 check("틀린 토큰은 404", wrong.status === 404);
 
-// 3) 결제 흉내
-const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-await db.from("analyses").update({ is_paid: true }).eq("id", id);
+// 3) 결제: 주문 생성 → 서명한 그로블 결제 완료 웹훅
+if (process.argv.includes("--db-paid")) {
+  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  await db.from("analyses").update({ is_paid: true }).eq("id", id);
+} else {
+  const order = await fetch(`${base}/api/checkout`, json({ id, t: token }));
+  check("주문 생성 201", order.status === 201);
+  const { orderId } = (await order.json()) as { orderId: string };
+  const secret = process.env.GROBLE_WEBHOOK_SECRET!, contentId = process.env.GROBLE_CONTENT_ID || process.env.GROBLE_PRODUCT_ID!;
+  const send = async (body: string, sig?: string) => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    return fetch(`${base}/api/webhooks/groble`, { method: "POST", headers: {
+      "Content-Type": "application/json", "X-Groble-Timestamp": ts,
+      "X-Groble-Signature": sig ?? createHmac("sha256", secret).update(`${ts}.${body}`).digest("hex"),
+    }, body });
+  };
+  const paid = (ref: string, merchantUid: string) => JSON.stringify({ id: `evt_e2e_${merchantUid}`, type: "payment.completed", version: "2026-04-30",
+    data: { object: { merchantUid, sellerReference: ref, content: { id: contentId }, options: [{ quantity: 1 }], pricing: { currency: "KRW", finalAmount: 9900 } } } });
+  check("위조 서명 웹훅은 401", (await send(paid(orderId, "e2e_forged"), "0".repeat(64))).status === 401);
+  check("결제 전에는 아직 잠김", ((await (await fetch(viewUrl)).json()) as View).isPaid === false);
+  const merchantUid = `e2e_${Date.now()}`;
+  const r1 = await send(paid(orderId, merchantUid));
+  check("결제 완료 웹훅 200", r1.status === 200);
+  check("같은 웹훅 재전송도 200 (멱등)", (await send(paid(orderId, merchantUid))).status === 200);
+  check("결제 후 다시 주문하면 409", (await fetch(`${base}/api/checkout`, json({ id, t: token }))).status === 409);
+}
 v = await poll(viewUrl, () => true, 0);
 check("결제 후 waiting", v.reportState === "waiting");
 

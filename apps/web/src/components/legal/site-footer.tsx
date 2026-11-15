@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { fill, OPERATOR } from "@/lib/operator";
+import { fill, OPERATOR, PAYMENT_INTERMEDIARY } from "@/lib/operator";
 
-/** 모든 화면 아래: 정책 링크 + 운영자 정보 (Paddle 심사: 정책 페이지가 내비게이션에서 보여야 함) */
+/** 모든 화면 아래: 정책 링크 + 판매자 정보 (전자상거래법상 판매자 정보 표시) */
 export function SiteFooter() {
+  const extra = [
+    OPERATOR.representative && `대표 ${OPERATOR.representative}`,
+    OPERATOR.businessNumber && `사업자등록번호 ${OPERATOR.businessNumber}`,
+    OPERATOR.mailOrderNumber && `통신판매업 신고 ${OPERATOR.mailOrderNumber}`,
+    OPERATOR.phone,
+  ].filter(Boolean);
   return (
     <footer className="flex flex-col gap-3 border-t border-border py-8 text-xs leading-5 text-muted-foreground">
       <nav aria-label="정책" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -11,11 +17,11 @@ export function SiteFooter() {
         <Link href="/refund" className="hover:text-foreground">환불 정책</Link>
       </nav>
       <p>
-        {fill(OPERATOR.name, "상호")} · 대표 {fill(OPERATOR.representative, "대표자")} · 사업자등록번호 {fill(OPERATOR.businessNumber, "사업자등록번호")}
+        판매자 {fill(OPERATOR.name, "판매자 이름")}{extra.length ? ` · ${extra.join(" · ")}` : ""}
         <br />
         {fill(OPERATOR.address, "주소")} · {fill(OPERATOR.email, "이메일")}
       </p>
-      <p>결제는 Paddle.com이 판매자(Merchant of Record)로 처리해요.</p>
+      <p>결제는 통신판매중개자 {PAYMENT_INTERMEDIARY.service}({PAYMENT_INTERMEDIARY.company})의 결제창으로 진행돼요.</p>
     </footer>
   );
 }

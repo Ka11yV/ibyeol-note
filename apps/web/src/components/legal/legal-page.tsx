@@ -1,5 +1,5 @@
 /**
- * 정책 문서 공용 틀. 로그인 없이 누구나 열 수 있어야 한다 (Paddle 도메인 심사 요건).
+ * 정책 문서 공용 틀. 로그인 없이 누구나 열 수 있어야 한다.
  * 문서 톤은 상담 노트 디자인을 따르되, 장식 없이 읽기 쉽게: 명조 제목 + 15px 본문.
  */
 import Link from "next/link";
@@ -81,14 +81,3 @@ export const A = ({ href, children }: { href: string; children: React.ReactNode 
     {children}
   </a>
 );
-
-/** Paddle 심사자를 위한 영문 요약 (한국어 본문이 기준) */
-export function EnglishSummary({ children }: { children: React.ReactNode }) {
-  return (
-    <section lang="en" className="flex flex-col gap-3 rounded-xl bg-muted/70 p-5 text-sm leading-6 text-secondary-foreground">
-      <h2 className="font-medium text-foreground">English summary</h2>
-      {children}
-      <p className="text-xs text-muted-foreground">The Korean text above is the governing version.</p>
-    </section>
-  );
-}

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
 import { PageShell } from "@/components/page-shell";
 import { buttonVariants } from "@/components/ui/button";
-import { countryFromHeaders, readPaddleClientConfig } from "@/lib/payments/paddle-config";
+import { readGrobleProductId } from "@/lib/payments/groble";
 import { resultPath } from "@/lib/recent-path";
 import { getAnalysisView } from "@/lib/server/analyses";
 import { trackFunnel } from "@/lib/server/funnel";
@@ -27,8 +26,7 @@ export default async function CheckoutPage({ params, searchParams }: {
   if (view.isPaid) redirect(resultPath(id, t));
 
   // 설정이 비어 있으면 여기서 에러가 난다 (기본값으로 조용히 넘어가지 않는다)
-  const config = readPaddleClientConfig();
-  const country = countryFromHeaders(await headers());
+  const productId = readGrobleProductId();
 
   if (view.status !== "ready") {
     return (
@@ -44,7 +42,7 @@ export default async function CheckoutPage({ params, searchParams }: {
   after(() => trackFunnel(id, "checkout_viewed"));
   return (
     <PageShell>
-      <CheckoutClient id={id} token={t} config={config} countryCode={country} />
+      <CheckoutClient id={id} token={t} productId={productId} />
     </PageShell>
   );
 }

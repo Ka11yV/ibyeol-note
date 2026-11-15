@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { A, Clause, EnglishSummary, LegalPage, List, Table } from "@/components/legal/legal-page";
-import { fill, OPERATOR, RETENTION_DAYS, SERVICE_NAME } from "@/lib/operator";
+import { A, Clause, LegalPage, List, Table } from "@/components/legal/legal-page";
+import { fill, OPERATOR, PAYMENT_INTERMEDIARY, RETENTION_DAYS, SERVICE_NAME } from "@/lib/operator";
 
 export const metadata: Metadata = { title: "개인정보처리방침 — 다시, 우리" };
 
@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "개인정보처리방침 — 다시,
  *       lib/server/rate-limit.ts(IP 해시), lib/analysis/openai-client.ts(store:false).
  */
 export default function PrivacyPage() {
-  const operator = fill(OPERATOR.name, "상호");
+  const operator = fill(OPERATOR.name, "판매자 이름");
+  const pay = `${PAYMENT_INTERMEDIARY.service}(${PAYMENT_INTERMEDIARY.company})`;
   return (
     <LegalPage
       title="개인정보처리방침"
@@ -27,7 +28,7 @@ export default function PrivacyPage() {
           "분석을 위해 서버로 보내는 대화 일부는 기기에서 먼저 이름·전화번호 등을 가리고, 두 사람을 '나'와 '상대'로만 표시해요.",
           "분석은 OpenAI에 맡기며, OpenAI는 이 데이터를 모델 학습에 쓰지 않아요(기본 설정). 다만 오남용 감시를 위해 최대 30일 보관할 수 있어요.",
           `분석 결과는 ${RETENTION_DAYS}일 뒤 자동으로 지워지고, 결과 화면의 '지금 삭제'로 언제든 바로 지울 수 있어요.`,
-          "회원가입이 없어서 이름·이메일·전화번호를 받지 않아요. 결제 정보는 판매 대행사인 Paddle이 직접 처리해요.",
+          `회원가입이 없어서 이름·이메일·전화번호를 받지 않아요. 결제는 ${pay}의 결제창에서 진행되고, 결제 정보는 그로블이 처리해요.`,
         ]} />
       </Clause>
 
@@ -55,9 +56,9 @@ export default function PrivacyPage() {
             ],
             [
               "주문 정보",
-              "주문 번호, Paddle 거래 번호, 금액·통화, 결제 상태·시각",
-              "결제 확인, 상세 리포트 열기, 환불 처리",
-              "분석 결과와 같음 (세금·회계 기록은 Paddle이 판매자로서 보관)",
+              "주문 번호, 그로블 결제 번호, 금액, 결제·환불 상태와 시각 (구매자 이름·연락처는 저장하지 않음)",
+              "결제 확인, 상세 리포트 열기, 환불 처리, 거래 기록 보존",
+              "5년 (「전자상거래법」상 대금결제·청약철회 기록 보존 의무). 분석 결과가 지워져도 거래 기록은 남되, 어떤 분석이었는지는 연결이 끊겨요",
             ],
             [
               "이용 단계 기록",
@@ -99,7 +100,10 @@ export default function PrivacyPage() {
           "최근 분석 목록: 같은 기기에서 결과를 다시 찾기 위한 분석 번호와 링크 토큰 (최대 10개)",
           "결제 전 대기 정보: 결제 후 상세 분석에 쓸, 이름·연락처를 가린 대화 일부와 질문 답. 최대 24시간 보관하고, 리포트가 완성되거나 결과를 지우면 바로 지워요.",
         ]} />
-        <p>결제 화면에서는 Paddle의 결제창이 Paddle의 정책에 따라 쿠키 등을 쓸 수 있어요.</p>
+        <List items={[
+          "결제 대기 정보: 그로블 결제창에서 돌아왔을 때 내 결과를 찾기 위한 분석 번호·링크 토큰·주문 번호. 6시간 뒤 무효가 되고, 결제가 확인되면 지워요.",
+        ]} />
+        <p>결제 화면은 그로블 사이트로 이동하며, 그곳에서는 그로블의 정책이 적용돼요.</p>
       </Clause>
 
       <Clause n={5} title="처리 위탁과 국외 이전">
@@ -118,12 +122,6 @@ export default function PrivacyPage() {
               "모델 학습에 쓰지 않음(기본 설정). 오남용 감시 목적으로 최대 30일 보관 후 삭제(법적 요구 등 예외 있음)",
             ],
             [
-              <A key="p" href="https://www.paddle.com/legal/privacy">Paddle.com Market Limited</A>,
-              "영국",
-              "결제·세금·환불 처리(판매자). 결제 시 이용자가 Paddle에 직접 입력하는 이메일·결제수단·국가 등과 주문 번호",
-              "Paddle 개인정보처리방침에 따름",
-            ],
-            [
               <A key="s" href="https://supabase.com/privacy">Supabase, Inc.</A>,
               "[확인 필요: 데이터베이스 지역]",
               "데이터베이스 보관. 위 2항의 분석 결과·주문·이용 단계 기록",
@@ -140,26 +138,38 @@ export default function PrivacyPage() {
         <p>운영자는 위 업체 외에 개인정보를 제3자에게 제공하지 않아요. 법령에 따라 수사기관 등이 요구하는 경우는 예외예요.</p>
       </Clause>
 
-      <Clause n={6} title="보관 기간과 파기">
+      <Clause n={6} title="결제와 그로블">
+        <p>
+          결제는 통신판매중개자인 {pay}의 결제창에서 진행돼요. 결제할 때 입력하는 이름·연락처·결제수단 등은 그로블이 수집·처리하며,{" "}
+          <A href={PAYMENT_INTERMEDIARY.privacyUrl}>그로블의 개인정보처리방침</A>을 따라요.
+        </p>
+        <p>
+          운영자는 결제를 확인하기 위해 그로블로부터 결제 알림을 받아요. 이 알림에는 주문자 이름·이메일·전화번호, 카드사 이름, 일부를 가린 카드번호가 들어 있지만,
+          운영자는 결제 번호·금액·시각만 저장하고 나머지는 저장하거나 기록하지 않아요.
+        </p>
+      </Clause>
+
+      <Clause n={7} title="보관 기간과 파기">
         <List items={[
           `분석 결과와 관련 기록은 생성 후 ${RETENTION_DAYS}일이 지나면 자동으로 지워요.`,
+          "거래 기록(주문 번호, 결제 번호, 금액, 결제·환불 상태와 시각)은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 5년 동안 보관한 뒤 지워요. 소비자 불만·분쟁 처리 기록은 3년 동안 보관해요.",
           "결과 화면의 '지금 삭제'를 누르면 통계·요약·리포트·접근 토큰을 즉시 지워요. 요청 횟수 제한에 쓰는 빈 기록(IP 해시와 생성 시각)만 24시간 뒤 지워요.",
           "전자 파일은 복구할 수 없는 방법으로 지워요. 종이 문서는 만들지 않아요.",
         ]} />
       </Clause>
 
-      <Clause n={7} title="이용자의 권리">
+      <Clause n={8} title="이용자의 권리">
         <p>
           이용자는 자신의 개인정보에 대해 열람, 정정, 삭제, 처리 정지를 요구하고 동의를 철회할 수 있어요.
           회원 계정이 없어서 결과 링크가 본인 확인 수단이에요. 결과 화면에서 바로 지우거나, 결과 링크와 함께 아래 연락처로 요청해 주세요.
           10일 안에 처리하고 결과를 알려 드려요.
         </p>
         <p>
-          결제 정보(이메일·결제수단 등)는 Paddle이 판매자로서 직접 관리해요. 이에 관한 요청은 <A href="https://paddle.net">paddle.net</A> 또는 Paddle 개인정보처리방침의 연락처로 해 주세요.
+          결제할 때 그로블에 입력한 정보(이름·연락처·결제수단 등)는 그로블이 관리해요. 이에 관한 요청은 그로블 고객센터로 해 주세요.
         </p>
       </Clause>
 
-      <Clause n={8} title="안전하게 지키기 위한 조치">
+      <Clause n={9} title="안전하게 지키기 위한 조치">
         <List items={[
           "대화 원문을 서버에 보내지 않고, 보내는 일부도 기기에서 이름·연락처를 먼저 가려요.",
           "모든 통신은 암호화(HTTPS)하고, 결과는 추측할 수 없는 링크 토큰이 있어야만 열 수 있어요. 토큰은 해시값으로만 저장해요.",
@@ -168,9 +178,9 @@ export default function PrivacyPage() {
         ]} />
       </Clause>
 
-      <Clause n={9} title="개인정보 보호책임자">
+      <Clause n={10} title="개인정보 보호책임자">
         <List items={[
-          <>개인정보 보호책임자: {fill(OPERATOR.privacyOfficer, "개인정보 보호책임자")}</>,
+          <>개인정보 보호책임자: {OPERATOR.privacyOfficer ?? operator}</>,
           <>연락처: {fill(OPERATOR.email, "이메일")}</>,
         ]} />
         <p>
@@ -179,23 +189,10 @@ export default function PrivacyPage() {
         </p>
       </Clause>
 
-      <Clause n={10} title="방침의 변경">
+      <Clause n={11} title="방침의 변경">
         <p>이 방침을 바꾸면 시행 7일 전에 이 페이지에 알려요. 이용자에게 불리한 중요한 변경은 30일 전에 알려요.</p>
       </Clause>
 
-      <EnglishSummary>
-        <p>
-          {operator} operates {SERVICE_NAME} and is the controller of the personal data described here.
-          Raw KakaoTalk chats are read only on the user&apos;s device and are never stored on our servers. Excerpts sent for analysis are masked on the device first.
-          Analysis results are deleted automatically after {RETENTION_DAYS} days, or immediately on request.
-        </p>
-        <p>
-          Recipients: OpenAI (AI analysis, USA; not used for training by default, abuse-monitoring logs kept up to 30 days),
-          Paddle.com Market Limited (Merchant of Record for all payments, UK), Supabase (database), Vercel (hosting, USA).
-          We do not use cookies; the browser&apos;s localStorage keeps a recent-results list and, for up to 24 hours before payment, the masked chat excerpts.
-          Privacy contact: {fill(OPERATOR.email, "email")}.
-        </p>
-      </EnglishSummary>
     </LegalPage>
   );
 }

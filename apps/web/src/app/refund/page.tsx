@@ -1,53 +1,57 @@
 import type { Metadata } from "next";
-import { A, Clause, EnglishSummary, LegalPage, List } from "@/components/legal/legal-page";
-import { fill, OPERATOR, REFUND_DAYS } from "@/lib/operator";
+import { A, Clause, LegalPage, List } from "@/components/legal/legal-page";
+import { fill, OPERATOR, PAYMENT_INTERMEDIARY } from "@/lib/operator";
 
 export const metadata: Metadata = { title: "환불 정책 — 다시, 우리" };
 
 /*
- * Paddle 도메인 심사 기준: 단순 변심 환불 기간 14~90일, "환불 불가"·"모든 판매는 최종" 같은 문구 금지,
- * 환불 요청은 paddle.net 으로 안내. 기간은 lib/operator.ts 의 REFUND_DAYS 한 곳에서 바꾼다.
+ * 판매자는 운영자, 결제는 통신판매중개자 그로블. 상세 리포트는 결제 직후 만들어지는 디지털 콘텐츠다.
+ * 전자상거래법 제17조 제2항 제5호(디지털콘텐츠 제공 개시 시 청약철회 제한) + 제6항(제한 사실 표시·체험 제공)을 따르되,
+ * 리포트를 받기 전·분석 실패·중복 결제는 전액 환불한다. 제3항(표시·광고와 다른 경우)은 법대로 보장한다.
+ * 출시 전 법률 검토 권장.
  */
 export default function RefundPage() {
+  const email = fill(OPERATOR.email, "이메일");
   return (
     <LegalPage
       title="환불 정책"
-      intro={<p>상세 리포트 결제는 Paddle.com이 판매자(Merchant of Record)로 처리하며, 환불도 Paddle을 통해 이루어져요.</p>}
+      intro={
+        <p>
+          상세 리포트의 판매자는 {fill(OPERATOR.name, "판매자 이름")}이고, 결제는 통신판매중개자 {PAYMENT_INTERMEDIARY.service}({PAYMENT_INTERMEDIARY.company})의 결제창으로 진행돼요.
+          환불은 판매자가 책임지고 처리해요.
+        </p>
+      }
     >
-      <Clause n={1} title="환불받을 수 있는 경우">
+      <Clause n={1} title="전액 환불되는 경우">
         <List items={[
-          `결제일로부터 ${REFUND_DAYS}일 안에는 이유와 관계없이 전액 환불을 요청할 수 있어요. 상세 리포트를 이미 본 경우도 포함돼요.`,
-          `결제했지만 분석이 실패해 상세 리포트를 받지 못했다면, ${REFUND_DAYS}일이 지나도 전액 환불해 드려요. 원하면 다시 분석해 드릴 수도 있어요.`,
-          "같은 분석에 실수로 두 번 결제했다면 중복된 결제를 환불해 드려요.",
+          "결제했지만 아직 상세 리포트를 받지 않은 경우 (상세 분석이 시작되기 전)",
+          "분석이 실패하는 등 서비스 문제로 상세 리포트를 받지 못한 경우. 원하면 다시 분석해 드릴 수도 있어요.",
+          "같은 분석에 실수로 두 번 이상 결제한 경우 (중복된 결제)",
+          "상세 리포트의 내용이 서비스에서 안내한 것과 다르거나, 안내와 다르게 제공된 경우. 리포트를 받은 날부터 3개월 안에, 그 사실을 안 날부터 30일 안에 요청할 수 있어요.",
         ]} />
       </Clause>
 
-      <Clause n={2} title="환불 요청 방법">
+      <Clause n={2} title="청약철회가 제한되는 경우">
+        <p>
+          상세 리포트는 결제가 확인되면 바로 만들어져 제공되는 디지털 콘텐츠예요.
+          그래서 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항 제5호에 따라, <strong className="font-medium text-foreground">상세 리포트를 받은 뒤에는 단순 변심에 의한 청약철회가 제한돼요.</strong>
+        </p>
+        <p>
+          대신 결제하기 전에 무료 요약(두 사람의 애착 경향과 핵심 발견)과 상세 리포트에 담기는 내용을 미리 확인할 수 있어요.
+          이 제한은 결제 화면에도 안내하고 있어요. 이 정책은 법률이 보장하는 소비자의 권리를 줄이지 않아요.
+        </p>
+      </Clause>
+
+      <Clause n={3} title="환불 요청 방법">
         <List ordered items={[
-          <>결제 후 받은 Paddle 영수증 이메일의 링크나 <A href="https://paddle.net">paddle.net</A>에서 주문을 찾아 환불을 요청해 주세요.</>,
-          <>찾기 어렵다면 결과 링크(또는 주문 번호)와 함께 {fill(OPERATOR.email, "이메일")}로 연락해 주세요. 운영자가 Paddle에 환불을 요청해 드려요.</>,
+          <>그로블 <A href={PAYMENT_INTERMEDIARY.url}>주문조회</A>에서 해당 주문의 결제 취소를 요청하거나,</>,
+          <>결과 링크(또는 결제한 시각·금액)와 함께 {email}로 알려 주세요.</>,
         ]} />
         <p>
-          환불은 결제한 수단으로 돌아가요. 카드사·결제수단에 따라 반영까지 며칠 걸릴 수 있어요.
+          확인 후 3영업일 안에 처리하고, 환불은 결제한 수단으로 돌아가요. 카드사·결제수단에 따라 반영까지 며칠 걸릴 수 있어요.
+          환불이 끝나면 해당 상세 리포트는 다시 잠겨요.
         </p>
       </Clause>
-
-      <Clause n={3} title="그 밖의 안내">
-        <List items={[
-          <>이 정책과 함께 <A href="https://www.paddle.com/legal/refund-policy">Paddle 환불 정책</A>과 <A href="https://www.paddle.com/legal/checkout-buyer-terms">구매자 약관</A>이 적용돼요.</>,
-          "이 정책은 법률이 보장하는 소비자의 권리를 줄이지 않아요.",
-        ]} />
-      </Clause>
-
-      <EnglishSummary>
-        <p>
-          Paddle.com is the Merchant of Record for all our orders, and refunds are handled through Paddle.
-          You can request a full refund for any reason within {REFUND_DAYS} days of purchase, including after viewing the report.
-          If the analysis failed and you never received the report, you get a full refund at any time.
-          To request a refund, visit <A href="https://paddle.net">paddle.net</A> or contact {fill(OPERATOR.email, "email")}.
-          Paddle&apos;s <A href="https://www.paddle.com/legal/refund-policy">refund policy</A> also applies.
-        </p>
-      </EnglishSummary>
     </LegalPage>
   );
 }

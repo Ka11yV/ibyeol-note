@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { A, Clause, EnglishSummary, LegalPage, List } from "@/components/legal/legal-page";
-import { fill, OPERATOR, REFUND_DAYS, RETENTION_DAYS, SERVICE_NAME } from "@/lib/operator";
+import { A, Clause, LegalPage, List } from "@/components/legal/legal-page";
+import { fill, OPERATOR, PAYMENT_INTERMEDIARY, RETENTION_DAYS, SERVICE_NAME } from "@/lib/operator";
 import { PRICE_LABEL } from "@/lib/price";
 
 export const metadata: Metadata = { title: "이용약관 — 다시, 우리" };
 
 export default function TermsPage() {
-  const operator = fill(OPERATOR.name, "상호");
+  const operator = fill(OPERATOR.name, "판매자 이름");
   return (
     <LegalPage
       title="이용약관"
@@ -14,13 +14,13 @@ export default function TermsPage() {
     >
       <Clause n={1} title="운영자와 계약">
         <p>
-          서비스는 {operator}(대표 {fill(OPERATOR.representative, "대표자")}, 사업자등록번호 {fill(OPERATOR.businessNumber, "사업자등록번호")},
-          {" "}{fill(OPERATOR.address, "주소")}, 이하 &lsquo;운영자&rsquo;)가 운영해요. 이용자는 서비스 이용에 관해 운영자와 계약을 맺어요.
+          서비스는 {operator}(이하 &lsquo;운영자&rsquo;, {fill(OPERATOR.address, "주소")}, {fill(OPERATOR.email, "이메일")}
+          {OPERATOR.businessNumber ? `, 사업자등록번호 ${OPERATOR.businessNumber}` : ""})가 운영하고 판매해요.
+          이용자는 서비스 이용과 상세 리포트 구매에 관해 운영자와 계약을 맺어요.
         </p>
         <p>
-          단, 결제는 <strong className="font-medium text-foreground">Paddle.com이 모든 주문의 판매자(Merchant of Record)</strong>로서 처리해요.
-          상세 리포트를 구매하면 Paddle에서 구매하는 것이며, 결제·세금·영수증·환불은 Paddle의{" "}
-          <A href="https://www.paddle.com/legal/checkout-buyer-terms">구매자 약관</A>을 따라요.
+          결제는 통신판매중개자인 {PAYMENT_INTERMEDIARY.service}({PAYMENT_INTERMEDIARY.company})의 결제창으로 진행돼요.
+          {PAYMENT_INTERMEDIARY.service}는 결제를 중개할 뿐이고, 상세 리포트의 제공과 환불에 대한 책임은 운영자에게 있어요.
         </p>
       </Clause>
 
@@ -28,7 +28,7 @@ export default function TermsPage() {
         <List items={[
           "카카오톡에서 내보낸 1:1 대화를 바탕으로 두 사람의 애착 경향과 관계 패턴을 정리해 보여 줘요.",
           "무료 요약: 애착 경향과 핵심 발견 3가지.",
-          `상세 리포트(유료, 분석 1건당 ${PRICE_LABEL}, 세금 포함 최종 금액은 결제창 기준): 근거가 된 대화, 관계 지표, 반복된 갈등 고리, 다음 걸음 계획과 메시지 초안 등.`,
+          `상세 리포트(유료, 분석 1건당 ${PRICE_LABEL}): 근거가 된 대화, 관계 지표, 반복된 갈등 고리, 다음 걸음 계획과 메시지 초안 등.`,
           "결과는 생성형 인공지능(AI)이 만들어요. 대화 통계 등 일부 수치는 AI 없이 계산해요.",
           "회원가입 없이 이용하며, 결과는 링크로만 다시 볼 수 있어요.",
         ]} />
@@ -86,7 +86,8 @@ export default function TermsPage() {
           결제가 확인되면 상세 분석을 시작하고, 보통 1~2분 안에 결과를 볼 수 있어요.
         </p>
         <p>
-          결제일로부터 {REFUND_DAYS}일 안에는 이유와 관계없이 환불을 요청할 수 있어요. 자세한 내용은 <A href="/refund">환불 정책</A>을 확인해 주세요.
+          상세 리포트는 결제 즉시 만들어지는 디지털 콘텐츠라, 리포트를 받은 뒤에는 단순 변심에 의한 청약철회가 제한돼요.
+          리포트를 받기 전, 분석 실패, 중복 결제, 안내와 다른 경우에는 환불해 드려요. 자세한 내용은 <A href="/refund">환불 정책</A>을 확인해 주세요.
         </p>
       </Clause>
 
@@ -118,21 +119,6 @@ export default function TermsPage() {
         ]} />
       </Clause>
 
-      <EnglishSummary>
-        <p>
-          {SERVICE_NAME} is operated by {operator}. By using the service you agree to these terms.
-          <strong className="font-medium text-foreground"> Paddle.com is the Merchant of Record for all our orders.</strong>{" "}
-          Purchases are governed by <A href="https://www.paddle.com/legal/checkout-buyer-terms">Paddle&apos;s buyer terms</A>.
-        </p>
-        <p>
-          The service uses generative AI to summarise attachment and relationship patterns in a user&apos;s own one-to-one KakaoTalk chat.
-          Results may be inaccurate, are not a clinical diagnosis, and do not replace professional advice. No outcome (such as reconciliation) is guaranteed.
-          Prohibited: analysing chats you were not part of, using results to monitor, harass or pressure another person, unlawful use, fraud, spam,
-          IP infringement, malware, security probing, scraping, and attempts to bypass AI safeguards.
-          We may suspend use for material breach, fraud or security risk. Refunds are available within {REFUND_DAYS} days of purchase (see Refund Policy).
-          Contact: {fill(OPERATOR.email, "email")}.
-        </p>
-      </EnglishSummary>
     </LegalPage>
   );
 }

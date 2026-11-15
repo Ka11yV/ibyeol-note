@@ -3,7 +3,6 @@ import { Lock } from "lucide-react";
 import { PenUnderline } from "@/components/notes/pen";
 import { buttonVariants } from "@/components/ui/button";
 import type { Goal, PreviewT } from "@/lib/analysis/schema";
-import { REFUND_DAYS } from "@/lib/operator";
 import { PRICE_LABEL } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { PaywallSeen } from "./paywall-seen";
@@ -118,7 +117,7 @@ export function Paywall({ id, token, teaser, goal, preview }: {
           {PRICE_LABEL} · 상세 리포트 열기
         </Link>
         <p className="text-center text-sm leading-6 text-muted-foreground">
-          결제가 확인되면 바로 분석을 시작해 1~2분이면 완성돼요. {REFUND_DAYS}일 안에는 이유와 관계없이 환불돼요.
+          결제가 확인되면 바로 분석을 시작해 1~2분이면 완성돼요. 분석이 실패하면 전액 환불돼요.
           <br />
           분석에 쓸 가린 대화는 결제할 때까지 이 기기에만 24시간 보관돼요.
         </p>
