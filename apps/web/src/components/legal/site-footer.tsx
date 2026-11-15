@@ -12,7 +12,7 @@ export function SiteFooter() {
   return (
     <footer className="flex flex-col gap-3 border-t border-border py-8 text-xs leading-5 text-muted-foreground">
       <nav aria-label="정책" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link href="/guide/no-contact" className="hover:text-foreground">노컨택 가이드</Link>
+        <Link href="/guide" className="hover:text-foreground">심리 노트</Link>
         <Link href="/terms" className="hover:text-foreground">이용약관</Link>
         <Link href="/privacy" className="font-medium text-secondary-foreground hover:text-foreground">개인정보처리방침</Link>
         <Link href="/refund" className="hover:text-foreground">환불 정책</Link>

@@ -1,229 +1,201 @@
 /**
- * 노컨택 가이드 (검색으로 들어오는 입구). 원문: docs/guide/01-no-contact.md
- * 원칙: 노컨택을 재회 기술로 팔지 않는다. 재회를 약속하지 않고, 상대가 거절·차단했으면 그 결정을 존중하라고 쓴다.
- * 노트 디자인: 첫 문장만 테이프 붙인 종이(한 장면), 나머지는 조용한 읽기 화면. 펜 밑줄은 핵심 문장 몇 곳에만.
+ * 심리 노트: 노컨택. 재회를 원하는 사람을 위한 글로 쓰되, 연구로 확인되는 것만 사실로 쓴다.
+ * - 쓰는 것: 재회는 흔하다(Halpern-Meekin 2013), 이별 직후의 매달림·압박은 상대를 더 멀어지게 한다(요구-철회, 반발, 원치 않는 추구).
+ * - 쓰지 않는 것: "노컨택하면 재회 확률이 올라간다" 같은 연구로 확인되지 않은 주장, 기간 공식, 상대를 조종하는 법.
+ * - 상대가 거절·차단했으면 연락하지 말라고 분명히 쓴다 (서비스 원칙).
  */
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Check } from "lucide-react";
-import { SiteFooter } from "@/components/legal/site-footer";
-import { buttonVariants } from "@/components/ui/button";
+import {
+  AnalyzeCta, ArticleShell, Finding, H2, Marked, P, Paper, References,
+} from "@/components/guide/article";
 
 export const metadata: Metadata = {
-  title: "노컨택, 정확히 무엇을 하는 걸까요 — 이별노트",
+  title: "다시 만나고 싶다면, 노컨택부터 해야 하는 이유 — 이별노트",
   description:
-    "헤어진 뒤 노컨택은 상대를 움직이는 기술이 아니라 내가 회복하는 기간이에요. 왜 필요한지, 얼마나 해야 하는지, 커뮤니티 속설은 사실인지 연구를 바탕으로 정리했어요.",
+    "헤어진 연인과 다시 만나는 일은 생각보다 흔해요. 그런데 그 기회는 이별 직후의 연락으로 닫히곤 해요. 노컨택이 왜 첫 단계인지, 그동안 무엇을 해야 하는지 연구를 바탕으로 정리했어요.",
 };
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="pt-6 font-serif text-[26px] leading-snug md:text-[30px]">{children}</h2>;
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="text-[17px] leading-8 text-secondary-foreground">{children}</p>;
-}
-
-/** 핵심 문장: 장미색 펜 밑줄. 줄이 바뀌어도 따라가도록 SVG 대신 글자 밑줄로 그린다 */
-function Marked({ children }: { children: React.ReactNode }) {
-  return (
-    <strong className="font-medium text-foreground underline decoration-primary/80 decoration-2 underline-offset-[7px] [text-decoration-skip-ink:none]">
-      {children}
-    </strong>
-  );
-}
+const REASONS = [
+  {
+    title: "지금 보내는 연락은 판단이 아니라 갈망이 써요",
+    body: "막 이별한 사람들의 뇌를 촬영한 연구에서, 헤어진 상대의 사진을 볼 때 보상과 갈망을 담당하는 영역이 강하게 활성화됐어요. 중독 물질을 원할 때 반응하는 영역과 겹치는 곳이에요. 이 상태에서 쓰는 메시지는 대부분 붙잡거나, 따지거나, 확인하는 말이 돼요.",
+    source: "Fisher 외, 2010",
+  },
+  {
+    title: "다가갈수록 상대는 물러나요",
+    body: "커플 연구에서 가장 많이 확인된 패턴 중 하나가 '요구-철회'예요. 한 사람이 대화와 변화를 요구할수록 다른 사람은 입을 닫고 물러나요. 이별 뒤의 잦은 연락은 이 패턴이 가장 강해진 모습이에요. 특히 거리를 두는 성향의 상대라면, 연락이 많을수록 더 멀리 가요.",
+    source: "Christensen & Heavey, 1990",
+  },
+  {
+    title: "압박을 느끼면 사람은 반대로 가요",
+    body: "선택의 자유가 위협받는다고 느끼면, 사람은 그 자유를 되찾으려고 오히려 반대 방향을 택해요. 심리학에서 '반발'이라고 부르는 반응이에요. \"한 번만 다시 생각해 줘\"가 반복될수록, 상대에게는 다시 만나는 일이 스스로 고른 선택이 아니라 떠밀리는 일로 느껴져요.",
+    source: "Brehm, 1966",
+  },
+  {
+    title: "반복된 연락은 '침범'으로 기억돼요",
+    body: "원치 않는 연락과 접근이 반복되는 것을 연구한 결과, 받는 사람은 이를 꽤 큰 스트레스로 느꼈고, 피하고 차단하는 쪽으로 대응했어요. 이별 뒤의 메시지 폭탄, 집 앞에서 기다리기, 지인을 통한 연락이 상대의 기억 속에서 '그리운 사람'을 '피하고 싶은 사람'으로 바꿔요.",
+    source: "Cupach & Spitzberg, 2000",
+  },
+];
 
 const MYTHS = [
   {
     q: "30일만 참으면 상대가 먼저 연락 와요",
-    a: "정해진 기간이 지나면 상대가 돌아온다는 연구 근거는 없어요. 21일, 30일, 60일 같은 숫자는 대부분 경험담에서 나온 말이에요. 상대가 연락할지는 상대의 마음과 상황에 달려 있어서, 아무도 약속할 수 없어요.",
-  },
-  {
-    q: "노컨택을 해야 상대가 아쉬워해요",
-    a: "그럴 수도, 아닐 수도 있어요. 문제는 노컨택의 목적이 '상대의 반응'이 되는 순간이에요. 그러면 하루하루가 상대의 연락을 기다리는 시간이 되고, 마음은 오히려 더 그 사람에게 묶여요. 상대가 연락하지 않으면 노컨택이 실패한 것처럼 느껴지기도 하고요.",
+    a: "정해진 기간이 지나면 상대가 돌아온다는 연구는 없어요. 21일, 30일, 60일 같은 숫자는 대부분 경험담이에요. 날짜를 세며 기다리면 그 기간은 회복이 아니라 대기 시간이 돼요. 기준은 날짜가 아니라 아래에 적은 내 상태예요.",
   },
   {
     q: "노컨택은 밀당이에요",
-    a: "아니에요. 노컨택은 상대에게 보내는 신호가 아니라 나를 위한 시간이에요. 상대에게 무언가를 보여 주려는 순간, 그건 노컨택이 아니라 다른 방식의 연락이 돼요.",
+    a: "상대에게 신호를 보내려고 하는 노컨택은 오래가지 못해요. 상대가 반응하지 않으면 불안해서 결국 연락하게 되거든요. 노컨택은 상대를 움직이는 수가 아니라, 다음 대화를 망치지 않을 상태를 만드는 시간이에요.",
+  },
+  {
+    q: "SNS에 잘 지내는 모습을 올려야 해요",
+    a: "보여 주기 위한 게시물은 대부분 티가 나고, 올린 뒤 상대가 봤는지 확인하게 만들어요. 확인하는 순간 노컨택은 깨진 거예요. 바뀐 모습은 올리는 게 아니라, 나중에 대화할 때 자연스럽게 드러나야 힘이 있어요.",
+  },
+];
+
+const PREPARE = [
+  {
+    t: "무엇이 반복됐는지 이해하기",
+    d: "다시 만난 커플이 같은 이유로 또 헤어지는 일은 흔해요. 같은 장면에서 같은 말을 주고받으면 결과도 같아요. 두 사람이 어디서 자꾸 멈췄는지, 그때 각자 무엇을 바랐는지 아는 게 노컨택 동안 할 수 있는 가장 중요한 일이에요.",
+  },
+  {
+    t: "내 쪽의 몫을 실제로 바꾸기",
+    d: "약속이 아니라 행동으로요. 연락이 늦으면 불안해서 몰아붙였다면 그 불안을 다루는 법을, 서운한 걸 쌓아 두다 터뜨렸다면 그때그때 말하는 법을 연습해요. 다시 대화하게 됐을 때 상대가 알아차리는 건 이 변화예요.",
+  },
+  {
+    t: "감정이 가라앉은 상태 만들기",
+    d: "확인하고 싶은 충동, 밤마다 대화를 다시 읽는 습관이 줄어들어야 다음 대화에서 같은 말이 반복되지 않아요. 아래 체크리스트가 기준이에요.",
   },
 ];
 
 const READY = [
   "하루 중 그 사람을 확인하고 싶은 순간이 눈에 띄게 줄었어요",
   "연락을 보냈는데 답이 없어도, 내 하루가 무너지지 않을 것 같아요",
-  "아침에 눈 뜨자마자 그 사람이 먼저 떠오르지 않는 날이 생겼어요",
-  "그 사람이 없는 내 계획이 조금씩 생기고 있어요",
+  "그때 왜 엇갈렸는지 내 말로 설명할 수 있어요",
+  "다시 대화한다면 무엇을 다르게 말할지 알아요",
 ];
 
 const REFS = [
+  "Halpern-Meekin, S., Manning, W. D., Giordano, P. C., & Longmore, M. A. (2013). Relationship churning in emerging adulthood: On/off relationships and sex with an ex. Journal of Adolescent Research, 28(2), 166–188.",
   "Fisher, H. E., Brown, L. L., Aron, A., Strong, G., & Mashek, D. (2010). Reward, addiction, and emotion regulation systems associated with rejection in love. Journal of Neurophysiology, 104(1), 51–60.",
-  "Kross, E., Berman, M. G., Mischel, W., Smith, E. E., & Wager, T. D. (2011). Social rejection shares somatosensory representations with physical pain. PNAS, 108(15), 6270–6275.",
+  "Christensen, A., & Heavey, C. L. (1990). Gender and social structure in the demand/withdraw pattern of marital conflict. Journal of Personality and Social Psychology, 59(1), 73–81.",
+  "Brehm, J. W. (1966). A theory of psychological reactance. Academic Press.",
+  "Cupach, W. R., & Spitzberg, B. H. (2000). Obsessive relational intrusion: Incidence, perceived severity, and coping. Violence and Victims, 15(4), 357–372.",
   "Marshall, T. C. (2012). Facebook surveillance of former romantic partners: Associations with postbreakup recovery and personal growth. Cyberpsychology, Behavior, and Social Networking, 15(10), 521–526.",
 ];
 
-export default function NoContactGuide() {
+export default function NoContactPost() {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col overflow-x-clip px-5 md:px-8">
-      <header className="flex items-center justify-between py-5">
-        <Link href="/" className="font-serif text-lg">이별노트</Link>
-        <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">내 대화 올리기</Link>
-      </header>
+    <ArticleShell kicker="심리 노트 · 이별 후" title="다시 만나고 싶다면, 노컨택부터 해야 하는 이유">
+      <Paper tilt className="mb-4 mt-6">
+        <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
+          <p>헤어진 연인과 다시 만나는 일은 생각보다 흔해요.</p>
+          <p className="text-secondary-foreground">그런데 그 기회는, 이별 직후에 보낸 연락 때문에 닫히곤 해요.</p>
+        </blockquote>
+      </Paper>
 
-      <main className="flex flex-col gap-6 pb-8">
-        <div className="flex flex-col gap-3 pt-6">
-          <span className="font-hand text-[22px] leading-none text-primary">이별 노트 · 노컨택 1</span>
-          <h1 className="font-serif text-[36px] leading-[1.25] md:text-[48px]">노컨택, 정확히 무엇을 하는 걸까요</h1>
-        </div>
+      <H2>재회는 드문 일이 아니에요</H2>
+      <P>
+        미국에서 17~24세 연인 약 800명을 추적한 연구에서, 최근 2년 사이 연애한 사람의 <Marked>약 44%가 헤어진 뒤 같은 사람과 다시 만난 적이 있었어요.</Marked>
+        {" "}헤어지고 다시 만나는 건 특별한 사람들의 이야기가 아니라, 꽤 많은 연인이 겪는 일이에요.
+      </P>
+      <P>
+        다만 다시 만난 연인이 같은 이유로 또 헤어지는 경우도 많아요. 그래서 중요한 건 &lsquo;다시 만날 수 있느냐&rsquo;보다
+        &lsquo;어떤 상태로 다시 마주하느냐&rsquo;예요. 노컨택은 그 상태를 만드는 시간이에요.
+      </P>
 
-        <figure className="paper relative mb-4 mt-6 rounded-[4px] py-8 pl-[calc(var(--margin-x)+16px)] pr-6 md:-rotate-[0.8deg]">
-          <span className="tape" aria-hidden />
-          <blockquote className="flex flex-col gap-3 font-serif text-[20px] leading-9 md:text-[22px]">
-            <p>노컨택은 상대를 움직이는 기술이 아니라, 내가 회복하는 기간이에요.</p>
-            <p className="text-secondary-foreground">
-              그리고 다시 만날 가능성이 있다면, 그 가능성을 지켜 주는 것도 결국 이 기간이에요.
-            </p>
-          </blockquote>
-        </figure>
-
-        <H2>노컨택이란</H2>
-        <P>
-          헤어진 뒤 일정 기간 <Marked>먼저 연락하지 않고, 상대의 소식도 찾아보지 않는 것</Marked>이에요.
-        </P>
-        <P>
-          많은 사람이 앞의 절반만 기억해요. 메시지는 안 보내도 프로필 사진, 상태 메시지, 인스타 스토리는 매일 확인하죠.
-          그런데 노컨택의 핵심은 오히려 뒤쪽이에요.
-        </P>
-        <dl className="grid gap-3 sm:grid-cols-2">
-          {[
-            ["먼저 연락하지 않기", "메시지, 전화, 술 마신 뒤의 연락, \"잘 지내?\" 한 줄까지"],
-            ["확인하지 않기", "프로필, 상태 메시지, SNS, 지인을 통해 듣는 소식"],
-          ].map(([t, d]) => (
-            <div key={t} className="flex flex-col gap-1 rounded-xl bg-card p-5 ring-1 ring-border">
-              <dt className="font-serif text-lg">{t}</dt>
-              <dd className="text-[15px] leading-7 text-muted-foreground">{d}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <H2>왜 이렇게까지 해야 할까요</H2>
-        <P>이별 뒤에 마음이 이상할 만큼 그 사람에게 끌리는 데에는 이유가 있어요.</P>
-        <ol className="flex flex-col gap-6">
-          {[
-            {
-              t: "뇌가 금단처럼 반응해요",
-              d: "막 이별한 사람들의 뇌를 촬영한 연구에서, 헤어진 상대의 사진을 볼 때 보상과 갈망을 담당하는 영역이 강하게 활성화됐어요. 중독 물질을 원할 때 반응하는 영역과 겹치는 곳이에요. \"한 번만 연락하면 괜찮아질 것 같은\" 마음은 의지가 약해서가 아니라 뇌가 그렇게 반응하기 때문이에요.",
-              src: "Fisher 외, 2010",
-            },
-            {
-              t: "마음의 아픔은 실제 통증과 비슷하게 처리돼요",
-              d: "원치 않는 이별을 겪은 사람이 상대의 사진을 볼 때, 몸이 아플 때 반응하는 뇌 영역 일부가 함께 활성화됐다는 연구도 있어요.",
-              src: "Kross 외, 2011",
-            },
-            {
-              t: "확인할수록 더 오래 아파요",
-              d: "헤어진 상대의 SNS를 자주 확인한 사람일수록 그리움과 괴로움이 더 컸고, 이별에서 회복하며 성장하는 정도는 더 낮았어요. 확인하는 순간에는 잠깐 안심이 되지만, 곧 다시 확인하고 싶어지는 고리에 빠지기 쉬워요.",
-              src: "Marshall, 2012",
-            },
-          ].map((x, i) => (
-            <li key={x.t} className="grid grid-cols-[28px_1fr] gap-x-3 gap-y-1">
-              <span className="font-serif text-2xl leading-8 tabular-nums text-primary">{i + 1}</span>
-              <h3 className="font-serif text-xl leading-8">{x.t}</h3>
-              <p className="col-start-2 text-[17px] leading-8 text-secondary-foreground">{x.d}</p>
-              <span className="col-start-2 text-xs text-muted-foreground">{x.src}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="font-hand text-[26px] leading-9 text-primary">
-          그래서 노컨택은 상처에 붙이는 반창고 같은 거예요. 계속 떼어 보면 낫지 않아요.
-        </p>
-
-        <H2>커뮤니티에서 자주 듣는 말, 사실일까요</H2>
-        <div className="flex flex-col divide-y divide-border border-y border-border">
-          {MYTHS.map((m) => (
-            <div key={m.q} className="flex flex-col gap-2 py-5">
-              <p className="font-serif text-lg leading-7">“{m.q}”</p>
-              <p className="text-[16px] leading-7 text-secondary-foreground">{m.a}</p>
-            </div>
-          ))}
-        </div>
-
-        <H2>다시 만나고 싶다면</H2>
-        <P>솔직하게 말하면, 다시 만날 수 있을지는 노컨택으로 정해지지 않아요.</P>
-        <P>
-          다만 이건 말할 수 있어요. 두 사람이 다시 이야기를 나누려면, 적어도 한쪽이 감정에 휩쓸리지 않은 상태여야 해요.
-          이별 직후의 연락은 대부분 붙잡거나, 따지거나, 확인하려는 말이 되고, 그런 대화는 같은 자리에서 또 멈추기 쉬워요.
-          노컨택은 <Marked>그 대화를 할 수 있는 내가 되는 시간</Marked>이에요.
-        </P>
-        <div className="rounded-xl bg-muted/70 p-5">
-          <p className="text-[16px] leading-7">
-            <b className="font-medium">상대가 연락하지 말라고 했거나, 차단했다면</b> 노컨택은 &lsquo;기다리는 기간&rsquo;이 아니라 그 결정을
-            존중하는 방법이에요. 그때는 다시 연락할 시점을 재기보다, 내 회복에 이 시간을 써 주세요.
-          </p>
-        </div>
-
-        <H2>얼마나 해야 할까요</H2>
-        <P>정해진 날짜보다 내 마음의 상태가 기준이에요. 이런 신호가 보이면 마음이 자리를 찾고 있는 거예요.</P>
-        <ul className="flex flex-col gap-3">
-          {READY.map((t) => (
-            <li key={t} className="flex gap-3 text-[17px] leading-8">
-              <Check className="mt-2 size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
-        <P>이 중 하나도 해당하지 않는다면, 아직은 연락할 때가 아니라 나를 돌볼 때예요.</P>
-
-        <H2>노컨택이 맞지 않을 때</H2>
-        <ul className="flex flex-col gap-4">
-          {[
-            ["같은 직장, 같은 수업처럼 매일 봐야 할 때", "완전한 노컨택 대신, 꼭 필요한 일 이야기만 짧고 정중하게 하는 '최소 연락'이 현실적이에요."],
-            ["같이 살던 집, 맡긴 물건처럼 정리할 일이 남았을 때", "정리할 것만 한 번에 정리하고, 감정 이야기는 꺼내지 않아요."],
-            ["폭력, 협박, 지나친 통제가 있었던 관계였다면", "노컨택보다 안전이 먼저예요. 혼자 감당하지 말고 여성긴급전화 1366이나 경찰 112에 도움을 요청하세요."],
-          ].map(([t, d]) => (
-            <li key={t} className="flex flex-col gap-1">
-              <span className="font-medium text-[17px] leading-7">{t}</span>
-              <span className="text-[16px] leading-7 text-secondary-foreground">{d}</span>
-            </li>
-          ))}
-        </ul>
-
-        <section className="paper relative mt-10 flex flex-col gap-2 rounded-[4px] py-7 pl-[calc(var(--margin-x)+16px)] pr-6">
-          <span className="tape" aria-hidden />
-          <h2 className="font-hand text-[26px] leading-none text-primary">오늘 할 수 있는 것 하나</h2>
-          <p className="text-[17px] leading-8">
-            그 사람의 프로필과 대화방을 휴대폰 첫 화면에서 보이지 않는 곳으로 옮겨 두세요. 지우지 않아도 괜찮아요.
-            손이 먼저 가는 길만 한 번 막아 두는 거예요.
-          </p>
-        </section>
-
-        <section className="mt-10 flex flex-col gap-4 border-t border-border pt-8">
-          <h2 className="font-serif text-[24px] leading-snug">우리 대화에서는 무엇이 반복됐을까요</h2>
-          <p className="text-[16px] leading-7 text-secondary-foreground">
-            노컨택 기간은 지난 대화를 차분히 다시 읽기 좋은 때이기도 해요. 카톡 대화를 올리면 두 사람이 자꾸 멈췄던 장면을 찾아
-            이유를 적어 드려요. 대화는 이 기기 안에서 읽고, 서버에 저장하지 않아요.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/analyze" className={buttonVariants({ size: "lg", className: "h-12 rounded-full px-7 text-base" })}>
-              내 대화 올리기
-            </Link>
-            <Link href="/sample" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              리포트 예시 보기
-            </Link>
+      <H2>노컨택이란</H2>
+      <P>
+        헤어진 뒤 일정 기간 <Marked>먼저 연락하지 않고, 상대의 소식도 찾아보지 않는 것</Marked>이에요.
+      </P>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {[
+          ["먼저 연락하지 않기", "메시지, 전화, 술 마신 뒤의 연락, 지인을 통한 안부, \"잘 지내?\" 한 줄까지"],
+          ["확인하지 않기", "프로필, 상태 메시지, SNS, 지인을 통해 듣는 소식"],
+        ].map(([t, d]) => (
+          <div key={t} className="flex flex-col gap-1 rounded-xl bg-card p-5 ring-1 ring-border">
+            <dt className="font-serif text-lg">{t}</dt>
+            <dd className="text-[15px] leading-7 text-muted-foreground">{d}</dd>
           </div>
-        </section>
+        ))}
+      </dl>
+      <P>
+        뒤쪽도 앞쪽만큼 중요해요. 헤어진 상대의 SNS를 자주 확인한 사람일수록 그리움과 괴로움이 더 컸다는 연구가 있어요(Marshall, 2012).
+        확인하다 보면 결국 연락하고 싶어지고, 그 연락이 아래의 문제를 만들어요.
+      </P>
 
-        <p className="mt-6 rounded-xl bg-muted/70 p-5 text-[15px] leading-7">
-          많이 힘들고 나쁜 생각이 들 때는 혼자 버티지 마세요. 자살예방상담전화 <b className="font-medium">109</b>,
-          정신건강위기상담전화 <b className="font-medium">1577-0199</b>에서 24시간 이야기를 들어 줘요.
+      <H2>이별 직후의 연락이 기회를 닫는 이유</H2>
+      <ol className="flex flex-col gap-8">
+        {REASONS.map((r, i) => (
+          <Finding key={r.title} n={i + 1} title={r.title} source={r.source}>
+            <p>{r.body}</p>
+          </Finding>
+        ))}
+      </ol>
+      <p className="font-hand text-[26px] leading-9 text-primary">
+        노컨택은 이 네 가지를 한 번에 멈추는 가장 확실한 방법이에요.
+      </p>
+
+      <H2>노컨택 동안 해야 할 것</H2>
+      <P>연락을 참는 것만으로는 부족해요. 다시 마주했을 때 같은 장면이 반복되지 않게 준비하는 시간이에요.</P>
+      <ol className="flex flex-col gap-6">
+        {PREPARE.map((x, i) => (
+          <li key={x.t} className="grid grid-cols-[28px_1fr] gap-x-3 gap-y-1">
+            <span className="font-serif text-2xl leading-8 tabular-nums text-primary">{i + 1}</span>
+            <h3 className="font-serif text-xl leading-8">{x.t}</h3>
+            <p className="col-start-2 text-[17px] leading-8 text-secondary-foreground">{x.d}</p>
+          </li>
+        ))}
+      </ol>
+
+      <H2>커뮤니티에서 자주 듣는 말</H2>
+      <div className="flex flex-col divide-y divide-border border-y border-border">
+        {MYTHS.map((m) => (
+          <div key={m.q} className="flex flex-col gap-2 py-5">
+            <p className="font-serif text-lg leading-7">&ldquo;{m.q}&rdquo;</p>
+            <p className="text-[16px] leading-7 text-secondary-foreground">{m.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <H2>언제 끝내도 될까요</H2>
+      <P>날짜보다 내 상태가 기준이에요. 이 네 가지가 맞아야 다음 대화가 이전과 달라질 수 있어요.</P>
+      <ul className="flex flex-col gap-3">
+        {READY.map((t) => (
+          <li key={t} className="flex gap-3 text-[17px] leading-8">
+            <Check className="mt-2 size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+
+      <H2>연락하지 말아야 할 때</H2>
+      <div className="flex flex-col gap-4 rounded-xl bg-muted/70 p-5 text-[16px] leading-7">
+        <p>
+          <b className="font-medium">상대가 연락하지 말라고 했거나 차단했다면,</b> 다시 연락하지 않는 게 맞아요.
+          이때 연락은 앞에서 말한 &lsquo;침범&rsquo;이 되고, 경우에 따라 법적인 문제가 될 수도 있어요.
+          상대가 마음을 바꾼다면 그건 상대가 먼저 정할 일이에요.
         </p>
+        <p>
+          <b className="font-medium">폭력, 협박, 지나친 통제가 있었던 관계였다면</b> 재회보다 안전이 먼저예요.
+          여성긴급전화 1366이나 경찰 112에 도움을 요청하세요.
+        </p>
+      </div>
 
-        <section className="mt-6 flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-muted-foreground">참고한 연구</h2>
-          <ul className="flex flex-col gap-2 text-xs leading-5 text-muted-foreground">
-            {REFS.map((r) => <li key={r}>{r}</li>)}
-          </ul>
-        </section>
-      </main>
-      <div className="mt-10"><SiteFooter /></div>
-    </div>
+      <Paper className="mt-10">
+        <h2 className="font-hand text-[26px] leading-none text-primary">오늘 할 수 있는 것 하나</h2>
+        <p className="mt-2 text-[17px] leading-8">
+          그 사람의 프로필과 대화방을 휴대폰 첫 화면에서 보이지 않는 곳으로 옮겨 두세요. 지우지 않아도 괜찮아요.
+          충동적으로 보내는 한 통을 막는 가장 쉬운 방법이에요.
+        </p>
+      </Paper>
+
+      <AnalyzeCta
+        title="우리는 어디서 자꾸 엇갈렸을까요"
+        body="노컨택 동안 가장 먼저 할 일은 무엇이 반복됐는지 아는 거예요. 카톡 대화를 올리면 두 사람이 자꾸 멈췄던 장면을 찾아, 애착 성향과 함께 이유를 적어 드려요. 다시 연락해도 괜찮은지, 괜찮다면 어떤 말로 시작할지도요. 대화는 이 기기 안에서 읽고 서버에 저장하지 않아요."
+      />
+      <References items={REFS} />
+    </ArticleShell>
   );
 }

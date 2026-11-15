@@ -97,7 +97,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <header className="flex items-center justify-between py-5">
         <span className="font-serif text-lg">이별노트</span>
         <nav className="flex items-center gap-5 text-sm text-muted-foreground">
-          <Link href="/guide/no-contact" className="transition-colors hover:text-foreground">노컨택 가이드</Link>
+          <Link href="/guide" className="transition-colors hover:text-foreground">심리 노트</Link>
           <Link href="/analyze" className="transition-colors hover:text-foreground">시작하기</Link>
         </nav>
       </header>
