@@ -1,242 +1,234 @@
 /**
- * 랜딩 (명세: 문제 공감, 샘플 리포트 미리보기, 개인정보 원칙 3줄, CTA).
- * 첫 화면의 그림은 결과물 자체 — 가상의 대화 말풍선과 애착 지도를 코드로 그린다.
- * 미리보기 데이터는 모두 지어낸 예시이며 실제 사용자 대화가 아니다.
- * 재회를 약속하는 문구(확률·보장)는 쓰지 않는다.
+ * 랜딩 — "상담 노트" 방향.
+ * 첫 화면의 그림은 카톡 대화 위에 상담사가 펜으로 밑줄을 긋고 여백에 메모를 단 모습.
+ * 시그니처: 장미색 손그림 밑줄 + 명조 메모. 이 페이지와 노트 영역에서만 쓴다.
+ * 대화·수치는 모두 지어낸 예시이며 실제 사용자 대화가 아니다. 재회 확률·보장 문구는 쓰지 않는다.
  */
 import Link from "next/link";
-import { ArrowDown } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { PrivacyPoints } from "@/components/analyze/privacy-points";
+import { PRIVACY_POINTS } from "@/components/analyze/privacy-points";
 import { AttachmentMap } from "@/components/result/attachment-map";
 import { cn } from "@/lib/utils";
 
-const SAMPLE_CHAT: { who: "나" | "상대"; text: string }[] = [
-  { who: "상대", text: "오늘도 하루 종일 연락 없었네" },
-  { who: "상대", text: "나만 기다리는 것 같아" },
-  { who: "나", text: "일이 많았어 미안" },
-  { who: "나", text: "나중에 얘기하자" },
-];
+type Who = "나" | "상대";
 
-const WORRIES = [
-  "지금 연락하면 더 멀어질까",
-  "왜 늘 같은 데서 부딪혔을까",
-  "답장이 늦으면 왜 이렇게 불안했을까",
-];
+/** 손으로 그은 듯한 밑줄 — 살짝 흔들리는 한 획 */
+function PenUnderline() {
+  return (
+    <svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden
+      className="pointer-events-none absolute -bottom-2 left-1 h-2 w-[calc(100%-8px)] overflow-visible">
+      <path d="M2 5 C 22 2.5, 38 6.5, 60 4.2 S 98 3, 118 5.5" fill="none" stroke="var(--primary)"
+        strokeWidth={1.75} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
 
-const FREE = ["두 사람의 애착 경향", "대화에서 찾은 핵심 발견 3가지"];
-const PAID = [
-  "근거가 된 실제 대화와 함께 보는 애착 신호",
-  "고트만 연구로 본 대화 지표와 반복된 갈등 고리",
-  "헤어지게 된 흐름에 대한 가설",
-  "다시 다가가기 위한 단계별 계획",
-  "상대 성향에 맞춘 첫 메시지 초안",
-];
+/** 여백 메모를 말풍선 쪽으로 이어 주는 짧은 곡선 화살표 */
+function PenArrow({ flip }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 14" aria-hidden className={cn("h-3.5 w-6 shrink-0", flip && "-scale-x-100")}>
+      <path d="M22 9 C 16 2, 9 2, 3 7 M3 7 L 8 6.2 M3 7 L 5.4 2.6" fill="none" stroke="var(--primary)"
+        strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-const STEPS = [
-  { title: "카톡에서 대화 내보내기", desc: "대화방 설정의 '대화 내보내기'로 파일을 저장해요." },
-  { title: "누가 나인지, 원하는 것 고르기", desc: "'다시 만나고 싶어요'를 고르면 재회에 맞춰 정리해 드려요." },
-  { title: "2분쯤 뒤 결과 확인", desc: "요약은 무료로 보고, 상세 리포트는 9,900원이에요." },
-];
-
-function Bubble({ who, text, first }: { who: "나" | "상대"; text: string; first?: boolean }) {
+function Bubble({ who, text, first, marked }: { who: Who; text: string; first?: boolean; marked?: boolean }) {
   const mine = who === "나";
   return (
-    <p
-      className={cn(
-        "w-fit max-w-[80%] rounded-lg px-3 py-2 text-[15px] leading-6",
-        mine ? "self-end bg-bubble-me" : "self-start bg-bubble-partner",
-        first && (mine ? "rounded-tr-sm" : "rounded-tl-sm"),
-      )}
-    >
+    <p className={cn(
+      "relative w-fit rounded-lg px-3 py-2 text-[15px] leading-6",
+      mine ? "bg-bubble-me" : "bg-bubble-partner",
+      first && (mine ? "rounded-tr-sm" : "rounded-tl-sm"),
+    )}>
       {text}
+      {marked && <PenUnderline />}
     </p>
   );
 }
 
-function Who({ who }: { who: "나" | "상대" }) {
-  const mine = who === "나";
+function Note({ children, flip }: { children: React.ReactNode; flip?: boolean }) {
   return (
-    <span className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", mine ? "self-end" : "self-start")}>
-      <span className={cn("size-1.5 rounded-full", mine ? "bg-series-me" : "bg-series-partner")} aria-hidden />
-      {who}
+    <span className={cn("flex items-center gap-1 font-serif text-[15px] leading-snug text-primary", flip && "flex-row-reverse text-right")}>
+      <PenArrow flip={flip} />
+      <span>{children}</span>
     </span>
   );
 }
 
-function Preview() {
-  return (
-    <figure className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-border shadow-[0_8px_24px_-12px_oklch(0.25_0.012_50/18%)]">
-      <figcaption className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>리포트 예시</span>
-        <span>가상의 대화예요</span>
-      </figcaption>
+const CHAT: { who: Who; text: string; note?: string }[] = [
+  { who: "상대", text: "오늘도 하루 종일 연락 없었네", note: "확인을 구하는 말" },
+  { who: "상대", text: "나만 기다리는 것 같아" },
+  { who: "나", text: "일이 많았어 미안" },
+  { who: "나", text: "나중에 얘기하자", note: "대화를 미룸" },
+];
 
-      <div className="flex flex-col gap-1">
-        {SAMPLE_CHAT.map((m, i) => {
-          const first = i === 0 || SAMPLE_CHAT[i - 1].who !== m.who;
+function AnnotatedChat() {
+  return (
+    <figure className="flex flex-col gap-5 rounded-2xl bg-muted/70 p-5 sm:p-6">
+      <figcaption className="flex justify-between text-xs text-muted-foreground">
+        <span>예시 · 지어낸 대화</span>
+        <span className="tabular-nums">3월 14일 밤</span>
+      </figcaption>
+      <div className="flex flex-col gap-1.5">
+        {CHAT.map((m, i) => {
+          const mine = m.who === "나";
+          const first = i === 0 || CHAT[i - 1].who !== m.who;
           return (
-            <div key={i} className={cn("flex flex-col gap-1", first && i > 0 && "mt-2")}>
-              {first && <Who who={m.who} />}
-              <Bubble who={m.who} text={m.text} first={first} />
+            <div key={i} className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start", first && i > 0 && "mt-3")}>
+              {first && (
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className={cn("size-1.5 rounded-full", mine ? "bg-series-me" : "bg-series-partner")} aria-hidden />
+                  {m.who}
+                </span>
+              )}
+              <div className={cn("flex max-w-full items-center gap-2", mine && "flex-row-reverse")}>
+                <Bubble who={m.who} text={m.text} first={first} marked={!!m.note} />
+                {m.note && <Note flip={mine}>{m.note}</Note>}
+              </div>
             </div>
           );
         })}
       </div>
-
-      <div className="flex flex-col gap-2 border-t border-border pt-4">
-        <span className="text-xs text-muted-foreground">이렇게 읽어요</span>
-        <p className="text-[15px] leading-7">
-          상대가 마음을 확인하려 할수록, 나는 부담을 느껴 한 걸음 물러났어요. 둘 다 관계를 지키려던 방식이 서로를 더 멀어지게 했어요.
-        </p>
-      </div>
-
-      <div className="border-t border-border pt-4">
-        <AttachmentMap compact me={{ anxiety: 0.36, avoidance: 0.71 }} partner={{ anxiety: 0.79, avoidance: 0.3 }} />
-      </div>
+      <p className="border-t border-foreground/10 pt-4 font-serif text-[15px] leading-7 text-primary">
+        3월부터 같은 장면이 <span className="relative mx-2 inline-block">11번<PenCircle /></span> 반복됐어요
+      </p>
     </figure>
   );
 }
 
-function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
+/** 숫자에 펜으로 두른 동그라미 */
+function PenCircle() {
   return (
-    <section id={id} className="flex scroll-mt-6 flex-col gap-4">
-      <h2 className="text-xl font-medium leading-snug">{title}</h2>
-      {children}
-    </section>
+    <svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden
+      className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 h-[calc(100%+12px)] w-[calc(100%+16px)] overflow-visible">
+      <path d="M8 18 C 6 8, 24 3, 40 4 C 56 5, 60 16, 50 23 C 40 29, 14 28, 7 21 C 4 17, 9 10, 16 8"
+        fill="none" stroke="var(--primary)" strokeWidth={1.3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }
 
-const startButton = buttonVariants({ size: "lg", className: "h-12 w-full rounded-full text-base" });
+const LOOP = ["연락이 뜸해짐", "상대가 마음을 확인하려 함", "내가 대화를 미룸", "서운함이 쌓임"];
+
+/** 노트 한 장: 왼쪽 여백에 번호와 제목, 오른쪽에 내용 */
+function NoteRow({ n, title, lead, children }: { n: number; title: string; lead: string; children?: React.ReactNode }) {
+  return (
+    <li className="grid gap-4 border-t border-border py-8 md:grid-cols-[200px_1fr] md:gap-10">
+      <div className="flex items-baseline gap-3 md:flex-col md:gap-1">
+        <span className="font-serif text-lg tabular-nums text-muted-foreground">{n}</span>
+        <h3 className="font-serif text-xl leading-snug">{title}</h3>
+      </div>
+      <div className="flex flex-col gap-5">
+        <p className="text-base leading-7 text-secondary-foreground">{lead}</p>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+const startButton = buttonVariants({ size: "lg", className: "h-12 rounded-full px-7 text-base" });
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-16">
-      <header className="flex items-center justify-between py-4">
-        <span className="text-base font-medium">다시, 우리</span>
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 pb-16 md:px-8">
+      <header className="flex items-center justify-between py-5">
+        <span className="font-serif text-lg">다시, 우리</span>
         <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
           시작하기
         </Link>
       </header>
 
-      <main className="flex flex-col gap-14">
+      <main className="flex flex-col">
         {deleted && (
-          <p role="status" className="rounded-xl bg-secondary px-4 py-3 text-sm">분석 결과를 지웠어요.</p>
+          <p role="status" className="mb-6 w-fit rounded-lg bg-secondary px-4 py-3 text-sm">분석 결과를 지웠어요.</p>
         )}
 
-        {/* 첫 화면 */}
-        <div className="flex flex-col gap-8 pt-6">
-          <div className="flex flex-col gap-4">
-            <h1 className="text-[28px] font-medium leading-[1.35] tracking-tight">
-              다시 연락해도 될까
+        {/* 첫 화면: 왼쪽 글, 오른쪽 밑줄 그은 대화 (모바일은 위아래) */}
+        <section className="grid items-center gap-10 pb-16 pt-6 md:min-h-[min(calc(100dvh-72px),720px)] md:grid-cols-[1fr_1.05fr] md:gap-14 md:py-12">
+          <div className="flex flex-col gap-6">
+            <h1 className="font-serif text-[34px] leading-[1.3] md:text-5xl md:leading-[1.25]">
+              그때 그 대화,
               <br />
-              대화가 먼저 답해 줘요
+              다시 읽어 볼까요
             </h1>
-            <p className="text-base leading-7 text-secondary-foreground">
-              헤어진 뒤의 카톡 대화로 둘이 왜 엇갈렸는지, 지금 다가가도 괜찮은지, 첫마디는 어떻게 꺼낼지 같이 정리해 드려요.
+            <p className="max-w-[26rem] text-base leading-7 text-secondary-foreground md:text-lg md:leading-8">
+              헤어진 뒤 남은 카톡을 올리면, 둘이 자꾸 같은 자리에서 멈췄던 순간을 찾아 밑줄을 긋고 이유를 적어 드려요.
             </p>
-          </div>
-          <div className="flex flex-col items-center gap-3">
-            <Link href="/analyze" className={startButton}>내 대화로 시작하기</Link>
-            <a href="#how" className="flex items-center gap-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-              어떻게 진행되는지 보기
-              <ArrowDown className="size-4" strokeWidth={1.5} aria-hidden />
-            </a>
-          </div>
-          <Preview />
-        </div>
-
-        <Section title="이런 생각이 계속 맴돈다면">
-          <div className="flex flex-col gap-2">
-            {WORRIES.map((w, i) => (
-              <p
-                key={w}
-                className={cn(
-                  "w-fit max-w-[85%] rounded-lg bg-muted px-3 py-2 text-[15px] leading-6",
-                  i === 0 && "rounded-tl-sm",
-                )}
-              >
-                {w}
-              </p>
-            ))}
-          </div>
-          <p className="text-[15px] leading-7 text-secondary-foreground">
-            혼자 곱씹으면 내 탓 아니면 상대 탓으로 끝나기 쉬워요. 실제로 주고받은 대화를 처음부터 끝까지 다시 읽으면, 둘이 어디서 엇갈렸는지가 보여요.
-          </p>
-        </Section>
-
-        <Section title="리포트에 담기는 것">
-          <div className="flex flex-col rounded-xl bg-card ring-1 ring-border">
-            <div className="flex flex-col gap-3 p-5">
-              <div className="flex items-baseline justify-between">
-                <span className="font-medium">요약</span>
-                <span className="text-sm text-muted-foreground">무료</span>
-              </div>
-              <ul className="flex flex-col gap-2 text-[15px] leading-6 text-secondary-foreground">
-                {FREE.map((t) => <Item key={t}>{t}</Item>)}
-              </ul>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/analyze" className={startButton}>내 대화 올리기</Link>
+              <a href="#notes" className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
+                무엇이 적히는지 보기
+              </a>
             </div>
-            <div className="flex flex-col gap-3 border-t border-border p-5">
-              <div className="flex items-baseline justify-between">
-                <span className="font-medium">상세 리포트</span>
-                <span className="text-sm tabular-nums text-muted-foreground">9,900원</span>
+          </div>
+          <AnnotatedChat />
+        </section>
+
+        {/* 노트에 적히는 것 */}
+        <section id="notes" className="scroll-mt-6">
+          <h2 className="pb-6 font-serif text-2xl md:text-3xl">노트에는 이런 게 적혀요</h2>
+          <ol>
+            <NoteRow n={1} title="두 사람의 자리" lead="버림받을까 걱정하는 마음(불안)과 가까워지면 불편한 마음(회피), 두 축 위에서 각자 어디쯤 서 있는지 짚어요.">
+              <div className="max-w-[340px]">
+                <AttachmentMap compact me={{ anxiety: 0.36, avoidance: 0.71 }} partner={{ anxiety: 0.79, avoidance: 0.3 }} />
               </div>
-              <ul className="flex flex-col gap-2 text-[15px] leading-6 text-secondary-foreground">
-                {PAID.map((t) => <Item key={t}>{t}</Item>)}
-              </ul>
-              <div className="mt-2 flex flex-col gap-1 rounded-lg bg-muted/60 p-4">
-                <span className="text-xs text-muted-foreground">첫 메시지 초안 예시</span>
-                <p className="mt-1 w-fit max-w-[90%] self-end rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[15px] leading-6">
-                  잘 지내? 지난번엔 내가 대화를 자꾸 미뤘던 것 같아. 그 얘기 한번 제대로 듣고 싶어서 연락했어.
+            </NoteRow>
+            <NoteRow n={2} title="반복된 고리" lead="싸움의 주제는 매번 달라도 흐름은 비슷해요. 대화 전체에서 되풀이된 순서를 찾아요.">
+              <ol className="flex flex-col gap-2">
+                {LOOP.map((s, i) => (
+                  <li key={s} className="flex items-center gap-3 text-[15px]">
+                    <span className="w-4 text-right font-serif tabular-nums text-muted-foreground">{i + 1}</span>
+                    <span className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">{s}</span>
+                  </li>
+                ))}
+                <li className="pl-7 font-serif text-[15px] text-primary">그리고 다시 1번으로</li>
+              </ol>
+            </NoteRow>
+            <NoteRow n={3} title="다음 걸음" lead="지금 연락해도 괜찮은지, 괜찮다면 언제 어떤 말로 시작할지. 상대의 성향에 맞춰 첫 메시지 초안까지 적어요.">
+              <div className="flex flex-col items-end gap-1 sm:max-w-md">
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="size-1.5 rounded-full bg-series-me" aria-hidden />첫 메시지 초안
+                </span>
+                <p className="rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[15px] leading-6">
+                  잘 지내? 지난번엔 내가 얘기를 자꾸 미뤘던 것 같아. 그때 하고 싶었던 말, 이제라도 듣고 싶어.
                 </p>
               </div>
-            </div>
-          </div>
-          <p className="text-sm leading-6 text-muted-foreground">
-            다시 만날 수 있다고 약속하지는 않아요. 대신 지금 할 수 있는 가장 좋은 걸음을 솔직하게 알려 드려요.
+            </NoteRow>
+          </ol>
+          <p className="border-t border-border pt-6 text-[15px] leading-7 text-muted-foreground md:pl-[240px]">
+            요약은 무료로 먼저 보고, 노트 전체는 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
           </p>
-        </Section>
+        </section>
 
-        <Section title="이렇게 진행돼요" id="how">
-          <ol className="flex flex-col">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-card text-sm tabular-nums ring-1 ring-border">
-                    {i + 1}
-                  </span>
-                  {i < STEPS.length - 1 && <span className="w-px flex-1 bg-border" aria-hidden />}
-                </div>
-                <div className={cn("flex flex-col gap-1 pt-0.5", i < STEPS.length - 1 && "pb-6")}>
-                  <span className="font-medium">{s.title}</span>
-                  <span className="text-[15px] leading-6 text-muted-foreground">{s.desc}</span>
-                </div>
+        {/* 개인정보 원칙 3줄 */}
+        <section className="mt-20 grid gap-4 border-t border-border pt-8 md:grid-cols-[200px_1fr] md:gap-10">
+          <h2 className="font-serif text-xl">대화는 이렇게 다뤄요</h2>
+          <ul className="flex flex-col gap-4">
+            {PRIVACY_POINTS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex gap-3 text-[15px] leading-7 text-secondary-foreground">
+                <Icon className="mt-1.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+                <span>{text}</span>
               </li>
             ))}
-          </ol>
-        </Section>
+          </ul>
+        </section>
 
-        <Section title="대화는 이렇게 지켜요">
-          <PrivacyPoints />
-        </Section>
+        {/* 마무리 */}
+        <section className="mt-20 flex flex-col items-start gap-5 rounded-2xl bg-muted/70 p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="flex flex-col gap-2">
+            <p className="font-serif text-2xl leading-snug">준비물은 카톡 대화 파일 하나예요</p>
+            <p className="text-[15px] leading-6 text-muted-foreground">
+              대화방 설정에서 대화 내보내기 후 여기에 올리면 돼요. 2분쯤 걸려요.
+            </p>
+          </div>
+          <Link href="/analyze" className={cn(startButton, "shrink-0")}>내 대화 올리기</Link>
+        </section>
 
-        <div className="flex flex-col gap-4">
-          <Link href="/analyze" className={startButton}>내 대화로 시작하기</Link>
-          <p className="text-center text-sm leading-6 text-muted-foreground">
-            이 서비스는 진단이나 상담을 대신하지 않아요. 결과는 대화에서 보이는 경향을 정리한 거예요.
-          </p>
-        </div>
+        <p className="mt-8 text-sm leading-6 text-muted-foreground">
+          진단이나 상담을 대신하지 않아요. 주고받은 대화에서 보이는 경향을 정리한 거라, 대화 밖의 사정은 담기지 않아요.
+        </p>
       </main>
     </div>
-  );
-}
-
-function Item({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex gap-2.5">
-      <span className="mt-[11px] size-1 shrink-0 rounded-full bg-foreground/40" aria-hidden />
-      <span>{children}</span>
-    </li>
   );
 }
