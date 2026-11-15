@@ -5,9 +5,9 @@
  */
 export const OPERATOR = {
   /** 판매자 이름. 개인이면 본인 이름, 사업자등록 후에는 상호 (필수) */
-  name: null as string | null,
+  name: "김규민" as string | null,
   /** 문의·환불·개인정보 요청을 받을 이메일 (필수) */
-  email: null as string | null,
+  email: "kally.intech@gmail.com" as string | null,
   /** 주소 (필수: 전자상거래법상 판매자 정보) */
   address: null as string | null,
   /** 전화번호 (선택) */

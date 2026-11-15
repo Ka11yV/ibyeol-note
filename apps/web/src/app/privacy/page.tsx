@@ -155,7 +155,7 @@ export default function PrivacyPage() {
             ],
             [
               <A key="s" href="https://supabase.com/privacy">Supabase, Inc.</A>,
-              "[확인 필요: 데이터베이스 지역]",
+              "인도 (뭄바이 리전)",
               "데이터베이스 보관. 위 2항의 분석 결과·주문·이용 단계 기록",
               "위 2항의 보관 기간",
             ],
