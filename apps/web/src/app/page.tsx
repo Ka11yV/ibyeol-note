@@ -96,9 +96,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col overflow-x-clip px-5 md:px-8">
       <header className="flex items-center justify-between py-5">
         <span className="font-serif text-lg">이별노트</span>
-        <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-          시작하기
-        </Link>
+        <nav className="flex items-center gap-5 text-sm text-muted-foreground">
+          <Link href="/guide/no-contact" className="transition-colors hover:text-foreground">노컨택 가이드</Link>
+          <Link href="/analyze" className="transition-colors hover:text-foreground">시작하기</Link>
+        </nav>
       </header>
 
       <main className="flex flex-col">
