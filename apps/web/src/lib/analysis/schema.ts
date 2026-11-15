@@ -113,6 +113,15 @@ export const Summary = z.object({
   teaser: z.string(),
 });
 
+const Dimensions = z.object({
+  anxiety: Score01.describe("ECR 애착 불안: 버림받음 걱정, 확인·안심 욕구"),
+  avoidance: Score01.describe("ECR 애착 회피: 친밀함·의존에 대한 불편, 거리두기"),
+});
+
+/** 무료 요약 (작은 모델, 결제 전): 요약 + 두 사람의 애착 두 축 */
+export const SummaryOutputLLM = Summary.extend({ dimensions: z.object({ me: Dimensions, partner: Dimensions }) });
+export type SummaryOutputLLMT = z.infer<typeof SummaryOutputLLM>;
+
 /** 부분 수정 응답 */
 export const RepairOutput = z.object({ fixes: z.array(z.object({ id: z.string(), text: z.string() })) });
 
@@ -139,6 +148,9 @@ export type ReportT = StoredReportBase & {
   mode?: "reunite" | "default";
 };
 export type SummaryT = z.infer<typeof Summary>;
+type DimsT = z.infer<typeof Dimensions>;
+/** DB에 저장하는 요약. 결제 전 화면에 쓸 두 축과 분석 방향을 함께 둔다 (예전 결과에는 없음) */
+export type StoredSummaryT = SummaryT & { dimensions?: { me: DimsT; partner: DimsT }; mode?: "reunite" | "default" };
 export interface AnalysisOutputT { summary: SummaryT; report: ReportT }
 
 // ───────── 서버 입력 ─────────

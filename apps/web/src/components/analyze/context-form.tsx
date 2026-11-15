@@ -8,6 +8,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { resultPath, saveRecent } from "@/lib/recent";
+import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
+import { savePendingPayload } from "@/lib/pending-payload";
 import type { SelectedResult } from "@/workers/protocol";
 
 type Status = "breakup" | "dating";
@@ -45,26 +47,48 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
   const [goal, setGoal] = useState<Goal | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { resume } = useLocalAnalysis();
 
   async function submit() {
     if (!status) return;
     setSending(true);
     setError(null);
+    const payload = {
+      stats: selected.stats,
+      segments: selected.segments,
+      clientSafetyFlag: selected.safetyFlag,
+      userContext: {
+        status,
+        // 사용자가 직접 쓴 글에도 이름·연락처가 있을 수 있어 같은 규칙으로 가린다
+        ...(reason.trim() ? { breakupReason: maskText(reason.trim(), participantNames).slice(0, 300) } : {}),
+        ...(goal ? { goal } : {}),
+      },
+    };
+
+    // 결제는 끝났는데 이 기기에 대화가 없어 다시 올린 경우: 바로 상세 분석을 시작한다
+    if (resume) {
+      try {
+        const res = await fetch(`/api/analyses/${resume.id}/report?t=${encodeURIComponent(resume.token)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+        });
+        if (res.status === 202 || res.status === 409) {
+          localAnalysis.setResume(null);
+          router.push(resultPath(resume.id, resume.token));
+          return;
+        }
+        throw new Error(String(res.status));
+      } catch {
+        setError("상세 분석을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        setSending(false);
+        return;
+      }
+    }
+
     try {
       const res = await fetch("/api/analyses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          stats: selected.stats,
-          segments: selected.segments,
-          clientSafetyFlag: selected.safetyFlag,
-          userContext: {
-            status,
-            // 사용자가 직접 쓴 글에도 이름·연락처가 있을 수 있어 같은 규칙으로 가린다
-            ...(reason.trim() ? { breakupReason: maskText(reason.trim(), participantNames).slice(0, 300) } : {}),
-            ...(goal ? { goal } : {}),
-          },
-        }),
+        body: JSON.stringify(payload),
       });
       if (res.status === 429) {
         const { reason } = (await res.json().catch(() => ({}))) as { reason?: string };
@@ -77,6 +101,8 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
       if (!res.ok) throw new Error(String(res.status));
       const { id, token } = (await res.json()) as { id: string; token: string };
       saveRecent({ id, token, createdAt: new Date().toISOString() });
+      // 상세 분석은 결제 후에 하므로, 그때 보낼 가린 대화를 이 기기에만 24시간 보관한다
+      savePendingPayload(id, payload);
       router.push(resultPath(id, token));
     } catch {
       setError("분석을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -132,7 +158,7 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
 
       <Button size="lg" className="h-12 rounded-full text-base" disabled={!status || sending} onClick={submit}>
         {sending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
-        {sending ? "보내는 중" : "AI 분석 시작"}
+        {sending ? "보내는 중" : resume ? "상세 분석 시작" : "분석 시작"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         위 통계와, 이름·연락처를 가린 일부 대화만 보내요. 원문은 보내지 않아요.

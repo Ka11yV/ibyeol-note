@@ -42,8 +42,10 @@ export function Paywall({ id, token, teaser, reuniteMode = false }: { id: string
         >
           상세 리포트 보기
         </Link>
-        <p className="text-center text-sm text-muted-foreground">
-          리포트는 이미 만들어져 있어서 결제 후 바로 볼 수 있어요.
+        <p className="text-center text-sm leading-6 text-muted-foreground">
+          결제가 확인되면 바로 상세 분석을 시작해요. 1~2분이면 노트가 완성돼요.
+          <br />
+          분석에 쓸 가린 대화는 결제할 때까지 이 기기에만 24시간 보관돼요.
         </p>
       </div>
     </section>

@@ -1,11 +1,11 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { AnalyzeRequestSchema } from "@/lib/analysis/schema";
 import { clientIp } from "@/lib/analysis/rate-limit-policy";
-import { createAnalysis, runAnalysis } from "@/lib/server/analyses";
+import { createAnalysis, runSummary } from "@/lib/server/analyses";
 import { checkRateLimit, hashIp } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
-// AI 분석은 수십 초~수 분 걸릴 수 있다. after()로 응답 후 계속 처리 (Vercel 함수 최대 시간)
+// 무료 요약은 몇 초면 끝나지만, after()로 응답 후 처리한다
 export const maxDuration = 300;
 
 const MAX_BODY_BYTES = 1_000_000;
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
     const { id, token } = await createAnalysis(parsed.data, ipHash);
-    after(() => runAnalysis(id, parsed.data));
+    after(() => runSummary(id, parsed.data));   // 결제 전에는 무료 요약만 (상세 분석은 결제 후 /report)
     return NextResponse.json({ id, token }, { status: 202 });
   } catch (e) {
     console.error("[api/analyses] create failed", { name: (e as Error)?.name, message: (e as Error)?.message });

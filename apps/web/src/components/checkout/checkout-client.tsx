@@ -163,7 +163,7 @@ export function CheckoutClient({ id, token, config, countryCode }: {
         결제하고 리포트 보기
       </Button>
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        결제는 Paddle 이 처리해요(판매자: Paddle). 리포트는 이미 만들어져 있어서 결제가 확인되면 바로 열려요.
+        결제는 Paddle 이 처리해요(판매자: Paddle). 결제가 확인되면 바로 상세 분석을 시작해서 1~2분 안에 리포트가 완성돼요.
         {config.environment === "sandbox" && <><br />테스트 환경이에요. 실제로 청구되지 않아요.</>}
       </p>
       <Link href={resultPath(id, token)} className="text-center text-sm text-muted-foreground underline underline-offset-4">결과로 돌아가기</Link>

@@ -19,11 +19,13 @@ export interface LocalState {
   me: string | null;
   selected: SelectedResult | null;
   error: string | null;
+  /** 결제는 됐는데 이 기기에 대화가 없어 다시 올리는 중이면, 이어 붙일 분석 */
+  resume: { id: string; token: string } | null;
 }
 
 const initial: LocalState = {
   consented: false, id: null, status: "idle", progress: null, fileName: null,
-  parsed: null, me: null, selected: null, error: null,
+  parsed: null, me: null, selected: null, error: null, resume: null,
 };
 
 let state: LocalState = initial;
@@ -55,6 +57,8 @@ export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 export const localAnalysis = {
   setConsent(consented: boolean) { set({ consented }); },
 
+  setResume(resume: { id: string; token: string } | null) { set({ resume }); },
+
   parseFile(file: File) {
     if (file.size > MAX_FILE_BYTES) {
       set({ status: "error", error: "파일이 너무 커요. 카톡에서 '텍스트만'으로 내보내 주세요." });
@@ -76,7 +80,7 @@ export const localAnalysis = {
   reset() {
     worker?.terminate();
     worker = null;
-    set({ ...initial, consented: state.consented });
+    set({ ...initial, consented: state.consented, resume: state.resume });
   },
 };
 

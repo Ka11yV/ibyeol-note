@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileText, Mail } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { PrivacyPoints } from "@/components/analyze/privacy-points";
@@ -16,7 +16,14 @@ type Method = "upload" | "email";
 
 export default function AnalyzePage() {
   const router = useRouter();
-  const { consented } = useLocalAnalysis();
+  const { consented, resume } = useLocalAnalysis();
+
+  // /analyze?resume={id}&t={token}: 결제 후 이 기기에 대화가 없어 파일을 다시 올리는 경우
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("resume"), t = q.get("t");
+    if (id && t) localAnalysis.setResume({ id, token: t });
+  }, []);
   const [method, setMethod] = useState<Method>("upload");
   const [agree, setAgree] = useState(consented);
 
@@ -31,6 +38,12 @@ export default function AnalyzePage() {
         <h1 className="font-serif text-[28px] leading-snug">대화를 어떻게 가져올까요?</h1>
         <p className="text-sm text-muted-foreground">편한 방법을 골라 주세요.</p>
       </div>
+
+      {resume && (
+        <p role="status" className="rounded-xl bg-muted/70 p-4 text-[15px] leading-7">
+          결제는 완료됐어요. 이 기기에 대화가 남아 있지 않아서, 같은 대화 파일을 한 번 더 올려 주시면 바로 상세 분석을 시작할게요.
+        </p>
+      )}
 
       <div role="radiogroup" aria-label="가져오는 방법" className="flex flex-col gap-3">
         {options.map(({ key, icon: Icon, title, desc, disabled }) => (
