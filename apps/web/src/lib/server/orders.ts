@@ -39,7 +39,7 @@ export type ApplyResult = "paid" | "already_paid" | "order_not_found";
 export async function applyPayment(d: Extract<GrobleDecision, { action: "mark_paid" }>): Promise<ApplyResult> {
   const { data: order, error } = await db()
     .from("orders")
-    .select("id, analysis_id, status")
+    .select("id, analysis_id, tarot_reading_id, status")
     .eq("id", d.orderId)
     .maybeSingle();
   if (error) throw new Error(`order select failed: ${error.code}`);
@@ -54,6 +54,11 @@ export async function applyPayment(d: Extract<GrobleDecision, { action: "mark_pa
       .eq("id", order.analysis_id)
       .neq("token_hash", DELETED);   // 이미 삭제한 분석은 다시 열지 않는다
     if (aErr) throw new Error(`analysis update failed: ${aErr.code}`);
+  }
+
+  if (order.tarot_reading_id) {
+    const { error: tErr } = await db().from("tarot_readings").update({ is_paid: true }).eq("id", order.tarot_reading_id);
+    if (tErr) throw new Error(`tarot update failed: ${tErr.code}`);
   }
 
   const { error: oErr } = await db()
@@ -79,7 +84,7 @@ export type RefundResult = "relocked" | "partial_recorded" | "order_not_found" |
 export async function applyRefund(d: Extract<GrobleDecision, { action: "refund" }>): Promise<RefundResult> {
   const { data: order, error } = await db()
     .from("orders")
-    .select("id, analysis_id, status")
+    .select("id, analysis_id, tarot_reading_id, status")
     .eq("provider_payment_id", d.merchantUid)
     .maybeSingle();
   if (error) throw new Error(`order select failed: ${error.code}`);
@@ -93,5 +98,25 @@ export async function applyRefund(d: Extract<GrobleDecision, { action: "refund" 
     const { error: aErr } = await db().from("analyses").update({ is_paid: false }).eq("id", order.analysis_id);
     if (aErr) throw new Error(`analysis update failed: ${aErr.code}`);
   }
+  if (order.tarot_reading_id) {
+    const { error: tErr } = await db().from("tarot_readings").update({ is_paid: false }).eq("id", order.tarot_reading_id);
+    if (tErr) throw new Error(`tarot update failed: ${tErr.code}`);
+  }
   return "relocked";
+}
+
+export type CreateTarotOrderResult = { ok: true; orderId: string } | { ok: false; error: "not_found" | "already_paid" };
+
+/** 타로 깊은 풀이 주문 */
+export async function createTarotOrder(readingId: string, token: string | null): Promise<CreateTarotOrderResult> {
+  const { getTarot } = await import("./tarot");
+  const view = await getTarot(readingId, token);
+  if (!view) return { ok: false, error: "not_found" };
+  if (view.isPaid) return { ok: false, error: "already_paid" };
+  const expected = Number(process.env.TAROT_PRICE_KRW);
+  const { data, error } = await db().from("orders")
+    .insert({ tarot_reading_id: readingId, amount: Number.isSafeInteger(expected) && expected > 0 ? expected : 2900, currency: "KRW" })
+    .select("id").single();
+  if (error || !data) throw new Error(`tarot order insert failed: ${error?.code ?? "unknown"}`);
+  return { ok: true, orderId: data.id as string };
 }

@@ -7,7 +7,8 @@
 const KEY = "reconnect:checkout";
 const TTL_MS = 6 * 3600_000;
 
-export interface PendingCheckout { id: string; token: string; orderId: string }
+/** kind: 무엇을 결제했는지 (상세 리포트 / 타로 깊은 풀이). 예전 기록에는 없어서 report로 본다 */
+export interface PendingCheckout { id: string; token: string; orderId: string; kind?: "report" | "tarot" }
 
 export function savePendingCheckout(p: PendingCheckout) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...p, expiresAt: Date.now() + TTL_MS })); } catch { /* 저장소 차단 */ }
@@ -17,7 +18,7 @@ export function loadPendingCheckout(): PendingCheckout | null {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as (PendingCheckout & { expiresAt: number }) | null;
     if (!v || v.expiresAt < Date.now()) return null;
-    return { id: v.id, token: v.token, orderId: v.orderId };
+    return { id: v.id, token: v.token, orderId: v.orderId, kind: v.kind ?? "report" };
   } catch {
     return null;
   }

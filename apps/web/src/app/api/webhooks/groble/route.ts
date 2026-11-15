@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decideGrobleEvent, readGrobleContentId, readGrobleWebhookSecret, verifyGrobleSignature } from "@/lib/payments/groble";
+import { decideGrobleEvent, readGrobleContentIds, readGrobleWebhookSecret, verifyGrobleSignature } from "@/lib/payments/groble";
 import { applyPayment, applyRefund } from "@/lib/server/orders";
 
 export const runtime = "nodejs";
@@ -13,10 +13,10 @@ const MAX_BODY_BYTES = 256_000;
  * 본문에는 구매자 이름·이메일·전화번호가 있다 → 로그에는 이벤트 ID·종류·판정만 남긴다.
  */
 export async function POST(request: NextRequest) {
-  let secret: string, contentId: string;
+  let secret: string, contentIds: string[];
   try {
     secret = readGrobleWebhookSecret();
-    contentId = readGrobleContentId();
+    contentIds = readGrobleContentIds();
   } catch (e) {
     console.error("[groble-webhook] 설정 누락", { message: (e as Error).message });
     return NextResponse.json({ error: "not_configured" }, { status: 500 });   // 설정을 고치면 재전송으로 반영된다
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   }
   const meta = { eventId: String(body.id ?? ""), type: String(body.type ?? "") };
 
-  const decision = decideGrobleEvent(body, contentId);
+  const decision = decideGrobleEvent(body, contentIds);
   try {
     if (decision.action === "mark_paid") {
       const result = await applyPayment(decision);

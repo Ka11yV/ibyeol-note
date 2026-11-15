@@ -1,0 +1,111 @@
+import "server-only";
+import { randomInt } from "node:crypto";
+import { detectSelfHarm } from "@reconnect/analyzer";
+import { AnalysisFailedError, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
+import { createOpenAICaller } from "../analysis/openai-client";
+import { generateTarotDeep } from "../tarot/deep";
+import { DrawnCardsSchema, type DrawnCard, type TarotCreate, type TarotDeepT, type TarotKind, type TarotSituation } from "../tarot/spread";
+import { db } from "./supabase";
+import { isUuid, newAccessToken, verifyToken } from "./token";
+
+/**
+ * 타로: 카드는 서버가 뽑는다(다시 뽑아 원하는 카드를 고르지 못하게). 무료로 카드와 뜻, 결제하면 깊은 풀이.
+ * 직접 쓴 질문은 깊은 풀이를 만든 즉시 지운다.
+ */
+export const TAROT_PER_IP_PER_DAY = 10;
+const GENERATING_STUCK_MS = 5 * 60_000;
+
+/** 22장에서 겹치지 않게 3장, 각 장은 1/3 확률로 역방향 */
+export function drawCards(rand: (max: number) => number = randomInt): DrawnCard[] {
+  const deck = Array.from({ length: 22 }, (_, i) => i);
+  const out: DrawnCard[] = [];
+  for (let i = 0; i < 3; i++) {
+    const [n] = deck.splice(rand(deck.length), 1);
+    out.push({ n, reversed: rand(3) === 0 });
+  }
+  return out;
+}
+
+export interface TarotView {
+  id: string; kind: TarotKind; situation: TarotSituation; cards: DrawnCard[];
+  isPaid: boolean; status: "drawn" | "generating" | "ready" | "failed"; deep: TarotDeepT | null; safetyFlag: boolean; hasQuestion: boolean;
+}
+
+interface Row {
+  id: string; token_hash: string; kind: TarotKind; situation: TarotSituation; question: string | null; cards: unknown;
+  is_paid: boolean; status: TarotView["status"]; generating_since: string | null; ai_reading: TarotDeepT | null; safety_flag: boolean;
+}
+
+async function load(id: string, token: string | null): Promise<Row | null> {
+  if (!isUuid(id)) return null;
+  const { data } = await db().from("tarot_readings")
+    .select("id, token_hash, kind, situation, question, cards, is_paid, status, generating_since, ai_reading, safety_flag")
+    .eq("id", id).gt("expires_at", new Date().toISOString()).maybeSingle();
+  if (!data || !verifyToken(token, data.token_hash)) return null;
+  return data as Row;
+}
+
+const toView = (r: Row): TarotView => ({
+  id: r.id, kind: r.kind, situation: r.situation, cards: DrawnCardsSchema.parse(r.cards),
+  isPaid: r.is_paid, status: r.status, deep: r.is_paid ? r.ai_reading : null, safetyFlag: r.safety_flag,
+  hasQuestion: !!r.question,
+});
+
+export async function getTarot(id: string, token: string | null): Promise<TarotView | null> {
+  const r = await load(id, token);
+  return r ? toView(r) : null;
+}
+
+export type CreateTarotResult = { ok: true; id: string; token: string } | { ok: false; error: "rate_limited" };
+
+export async function createTarot(req: TarotCreate, ipHash: string): Promise<CreateTarotResult> {
+  const { count, error: cErr } = await db().from("tarot_readings").select("id", { count: "exact", head: true })
+    .eq("client_ip_hash", ipHash).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
+  if (cErr || count === null) throw new Error(`tarot count failed: ${cErr?.code ?? "null_count"}`);
+  if (count >= TAROT_PER_IP_PER_DAY) return { ok: false, error: "rate_limited" };
+
+  const { token, hash } = newAccessToken();
+  const question = req.kind === "custom" ? req.question ?? null : null;
+  const { data, error } = await db().from("tarot_readings").insert({
+    token_hash: hash, kind: req.kind, situation: req.situation, question, cards: drawCards(),
+    safety_flag: req.clientSafetyFlag || (question ? detectSelfHarm([question]) : false), client_ip_hash: ipHash,
+  }).select("id").single();
+  if (error || !data) throw new Error(`tarot insert failed: ${error?.code ?? "unknown"}`);
+  return { ok: true, id: data.id as string, token };
+}
+
+export type DeepResult = { ok: true; view: TarotView } | { ok: false; error: "not_found" | "not_paid" | "busy" | "failed" };
+
+/** 결제된 뒤 깊은 풀이 만들기 (한 번만). 진행 중이 오래 멈춰 있으면 다시 잡는다 */
+export async function makeDeepReading(id: string, token: string | null): Promise<DeepResult> {
+  const r = await load(id, token);
+  if (!r) return { ok: false, error: "not_found" };
+  if (!r.is_paid) return { ok: false, error: "not_paid" };
+  if (r.status === "ready" && r.ai_reading) return { ok: true, view: toView(r) };
+
+  const stale = new Date(Date.now() - GENERATING_STUCK_MS).toISOString();
+  const { data: claimed, error } = await db().from("tarot_readings")
+    .update({ status: "generating", generating_since: new Date().toISOString() })
+    .eq("id", id).eq("is_paid", true)
+    .or(`status.in.(drawn,failed),and(status.eq.generating,generating_since.lt."${stale}")`)
+    .select("id");
+  if (error) throw new Error(`tarot claim failed: ${error.code}`);
+  if (!claimed?.length) return { ok: false, error: "busy" };
+
+  try {
+    const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
+    const { output, meta } = await generateTarotDeep(
+      { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards) },
+      createOpenAICaller(), model,
+    );
+    const { error: uErr } = await db().from("tarot_readings")
+      .update({ status: "ready", ai_reading: output, question: null }).eq("id", id);
+    if (uErr) throw new Error(`tarot save failed: ${uErr.code}`);
+    console.info("[tarot] deep ready", { id, attempts: meta.attempts, failures: meta.failures });
+    return { ok: true, view: { ...toView(r), status: "ready", deep: output, hasQuestion: false } };
+  } catch (e) {
+    await db().from("tarot_readings").update({ status: "failed" }).eq("id", id);
+    console.error("[tarot] deep failed", { id, reason: e instanceof AnalysisFailedError ? e.message : (e as Error)?.name });
+    return { ok: false, error: "failed" };
+  }
+}

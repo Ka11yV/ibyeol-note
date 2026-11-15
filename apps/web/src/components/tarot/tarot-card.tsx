@@ -31,18 +31,20 @@ export function TarotCard({ n, reversed = false, className, eager = false }: {
   );
 }
 
-/** 카드 뒷면 (뽑기 전) */
+/** 카드 뒷면 (뽑기 전): 따뜻한 종이색 바탕에 장미색 무늬. 겹쳐 펼쳐도 한 장씩 보이게 테두리를 진하게 */
 export function TarotBack({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 340" role="img" aria-label="타로 카드 뒷면" className={cn("block h-auto w-full", className)}>
-      <rect x="1" y="1" width="198" height="338" rx="12" fill="var(--primary)" />
-      <rect x="11" y="11" width="178" height="318" rx="6" fill="none" stroke="oklch(0.99 0.005 60 / 55%)" />
-      <g fill="none" stroke="oklch(0.99 0.005 60 / 70%)" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M100 120 L100 220 M50 170 L150 170 M65 135 L135 205 M135 135 L65 205" strokeOpacity="0.5" />
-        <circle cx="100" cy="170" r="30" />
-        <circle cx="100" cy="170" r="46" strokeDasharray="2 6" />
+      <rect x="1.5" y="1.5" width="197" height="337" rx="12" fill="oklch(0.965 0.022 72)" stroke="oklch(0.42 0.06 30 / 55%)" strokeWidth="2" />
+      <rect x="12" y="12" width="176" height="316" rx="6" fill="none" stroke="var(--primary)" strokeOpacity="0.55" strokeWidth="1.2" />
+      <rect x="18" y="18" width="164" height="304" rx="4" fill="none" stroke="var(--primary)" strokeOpacity="0.25" strokeWidth="1" />
+      <g fill="none" stroke="var(--primary)" strokeLinecap="round" strokeOpacity="0.7" strokeWidth="1.4">
+        <circle cx="100" cy="170" r="34" />
+        <circle cx="100" cy="170" r="50" strokeDasharray="2 6" />
+        <path d="M100 120 L100 220 M50 170 L150 170 M65 135 L135 205 M135 135 L65 205" strokeOpacity="0.35" />
+        <path d="M100 152 L104 166 L118 170 L104 174 L100 188 L96 174 L82 170 L96 166 Z" fill="var(--primary)" fillOpacity="0.5" />
+        <path d="M100 44 L100 64 M90 54 L110 54 M100 276 L100 296 M90 286 L110 286" strokeOpacity="0.5" />
       </g>
-      <text x="100" y="306" textAnchor="middle" fontFamily="var(--font-serif)" fontSize="15" fill="oklch(0.99 0.005 60 / 85%)">이별노트</text>
     </svg>
   );
 }

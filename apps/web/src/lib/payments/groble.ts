@@ -27,6 +27,18 @@ export function readGrobleContentId(env: Env = process.env): string {
   return env.GROBLE_CONTENT_ID?.trim() || readGrobleProductId(env);
 }
 
+/** 타로 깊은 풀이 상품 (설정하지 않으면 타로 결제는 '곧 열려요'로 보인다) */
+export function readGrobleTarotProductId(env: Env = process.env): string | null {
+  const id = env.GROBLE_TAROT_PRODUCT_ID?.trim();
+  return id && /^[A-Za-z0-9_-]{1,128}$/.test(id) ? id : null;
+}
+
+/** 웹훅에서 받아 줄 우리 상품 ID들 (상세 리포트 + 있으면 타로) */
+export function readGrobleContentIds(env: Env = process.env): string[] {
+  const tarot = env.GROBLE_TAROT_CONTENT_ID?.trim() || readGrobleTarotProductId(env);
+  return [readGrobleContentId(env), ...(tarot ? [tarot] : [])];
+}
+
 export function readGrobleWebhookSecret(env: Env = process.env): string {
   const s = env.GROBLE_WEBHOOK_SECRET?.trim();
   if (!s) throw new GrobleConfigError("GROBLE_WEBHOOK_SECRET 이 비어 있어요.");
@@ -102,13 +114,14 @@ export type GrobleDecision =
  * 받은 이벤트로 무엇을 할지. 우리 상품이 아니거나(다른 상품 판매), 테스트 발송(ref가 우리 형식이 아님) 등은 무시.
  * 무시도 2xx로 응답해야 그로블이 재전송하지 않는다.
  */
-export function decideGrobleEvent(body: unknown, contentId: string): GrobleDecision {
+export function decideGrobleEvent(body: unknown, contentIds: string | string[]): GrobleDecision {
+  const ours = new Set(Array.isArray(contentIds) ? contentIds : [contentIds]);
   const type = (body as { type?: unknown } | null)?.type;
   if (type === "payment.completed") {
     const p = Completed.safeParse(body);
     if (!p.success) return { action: "ignore", reason: "malformed" };
     const o = p.data.data.object;
-    if (o.content.id !== contentId) return { action: "ignore", reason: "other_content" };
+    if (!ours.has(o.content.id)) return { action: "ignore", reason: "other_content" };
     if (!o.sellerReference || !UUID.test(o.sellerReference)) return { action: "ignore", reason: "no_reference" };
     if (o.pricing.currency !== "KRW" || !Number.isSafeInteger(o.pricing.finalAmount) || o.pricing.finalAmount <= 0) {
       return { action: "ignore", reason: "amount" };
@@ -121,7 +134,7 @@ export function decideGrobleEvent(body: unknown, contentId: string): GrobleDecis
     const p = Refunded.safeParse(body);
     if (!p.success) return { action: "ignore", reason: "malformed" };
     const o = p.data.data.object;
-    if (o.content.id !== contentId) return { action: "ignore", reason: "other_content" };
+    if (!ours.has(o.content.id)) return { action: "ignore", reason: "other_content" };
     return { action: "refund", merchantUid: o.merchantUid, amount: o.refund.amount, partial: o.refund.partialRefund };
   }
   // payment.cancel_requested 는 '요청'일 뿐이라 상태를 바꾸지 않는다 (운영자가 그로블에서 처리)

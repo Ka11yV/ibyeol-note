@@ -8,7 +8,7 @@ export const ORDER_RETENTION_MS = 5 * 365 * 24 * 3600_000;
 
 export interface MaintenanceResult {
   stuckMarkedFailed: number; expiredAnalysesDeleted: number; oldOrdersDeleted: number;
-  inboxPayloadsWiped: number; inboxesDeleted: number;
+  inboxPayloadsWiped: number; inboxesDeleted: number; expiredTarotDeleted: number;
 }
 
 /**
@@ -18,6 +18,7 @@ export interface MaintenanceResult {
  *     이용 단계 기록(funnel_events)은 함께 지워지고, 주문(거래 기록)은 분석과의 연결만 끊긴다.
  *  3) 5년 지난 거래 기록 삭제
  *  4) 메일 보관함: 10분 넘게 안 가져간 암호문을 지우고, 만료된 지 하루 지난 주소 행을 지운다
+ *  5) 30일 지난 타로 기록 삭제 (주문은 연결만 끊긴다)
  * 로그에는 개수만 남긴다.
  */
 export async function runMaintenance(now = Date.now()): Promise<MaintenanceResult> {
@@ -52,7 +53,12 @@ export async function runMaintenance(now = Date.now()): Promise<MaintenanceResul
     .select("local_part");
   if (inboxes.error) throw new Error(`inbox delete failed: ${inboxes.error.code}`);
 
+  const tarot = await db().from("tarot_readings").delete().lt("expires_at", new Date(now).toISOString()).select("id");
+  // 표가 아직 없으면(마이그레이션 0008 전) 건너뛴다
+  if (tarot.error && tarot.error.code !== "PGRST205" && tarot.error.code !== "42P01") throw new Error(`tarot delete failed: ${tarot.error.code}`);
+
   return {
+    expiredTarotDeleted: tarot.data?.length ?? 0,
     inboxPayloadsWiped: wiped.data?.length ?? 0,
     inboxesDeleted: inboxes.data?.length ?? 0,
     stuckMarkedFailed: stuck.data?.length ?? 0,
