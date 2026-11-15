@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decideGrobleEvent, readGrobleContentIds, readGrobleWebhookSecret, verifyGrobleSignature } from "@/lib/payments/groble";
+import {
+  decideGrobleEvent, readGrobleContentId, readGrobleContentIds, readGrobleTarotProductId, readGrobleWebhookSecret, verifyGrobleSignature,
+} from "@/lib/payments/groble";
 import { applyPayment, applyRefund } from "@/lib/server/orders";
 
 export const runtime = "nodejs";
@@ -46,7 +48,9 @@ export async function POST(request: NextRequest) {
   const decision = decideGrobleEvent(body, contentIds);
   try {
     if (decision.action === "mark_paid") {
-      const result = await applyPayment(decision);
+      const tarot = process.env.GROBLE_TAROT_CONTENT_ID?.trim() || readGrobleTarotProductId();
+      const result = await applyPayment(decision, { report: readGrobleContentId(), tarot });
+      if (result === "product_mismatch") console.warn("[groble-webhook] 상품과 주문 종류가 달라 반영하지 않음 (환불 확인 필요)", { ...meta, orderId: decision.orderId, contentId: decision.contentId });
       console.info("[groble-webhook] 결제 반영", { ...meta, orderId: decision.orderId, result });
       return NextResponse.json({ ok: true, result });
     }

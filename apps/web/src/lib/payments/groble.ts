@@ -106,7 +106,7 @@ const Refunded = z.object({
 });
 
 export type GrobleDecision =
-  | { action: "mark_paid"; orderId: string; merchantUid: string; amount: number }
+  | { action: "mark_paid"; orderId: string; merchantUid: string; amount: number; contentId: string }
   | { action: "refund"; merchantUid: string; amount: number; partial: boolean }
   | { action: "ignore"; reason: string };
 
@@ -129,7 +129,7 @@ export function decideGrobleEvent(body: unknown, contentIds: string | string[]):
     }
     const qty = o.options.reduce((n, x) => n + x.quantity, 0);
     if (qty !== 1) return { action: "ignore", reason: "quantity" };
-    return { action: "mark_paid", orderId: o.sellerReference.toLowerCase(), merchantUid: o.merchantUid, amount: o.pricing.finalAmount };
+    return { action: "mark_paid", orderId: o.sellerReference.toLowerCase(), merchantUid: o.merchantUid, amount: o.pricing.finalAmount, contentId: o.content.id };
   }
   if (type === "payment.refunded") {
     const p = Refunded.safeParse(body);

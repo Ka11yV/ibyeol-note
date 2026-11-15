@@ -29,14 +29,17 @@ export async function createOrder(analysisId: string, token: string | null): Pro
   return { ok: true, orderId: data.id as string };
 }
 
-export type ApplyResult = "paid" | "already_paid" | "order_not_found";
+export type ApplyResult = "paid" | "already_paid" | "order_not_found" | "product_mismatch";
 
 /**
  * 서명 검증된 결제 완료 웹훅 반영. 여러 번 와도 결과가 같다(멱등).
  * 분석 ID는 웹훅이 아니라 우리 주문 행에서 가져온다 (ref는 구매자가 볼 수 있는 값이라 주문 ID만 싣는다).
  * 분석을 먼저 결제 완료로 바꾸고 주문을 나중에 닫는다 — 중간에 실패해도 그로블 재전송으로 끝까지 반영된다.
  */
-export async function applyPayment(d: Extract<GrobleDecision, { action: "mark_paid" }>): Promise<ApplyResult> {
+export async function applyPayment(
+  d: Extract<GrobleDecision, { action: "mark_paid" }>,
+  products: { report: string; tarot: string | null },
+): Promise<ApplyResult> {
   const { data: order, error } = await db()
     .from("orders")
     .select("id, analysis_id, tarot_reading_id, status")
@@ -45,6 +48,9 @@ export async function applyPayment(d: Extract<GrobleDecision, { action: "mark_pa
   if (error) throw new Error(`order select failed: ${error.code}`);
   if (!order) return "order_not_found";
   if (order.status === "paid") return "already_paid";
+  // 결제한 상품과 주문의 종류가 같아야 한다 (싼 타로 결제창에 리포트 주문 번호를 붙여 리포트를 여는 것을 막는다)
+  const expected = order.tarot_reading_id ? products.tarot : products.report;
+  if (!expected || d.contentId !== expected) return "product_mismatch";
 
   // 분석이 이미 지워졌으면(analysis_id = null) 주문 기록만 남긴다
   if (order.analysis_id) {

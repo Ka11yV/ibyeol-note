@@ -46,7 +46,7 @@ const completed = (o: Record<string, unknown> = {}) => ({
 
 describe("decideGrobleEvent", () => {
   it("결제 완료 → 주문 ID(ref)로 결제 반영", () => {
-    expect(decideGrobleEvent(completed(), CONTENT)).toEqual({ action: "mark_paid", orderId: ORDER, merchantUid: "m_1", amount: 9900 });
+    expect(decideGrobleEvent(completed(), CONTENT)).toEqual({ action: "mark_paid", orderId: ORDER, merchantUid: "m_1", amount: 9900, contentId: CONTENT });
   });
   it("다른 상품 결제는 무시", () => {
     expect(decideGrobleEvent(completed({ content: { id: "other" } }), CONTENT)).toMatchObject({ action: "ignore", reason: "other_content" });
