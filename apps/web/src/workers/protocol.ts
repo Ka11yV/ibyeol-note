@@ -14,6 +14,8 @@ export interface ParsedSummary {
   messageCount: number;
   range: { start: string; end: string };
   quality: ParseQuality;
+  /** 대화가 너무 길어 앞부분을 덜어 내고 최근 부분만 읽었는지 */
+  truncated?: boolean;
 }
 
 export interface SelectedResult {

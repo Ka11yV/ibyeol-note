@@ -68,8 +68,11 @@ function getWorker(): Worker {
 }
 const send = (req: WorkerRequest) => getWorker().postMessage(req);
 
-/** 최대 업로드 크기. 압축 해제 후 상한과 같게 둔다 */
-export const MAX_FILE_BYTES = 100 * 1024 * 1024;
+/**
+ * 고를 수 있는 파일 크기 상한. 파일은 조각으로 읽고 아주 길면 최근 부분만 남기므로(readExportBlob) 넉넉히 둔다.
+ * 아이폰 카톡 '텍스트만' 내보내기도 몇 년치면 zip이 100MB를 훌쩍 넘는다.
+ */
+export const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
 
 export const localAnalysis = {
   setConsent(consented: boolean) {
@@ -87,7 +90,7 @@ export const localAnalysis = {
 
   parseFile(file: File) {
     if (file.size > MAX_FILE_BYTES) {
-      set({ status: "error", error: "파일이 너무 커요. 카톡에서 '텍스트만'으로 내보내 주세요." });
+      set({ status: "error", error: "파일이 너무 커요(2GB 초과). 카톡에서 '텍스트만'으로 내보낸 파일인지 확인해 주세요." });
       return;
     }
     set({

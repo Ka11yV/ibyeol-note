@@ -10,12 +10,14 @@ import { Progress } from "@/components/ui/progress";
 import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
 import { cn } from "@/lib/utils";
 
-// 아이폰 카톡의 '텍스트 메시지만 보내기'는 파일 저장 없이 바로 메일 작성으로 이어진다 (2026-11 실제 화면 확인).
-// 그래서 아이폰은 메일 방식이 더 쉽고, 파일로 올리려면 내 메일로 보낸 뒤 첨부를 저장해야 한다.
+// 아이폰 카톡 내보내기 두 가지 (2026-11 실제 화면 확인):
+//  - '텍스트 메시지만 보내기': 바로 메일 작성으로 이어짐 → 메일 방식에 맞음
+//  - '모든 메시지 도큐먼트로 저장하기': 사진·동영상까지 든 큰 zip이 휴대폰에 저장됨 → 이 화면에서 올림.
+//    zip은 조각으로 읽고 대화 글만 꺼내므로(readExportBlob) 수백 MB여도 괜찮다.
 const IOS_STEPS = [
   "카톡 대화방 오른쪽 위 ☰ 메뉴 → 톱니바퀴(설정) → 대화 내용 내보내기",
-  "'텍스트 메시지만 보내기'를 누르면 메일 작성 화면이 열려요. 받는 사람에 내 이메일을 넣고 보내요",
-  "받은 메일의 첨부 파일을 길게 눌러 '파일에 저장'을 고르고, 여기서 그 파일을 선택해요",
+  "'모든 메시지 도큐먼트로 저장하기'를 눌러요. 사진·동영상이 같이 담겨 파일이 커도 괜찮아요. 대화 글만 읽어요",
+  "위의 '파일 선택하기'를 누르고, 파일 앱에 저장된 KakaoTalk zip 파일을 골라요",
 ];
 
 export default function UploadPage() {
@@ -59,7 +61,7 @@ export default function UploadPage() {
           <Upload className="size-6 text-muted-foreground" aria-hidden />
         </span>
         <span className="font-medium">{parsing ? "읽는 중이에요…" : "파일 선택하기"}</span>
-        <span className="text-xs text-muted-foreground">.txt · .csv · .zip · 최대 100MB</span>
+        <span className="text-xs text-muted-foreground">.txt · .csv · .zip (길면 최근 대화 위주로 읽어요)</span>
       </button>
       <input
         ref={inputRef}

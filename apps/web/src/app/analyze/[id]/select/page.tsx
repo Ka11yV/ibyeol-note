@@ -48,6 +48,16 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
         </p>
       </div>
 
+      {parsed.truncated && (
+        <Alert>
+          <AlertTriangle aria-hidden />
+          <AlertTitle>대화가 길어서 최근 부분부터 읽었어요</AlertTitle>
+          <AlertDescription>
+            {formatDate(parsed.range.start)}부터의 대화로 분석해요. 두 사람의 지금 흐름을 보기에는 최근 대화가 가장 중요해요.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {parsed.quality.warning && (
         <Alert>
           <AlertTriangle aria-hidden />

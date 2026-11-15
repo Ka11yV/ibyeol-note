@@ -6,7 +6,7 @@
  */
 import {
   anonymize, assertOneOnOne, assessParseQuality, computeStats, detectSelfHarm, extractKeySegments,
-  NotOneOnOneError, parseKakaoExport, previewParticipants, readExportFile, toKstIso,
+  NotOneOnOneError, parseKakaoExport, previewParticipants, readExportBlob, toKstIso,
   toSegmentPayload, UnsupportedFileError, type ParsedChat,
 } from "@reconnect/analyzer";
 import type { WorkerErrorCode, WorkerRequest, WorkerResponse } from "./protocol";
@@ -34,8 +34,8 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
     if (req.type === "parse") {
       chat = null;
       post({ type: "progress", phase: "read", ratio: 0 });
-      const bytes = new Uint8Array(await req.file.arrayBuffer());
-      const raw = readExportFile(bytes, req.file.name);
+      // 큰 파일도 한 번에 메모리에 올리지 않고 조각으로 읽는다. 아주 길면 머리글 + 최근 부분만 (readExportBlob)
+      const { text: raw, truncated } = await readExportBlob(req.file, req.file.name);
       const parsed = parseKakaoExport(raw, {
         onProgress: (ratio) => post({ type: "progress", phase: "parse", ratio }),
       });
@@ -55,6 +55,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
             end: toKstIso(parsed.messages[parsed.messages.length - 1].ts),
           },
           quality: assessParseQuality(parsed),
+          truncated,
         },
       });
       return;
