@@ -128,12 +128,43 @@ export function TarotDeepLoader({ id, token, initialFailed }: { id: string; toke
   );
 }
 
-/** 결제 전: 엎어 둔 두 장 + 깊은 풀이 안내 + 결제 버튼 */
+/** 결제 전 첫 풀이: 세 장의 이야기(무료) + 엎어 둔 '그 사람의 마음' 카드로 이어지는 문장의 앞부분 */
+type Preview = { story: string; hookLead: string };
+
+function usePreview(id: string, token: string, enabled: boolean) {
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "none">(enabled ? "loading" : "none");
+  useEffect(() => {
+    if (!enabled) return;
+    let stopped = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/tarot/${id}/preview?t=${encodeURIComponent(token)}`, { method: "POST" });
+        if (!res.ok) throw new Error(String(res.status));
+        const p = (await res.json()) as Preview;
+        if (!stopped) { setPreview(p); setState("ready"); }
+      } catch { if (!stopped) setState("none"); }   // 실패하면 예전 안내만 보여 준다
+    })();
+    return () => { stopped = true; };
+  }, [id, token, enabled]);
+  return { preview, state };
+}
+
+function Bars({ widths }: { widths: string[] }) {
+  return (
+    <div className="flex flex-col gap-2.5 py-1" aria-hidden>
+      {widths.map((w, i) => <span key={i} className="h-3 animate-pulse rounded-full bg-muted" style={{ width: w }} />)}
+    </div>
+  );
+}
+
+/** 결제 전: 첫 풀이 + 엎어 둔 두 장 + 이어지는 문장 + 결제 버튼 */
 export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, extraCount }: {
   id: string; token: string; priceLabel: string; available: boolean; blocked: boolean; extraCount: number;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { preview, state } = usePreview(id, token, extraCount > 0);
 
   async function pay() {
     setBusy(true); setError(null);
@@ -150,41 +181,74 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, ex
     }
   }
 
-  return (
-    <section className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="size-3.5" strokeWidth={1.5} aria-hidden />깊은 풀이</span>
-      <h2 className="font-serif text-[22px] leading-snug">
-        {extraCount > 0 ? "카드 두 장을 더 펼쳐 볼까요" : "세 장이 내 질문에 하는 이야기"}
-      </h2>
+  const withPreview = state !== "none" && extraCount > 0;
+  const title = !extraCount ? "세 장이 내 질문에 하는 이야기"
+    : withPreview ? (blocked ? "엎어 둔 두 장이 마저 하려는 이야기" : "그 사람의 마음 카드를 뒤집어 볼까요")
+    : "카드 두 장을 더 펼쳐 볼까요";
+  const cta = !extraCount ? "깊은 풀이 보기" : blocked ? "남은 두 장 보기" : "그 사람의 마음 보기";
 
-      {extraCount > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
-          {EXTRA_POSITIONS.slice(0, extraCount).map((p) => (
-            <div key={p} className="flex flex-col items-center gap-2">
-              <span className="font-hand text-[20px] leading-none text-primary">{p}</span>
-              <div className="relative w-full">
-                <TarotBack className="rounded-[10px] shadow-[0_6px_16px_-8px_oklch(0.25_0.012_50/35%)]" />
-                <Lock className="absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 text-primary" strokeWidth={1.5} aria-hidden />
-              </div>
-            </div>
-          ))}
+  return (
+    <section className="flex flex-col gap-6">
+      {withPreview && (
+        <div className="paper relative flex flex-col gap-3 rounded-[4px] py-7 pl-[calc(var(--margin-x)+14px)] pr-5 sm:pr-6" aria-live="polite">
+          <span className="tape" aria-hidden />
+          <Label>세 장이 먼저 한 이야기</Label>
+          {preview ? <p className="text-[16px] leading-8">{preview.story}</p>
+            : (
+              <>
+                <Bars widths={["100%", "94%", "86%", "60%"]} />
+                <span className="text-xs text-muted-foreground">세 장을 이어서 읽고 있어요</span>
+              </>
+            )}
         </div>
       )}
 
-      <ul className="flex flex-col gap-1.5 text-[15px] leading-7 text-secondary-foreground">
-        {extraCount > 0 && <li>{blocked ? "그 사람의 마음, 그리고 지금 내 마음을 붙잡고 있는 것" : "그 사람의 마음, 그리고 우리 사이를 막고 있는 것"}</li>}
-        <li>카드 그림 속 상징으로 읽는 장마다의 깊은 풀이</li>
-        <li>카드들이 서로 이어지는 이야기와 질문에 대한 카드의 답</li>
-        <li>오늘부터 해 볼 수 있는 구체적인 행동 세 가지</li>
-      </ul>
-      {available ? (
-        <Button size="lg" className="h-12 rounded-full text-base" disabled={busy} onClick={pay}>
-          {busy ? <Loader2 className="animate-spin" aria-hidden /> : `${priceLabel} · 깊은 풀이 보기`}
-        </Button>
-      ) : (
-        <p className="rounded-xl bg-muted/70 px-4 py-3 text-center text-[15px] text-muted-foreground">깊은 풀이는 곧 열려요</p>
-      )}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <div className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="size-3.5" strokeWidth={1.5} aria-hidden />깊은 풀이</span>
+        <h2 className="font-serif text-[22px] leading-snug">{title}</h2>
+
+        {extraCount > 0 && (
+          <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
+            {EXTRA_POSITIONS.slice(0, extraCount).map((p) => (
+              <div key={p} className="flex flex-col items-center gap-2">
+                <span className="font-hand text-[20px] leading-none text-primary">{p}</span>
+                <div className="relative w-full">
+                  <TarotBack className="rounded-[10px] shadow-[0_6px_16px_-8px_oklch(0.25_0.012_50/35%)]" />
+                  <Lock className="absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 text-primary" strokeWidth={1.5} aria-hidden />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {withPreview && (
+          <div className="flex flex-col gap-2">
+            <span className="font-hand text-[22px] leading-none text-primary">{blocked ? "엎어 둔 카드가 지금 나에게 하는 말" : "엎어 둔 카드가 말하는 그 사람의 마음"}</span>
+            {preview ? (
+              <p className="font-serif text-[17px] leading-8">
+                {preview.hookLead}
+                {/* 문장이 끊긴 자리: 나머지는 서버에서 보내지 않았다 */}
+                <span className="text-muted-foreground"> …</span>
+              </p>
+            ) : <Bars widths={["100%", "70%"]} />}
+          </div>
+        )}
+
+        <ul className="flex flex-col gap-1.5 text-[15px] leading-7 text-secondary-foreground">
+          {extraCount > 0 && <li>{blocked ? "그 사람의 마음, 그리고 지금 내 마음을 붙잡고 있는 것" : "이어지는 그 사람의 마음, 그리고 우리 사이를 막고 있는 것"}</li>}
+          <li>카드 그림 속 상징으로 읽는 장마다의 깊은 풀이와 질문에 대한 카드의 답</li>
+          <li>오늘부터 해 볼 수 있는 구체적인 행동 세 가지</li>
+          <li>궁금한 게 생기면 보충 카드를 뽑아 이어서 물어보기</li>
+        </ul>
+        {available ? (
+          <Button size="lg" className="h-12 rounded-full text-base" disabled={busy} onClick={pay}>
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : `${priceLabel} · ${cta}`}
+          </Button>
+        ) : (
+          <p className="rounded-xl bg-muted/70 px-4 py-3 text-center text-[15px] text-muted-foreground">깊은 풀이는 곧 열려요</p>
+        )}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      </div>
     </section>
   );
 }

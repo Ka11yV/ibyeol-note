@@ -3,9 +3,10 @@ import { randomInt } from "node:crypto";
 import { detectSelfHarm } from "@reconnect/analyzer";
 import { AnalysisFailedError } from "../analysis/generate";
 import { createOpenAICaller, DEFAULT_MODEL } from "../analysis/openai-client";
-import { generateTarotDeep, generateTarotFollowup } from "../tarot/deep";
+import { generateTarotDeep, generateTarotFollowup, generateTarotPreview, hookLead } from "../tarot/deep";
+import { SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import {
-  DrawnCardsSchema, FOLLOWUP_LIMIT, isDeepV2, type DrawnCard, type StoredTarotDeep, type TarotCreate, type TarotFollowup, type TarotKind, type TarotSituation,
+  DrawnCardsSchema, FOLLOWUP_LIMIT, isDeepV2, TarotPreviewOutput, type DrawnCard, type TarotPreviewT, type StoredTarotDeep, type TarotCreate, type TarotFollowup, type TarotKind, type TarotSituation,
 } from "../tarot/spread";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
@@ -86,6 +87,52 @@ export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = 
   return { ok: true, id: data.id as string, token };
 }
 
+/** 저장된 첫 풀이 (칸이 아직 없거나 비어 있으면 null) */
+async function readPreview(id: string): Promise<TarotPreviewT | null> {
+  const { data, error } = await db().from("tarot_readings").select("preview").eq("id", id).maybeSingle();
+  if (error || !data?.preview) return null;
+  const p = TarotPreviewOutput.safeParse(data.preview);
+  return p.success ? p.data : null;
+}
+
+export type PreviewResult =
+  | { ok: true; story: string; hookLead: string }
+  | { ok: false; error: "not_found" | "not_available" | "failed" };
+
+/**
+ * 첫 풀이(무료): 펼친 세 장의 이야기 + 엎어 둔 '그 사람의 마음' 카드로 이어지는 문장의 앞부분.
+ * 처음 한 번만 작은 모델로 만들고 저장한다. 전체 hook은 브라우저로 보내지 않는다.
+ */
+export async function getOrMakePreview(id: string, token: string | null): Promise<PreviewResult> {
+  const r = await load(id, token);
+  if (!r) return { ok: false, error: "not_found" };
+  const cards = DrawnCardsSchema.parse(r.cards);
+  if (r.is_paid || cards.length < 5) return { ok: false, error: "not_available" };
+
+  const probe = await db().from("tarot_readings").select("preview").eq("id", id).maybeSingle();
+  if (probe.error) return { ok: false, error: "not_available" };   // 0010 마이그레이션 전: 예전 결제 안내로
+  const saved = TarotPreviewOutput.safeParse(probe.data?.preview);
+  if (saved.success) return { ok: true, story: saved.data.story, hookLead: hookLead(saved.data.hook) };
+
+  try {
+    const model = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
+    const { output, meta } = await generateTarotPreview(
+      { kind: r.kind, situation: r.situation, question: r.question, cards }, createOpenAICaller(), model,
+    );
+    // 동시에 두 번 만들어졌으면 먼저 저장된 것을 쓴다
+    const { data: saved2 } = await db().from("tarot_readings").update({ preview: output }).eq("id", id).is("preview", null).select("id");
+    if (!saved2?.length) {
+      const again = await readPreview(id);
+      if (again) return { ok: true, story: again.story, hookLead: hookLead(again.hook) };
+    }
+    console.info("[tarot] preview ready", { id, attempts: meta.attempts, failures: meta.failures });
+    return { ok: true, story: output.story, hookLead: hookLead(output.hook) };
+  } catch (e) {
+    console.error("[tarot] preview failed", { id, reason: e instanceof AnalysisFailedError ? e.message : (e as Error)?.name });
+    return { ok: false, error: "failed" };
+  }
+}
+
 export type DeepResult = { ok: true; view: TarotView } | { ok: false; error: "not_found" | "not_paid" | "busy" | "failed" };
 
 /** 결제된 뒤 깊은 풀이 만들기 (한 번만). 진행 중이 오래 멈춰 있으면 다시 잡는다 */
@@ -107,8 +154,9 @@ export async function makeDeepReading(id: string, token: string | null): Promise
   try {
     // 깊은 풀이는 상세 리포트와 같은 큰 모델 (작은 모델은 풀이가 얕았다)
     const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL;
+    const preview = await readPreview(id);
     const { output, meta } = await generateTarotDeep(
-      { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards) },
+      { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards), preview },
       createOpenAICaller(), model,
     );
     const { error: uErr } = await db().from("tarot_readings")

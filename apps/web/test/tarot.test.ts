@@ -127,3 +127,32 @@ describe("이어서 묻기", () => {
     expect(r.output.closing).toBeTruthy();
   });
 });
+
+describe("첫 풀이 (무료)", () => {
+  const hidden = [{ n: 6, reversed: false }, { n: 13, reversed: true }];   // 연인, 죽음(역)
+  const pv = (hook: string) => ({ story: "무너진 자리에서 혼자의 시간을 지나 희망을 보는 흐름이에요.", hook });
+
+  it("엎어 둔 카드의 이름이나 방향이 hook에 있으면 다시 쓰게 한다", async () => {
+    const { findPreviewIssues } = await import("../src/lib/tarot/deep");
+    expect(findPreviewIssues(pv(`그 사람의 마음 자리에는 ${MAJOR_CARDS[6].name} 카드가 있어요. 마음이 남아 있어요.`), "broke_up", hidden)).toContain("hidden_card_leak");
+    expect(findPreviewIssues(pv("그 카드는 역방향으로 놓였어요. 마음이 닫혀 있어요."), "broke_up", hidden)).toContain("hidden_card_leak");
+    expect(findPreviewIssues(pv("세 장의 이야기는 그 사람 쪽으로 이어져요. 카드는 그 사람이 아직 정리하지 못한 마음을 붙잡고 있다고 말해요."), "broke_up", hidden)).toEqual([]);
+  });
+
+  it("결제 전에는 hook의 둘째 문장 중간에서 끊는다", async () => {
+    const { hookLead } = await import("../src/lib/tarot/deep");
+    const hook = "세 장의 이야기는 그 사람 쪽으로 이어져요. 카드는 그 사람이 아직 정리하지 못한 마음을 조용히 붙잡고 있다고 말해요.";
+    const lead = hookLead(hook);
+    expect(lead.startsWith("세 장의 이야기는 그 사람 쪽으로 이어져요. 카드는")).toBe(true);
+    expect(lead.length).toBeLessThan(hook.length - 15);
+    expect(lead).not.toContain("말해요");
+  });
+
+  it("깊은 풀이 프롬프트에 첫 풀이가 이어진다", () => {
+    const input = buildTarotInput({ kind: "reunion", situation: "broke_up", question: null,
+      cards: [{ n: 0, reversed: false }, { n: 1, reversed: false }, { n: 2, reversed: false }, ...hidden],
+      preview: pv("세 장의 이야기는 그 사람 쪽으로 이어져요. 카드는 아직 남은 마음이 있다고 말해요.") });
+    expect(input).toContain("<first_reading>");
+    expect(input).toContain("theirHeart");
+  });
+});

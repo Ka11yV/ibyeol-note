@@ -98,3 +98,10 @@ export interface TarotFollowup extends TarotFollowupOut { question: string; card
 /** 저장 형태: 깊은 풀이 + 이어서 묻기 기록(같은 칸에 함께 둔다) */
 export type StoredTarotDeep = (TarotDeepT | TarotDeepV1) & { followups?: TarotFollowup[] };
 export const isDeepV2 = (d: StoredTarotDeep): d is TarotDeepT => "cards" in d;
+
+/** 첫 풀이 (무료, 작은 모델): 세 장의 이야기 + 엎어 둔 카드로 이어지는 문장(결제 전에는 앞부분만) */
+export const TarotPreviewOutput = z.object({
+  story: z.string().describe("펼친 세 장을 하나의 이야기로 읽은 3~4문장. 질문에 대한 첫 방향까지"),
+  hook: z.string().describe("엎어 둔 '그 사람의 마음' 카드가 이 이야기에 무엇을 더하는지 말하는 2문장. 카드 이름·방향은 쓰지 않는다"),
+});
+export type TarotPreviewT = z.infer<typeof TarotPreviewOutput>;
