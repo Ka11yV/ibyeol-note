@@ -97,12 +97,11 @@ export default function AnxiousPost() {
         <Finding n={2} title="이별 생각이 멈추지 않아요" source="Mikulincer, Dolev & Shaver, 2004">
           <p>
             이별 생각을 억누르게 한 실험에서, 불안이 높은 사람들은 이별 생각이 계속 떠올랐고 자신을 부정적으로 보는 생각도 강하게 나타났어요.
-            &ldquo;내가 부족해서&rdquo;라는 생각이 떠나지 않는 건 의지의 문제가 아니라 이 성향의 특징이에요.
           </p>
         </Finding>
-        <Finding n={3} title="확인할수록 더 오래 아파요" source="Marshall, 2012">
+        <Finding n={3} title="자주 확인하는 사람일수록 더 힘들어했어요" source="Marshall, 2012">
           <p>
-            헤어진 상대의 SNS를 자주 확인한 사람일수록 그리움과 괴로움이 더 컸고, 이별을 통해 성장하는 정도는 더 낮았어요.
+            헤어진 상대의 페이스북을 자주 들여다본 사람일수록 그리움과 괴로움이 더 컸고, 이별을 통해 성장하는 정도는 더 낮았어요.
           </p>
         </Finding>
         <Finding n={4} title="안정적인 사람들은 사람에게 기대요" source="Davis 외, 2003">

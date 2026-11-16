@@ -40,7 +40,7 @@ const REFS = [
   "Mikulincer, M., Dolev, T., & Shaver, P. R. (2004). Attachment-related strategies during thought suppression: Ironic rebounds and vulnerable self-representations. Journal of Personality and Social Psychology, 87(6), 940–956.",
   "Mikulincer, M., & Shaver, P. R. (2007). Attachment in adulthood: Structure, dynamics, and change. Guilford Press.",
   "Christensen, A., & Heavey, C. L. (1990). Gender and social structure in the demand/withdraw pattern of marital conflict. Journal of Personality and Social Psychology, 59(1), 73–81.",
-  "Fraley, R. C., Heffernan, M. E., Vicary, A. M., & Brumbaugh, C. C. (2011). The Experiences in Close Relationships—Relationship Structures questionnaire. Psychological Assessment, 23(3), 615–625.",
+  "Fraley, R. C., Heffernan, M. E., Vicary, A. M., & Brumbaugh, C. C. (2011). The Experiences in Close Relationships—Relationship Structures questionnaire: A method for assessing attachment orientations across relationships. Psychological Assessment, 23(3), 615–625.",
 ];
 
 export default function AvoidantPost() {
@@ -74,8 +74,8 @@ export default function AvoidantPost() {
       <ol className="flex flex-col gap-8">
         <Finding n={1} title="덜 힘들다고 말하고, 혼자 해결해요" source="Davis 외, 2003">
           <p>
-            5,000명이 넘는 사람의 이별 경험을 조사한 연구에서, 회피 성향이 높을수록 이별 뒤의 괴로움과 상대를 다시 찾으려는 행동을 덜 보고했어요.
-            대신 혼자 견디고, 생각하지 않으려 애쓰는 대처를 훨씬 많이 썼어요.
+            인터넷 응답자 5,000여 명의 이별 경험을 조사한 연구에서, 회피 성향이 높을수록 이별 뒤의 괴로움과 상대를 다시 찾으려는 행동을 약간 덜 보고했어요.
+            대신 혼자 견디고, 생각하지 않으려 애쓰는 대처와는 뚜렷하게 이어져 있었어요.
           </p>
         </Finding>
         <Finding n={2} title="꺼 둔 마음은, 지치면 새어 나와요" source="Mikulincer, Dolev & Shaver, 2004">
@@ -96,7 +96,8 @@ export default function AvoidantPost() {
       <H2>매달릴수록 더 멀어지는 이유</H2>
       <P>
         회피형에게 감정이 쏟아지는 연락은 &lsquo;가까워지라는 압박&rsquo;으로 느껴져요. 그러면 꺼 두는 장치가 더 세게 돌아가요.
-        커플 연구에서 오래 확인된 &lsquo;요구-철회&rsquo; 패턴, 즉 한쪽이 다가가며 요구할수록 다른 쪽은 더 물러나는 모습이 이별 뒤에는 더 강하게 나타나요(Christensen &amp; Heavey, 1990).
+        부부 갈등 연구에서 확인된 &lsquo;요구-철회&rsquo; 패턴, 즉 한쪽이 변화를 요구하며 다가갈수록 다른 쪽은 방어하거나 입을 닫으며 물러나는 모습이 있어요(Christensen &amp; Heavey, 1990).
+        이별 뒤의 잦은 연락도 같은 고리를 만들 수 있어요.
       </P>
       <p className="font-hand text-[26px] leading-9 text-primary">
         회피형에게 가장 크게 들리는 말은, 하지 않은 말이에요.

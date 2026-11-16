@@ -54,7 +54,7 @@ export default function IWillTryPost() {
       <ol className="flex flex-col gap-8">
         <Finding n={1} title="하겠다고 마음먹은 일의 상당수는 행동으로 이어지지 않아요" source="Sheeran, 2002">
           <p>
-            건강, 운동, 공부 등 여러 분야의 연구를 모아 보면, 사람들이 하겠다고 마음먹은 일 중 적지 않은 부분이 실제 행동으로 이어지지 않았어요.
+            건강, 운동 등 여러 분야의 연구를 모아 보면, 사람들이 하겠다고 마음먹은 일 중 적지 않은 부분이 실제 행동으로 이어지지 않았어요.
             &lsquo;하려고 했는데 안 한 사람&rsquo;이 가장 흔한 실패 유형이었어요.
           </p>
         </Finding>

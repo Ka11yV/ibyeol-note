@@ -1,6 +1,6 @@
 /**
  * 심리 노트: 헤어진 연인에게 연락이 왔어요, 무슨 마음일까.
- * 근거: 전 연인과 연락을 이어 가는 동기는 여러 가지(Mogilski & Welling 2017), 반발(Brehm 1966), 부드러운 시작(Gottman).
+ * 근거: 전 연인과 연락을 이어 가는 동기는 여러 가지(Mogilski & Welling 2017), 반발(Brehm 1966).
  * 쓰지 않는 것: "연락 = 재회 신호" 단정.
  */
 import type { Metadata } from "next";
@@ -21,7 +21,6 @@ export const metadata: Metadata = {
 const REFS = [
   "Mogilski, J. K., & Welling, L. L. M. (2017). Staying friends with an ex: Sex and dark personality traits predict motivations for post-relationship friendship. Personality and Individual Differences, 115, 114–119.",
   "Brehm, J. W. (1966). A theory of psychological reactance. Academic Press.",
-  "Gottman, J. M., & Silver, N. (1999). The seven principles for making marriage work. Crown.",
 ];
 
 export default function ExReachedOutPost() {
@@ -40,7 +39,7 @@ export default function ExReachedOutPost() {
       <ol className="flex flex-col gap-8">
         <Finding n={1} title="이유는 하나가 아니에요" source="Mogilski & Welling, 2017">
           <p>
-            헤어진 뒤에도 연락을 이어 가는 이유를 조사한 연구에서, 사람들은 일곱 갈래의 이유를 댔어요.
+            헤어진 뒤에도 전 연인과 친구로 지내는 이유를 조사한 연구에서, 사람들은 일곱 갈래의 이유를 댔어요.
             가장 중요하게 꼽힌 건 <Marked>믿을 수 있는 사람이었고 정이 남아 있어서</Marked>였어요.
             그 밖에 아직 남은 연애 감정, 실용적인 이유(물건, 같은 모임), 성적인 이유도 있었어요.
           </p>

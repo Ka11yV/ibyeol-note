@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 const REFS = [
-  "Knee, C. R. (1998). Implicit theories of relationships: Assessment and relation to romantic relationship initiation, coping, and longevity. Journal of Personality and Social Psychology, 74(2), 360–370.",
+  "Knee, C. R. (1998). Implicit theories of relationships: Assessment and prediction of romantic relationship initiation, coping, and longevity. Journal of Personality and Social Psychology, 74(2), 360–370.",
   "Knee, C. R., Patrick, H., & Lonsbary, C. (2003). Implicit theories of relationships: Orientations toward evaluation and cultivation. Personality and Social Psychology Review, 7(1), 41–55.",
   "Knee, C. R., Patrick, H., Vietor, N. A., & Neighbors, C. (2004). Implicit theories of relationships: Moderators of the link between conflict and commitment. Personality and Social Psychology Bulletin, 30(5), 617–628.",
   "Franiuk, R., Cohen, D., & Pomerantz, E. M. (2002). Implicit theories of relationships: Implications for relationship satisfaction and longevity. Personal Relationships, 9(4), 345–367.",

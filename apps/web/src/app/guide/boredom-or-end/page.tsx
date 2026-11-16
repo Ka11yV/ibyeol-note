@@ -1,7 +1,7 @@
 /**
  * 심리 노트: 권태기였을까, 끝이었을까.
  * 근거: 권태가 나중의 만족을 떨어뜨림(Tsapelas, Aron & Orbuch 2009), 새롭고 신나는 활동이 관계 질을 높임(Aron 외 2000),
- * 긍정 감정이 사라진 '정서적 거리두기'는 늦은 이혼을 예측(Gottman & Levenson 2002), 네 기수(Gottman 1994).
+ * 긍정 감정이 사라진 '정서적 거리두기'는 이혼한 부부 중 늦게 이혼한 쪽의 특징(Gottman & Levenson 2000, 2002), 네 기수(Gottman 1994).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 const REFS = [
   "Tsapelas, I., Aron, A., & Orbuch, T. (2009). Marital boredom now predicts less satisfaction 9 years later. Psychological Science, 20(5), 543–545.",
   "Aron, A., Norman, C. C., Aron, E. N., McKenna, C., & Heyman, R. E. (2000). Couples' shared participation in novel and arousing activities and experienced relationship quality. Journal of Personality and Social Psychology, 78(2), 273–284.",
+  "Gottman, J. M., & Levenson, R. W. (2000). The timing of divorce: Predicting when a couple will divorce over a 14-year period. Journal of Marriage and the Family, 62(3), 737–745.",
   "Gottman, J. M., & Levenson, R. W. (2002). A two-factor model for predicting when a couple will divorce: Exploratory analyses using 14-year longitudinal data. Family Process, 41(1), 83–96.",
   "Gottman, J. M. (1994). What predicts divorce? The relationship between marital processes and marital outcomes. Lawrence Erlbaum Associates.",
 ];
@@ -39,7 +40,7 @@ export default function BoredomPost() {
 
       <H2>권태는 생각보다 오래 영향을 줘요</H2>
       <ol className="flex flex-col gap-8">
-        <Finding n={1} title="지금의 지루함이 9년 뒤의 만족을 떨어뜨려요" source="Tsapelas, Aron & Orbuch, 2009">
+        <Finding n={1} title="지금의 지루함은 9년 뒤의 낮은 만족과 이어져 있었어요" source="Tsapelas, Aron & Orbuch, 2009">
           <p>
             부부 123쌍을 결혼 7년 차와 16년 차에 조사한 연구에서, 7년 차에 &lsquo;관계가 틀에 박혔다&rsquo;고 느낀 사람일수록 9년 뒤의 만족이 낮았어요.
             연구자들은 지루함이 <Marked>두 사람의 가까움을 줄이고, 줄어든 가까움이 만족을 떨어뜨린다</Marked>고 설명했어요.
@@ -74,8 +75,9 @@ export default function BoredomPost() {
         </div>
       </div>
       <P>
-        특히 마지막, 갈등할 때도 긍정적인 감정이 전혀 없는 &lsquo;정서적 거리두기&rsquo;는 14년 추적 연구에서 시간이 지난 뒤의 이혼을 예측했어요(Gottman &amp; Levenson, 2002).
-        <Marked> 싸움보다 무서운 건, 더는 싸우지 않는 덤덤함이에요.</Marked>
+        특히 마지막, 갈등할 때 긍정적인 감정이 적고 덤덤한 모습은, 14년 동안 부부를 추적한 연구에서 결혼 후 비교적 늦게 이혼한 부부들의 특징이었어요(Gottman &amp; Levenson, 2000, 2002).
+        서로를 깎아내리며 크게 싸운 부부는 일찍, 감정이 식어 간 부부는 늦게 헤어지는 경향이 있었어요.
+        <Marked> 싸움이 없다고 다 괜찮은 건 아니에요.</Marked>
       </P>
 
       <H2>권태기로 헤어졌다면</H2>

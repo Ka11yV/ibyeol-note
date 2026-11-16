@@ -72,7 +72,7 @@ export default function MyMistakesPost() {
         </Finding>
         <Finding n={3} title="이별을 차분히 돌아보는 것 자체가 회복을 도왔어요" source="Larson & Sbarra, 2015">
           <p>
-            이별에 대해 여러 번 돌아보고 이야기한 사람들은 &lsquo;나는 누구인지&rsquo;를 더 또렷하게 되찾았고, 외로움도 덜 느꼈어요.
+            이별에 대해 여러 번 돌아보고 이야기한 사람들은 &lsquo;나는 누구인지&rsquo;를 더 또렷하게 되찾았고, 그렇게 되찾은 만큼 외로움도 줄었어요.
             피하지 않고 돌아보는 게 오히려 마음을 정리하는 길이었어요.
           </p>
         </Finding>

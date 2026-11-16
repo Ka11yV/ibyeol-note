@@ -1,6 +1,6 @@
 /**
  * 심리 노트: 관계를 끝내는 네 가지 말버릇 (가트먼의 네 기수).
- * 근거: Gottman & Levenson 1992, Gottman 1994, Gottman & Levenson 2002(이혼 시점 예측, 같은 14년 자료).
+ * 근거: Gottman & Levenson 1992, Gottman 1994, Gottman & Levenson 2000(이혼 시점 예측, 같은 14년 자료).
  * 해독제는 가트먼 연구소의 임상 지침으로 소개한다(연구 결과처럼 쓰지 않는다). 수치는 원문에서 확인한 것만.
  */
 import type { Metadata } from "next";
@@ -54,7 +54,7 @@ const HORSEMEN: Horseman[] = [
 const REFS = [
   "Gottman, J. M., & Levenson, R. W. (1992). Marital processes predictive of later dissolution: Behavior, physiology, and health. Journal of Personality and Social Psychology, 63(2), 221–233.",
   "Gottman, J. M. (1994). What predicts divorce? The relationship between marital processes and marital outcomes. Lawrence Erlbaum Associates.",
-  "Gottman, J. M., & Levenson, R. W. (2002). A two-factor model for predicting when a couple will divorce: Exploratory analyses using 14-year longitudinal data. Family Process, 41(1), 83–96.",
+  "Gottman, J. M., & Levenson, R. W. (2000). The timing of divorce: Predicting when a couple will divorce over a 14-year period. Journal of Marriage and the Family, 62(3), 737–745.",
   "Gottman, J. M., & Silver, N. (1999). The seven principles for making marriage work. Crown.",
 ];
 
@@ -86,7 +86,7 @@ export default function FourHorsemenPost() {
         가트먼은 이 네 가지를 종말을 알리는 &lsquo;네 기수&rsquo;라고 불렀어요.
       </P>
       <P>
-        같은 커플들을 14년 동안 추적한 분석에서는, 갈등할 때 이 네 가지가 많이 나타난 커플일수록 비교적 이른 시기에 헤어지는 경향을 보였어요(Gottman &amp; Levenson, 2002).
+        같은 커플들을 14년 동안 추적한 분석에서는, 갈등할 때 부정적인 감정을 많이 주고받은 커플일수록 비교적 이른 시기에 헤어지는 경향을 보였어요(Gottman &amp; Levenson, 2000).
         네 가지 중 가장 해로운 것으로 꼽힌 건 경멸이에요.
       </P>
 

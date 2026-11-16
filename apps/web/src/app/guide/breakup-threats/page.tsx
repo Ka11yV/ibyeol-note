@@ -39,7 +39,7 @@ export default function BreakupThreatsPost() {
       <H2>헤어지자는 말 뒤에 있는 마음</H2>
       <P>
         애착 이론에서는 관계가 흔들린다고 느낄 때 상대의 반응을 끌어내려고 하는 행동을 &lsquo;항의 행동&rsquo;이라고 불러요(Bowlby, 1973).
-        연락을 계속하거나, 일부러 답을 안 하거나, 질투를 유발하는 것처럼요. <Marked>&ldquo;헤어지자&rdquo;는 그중 가장 센 항의 행동</Marked>이에요.
+        연락을 계속하거나, 일부러 답을 안 하는 것처럼요. 홧김에 하는 <Marked>&ldquo;헤어지자&rdquo;도 이런 항의 행동처럼 볼 수 있어요.</Marked>
       </P>
       <P>
         불안이 높은 사람은 관계의 위협을 크게 느끼고 상대에게서 확인을 받으려는 경향이 있어요(Mikulincer &amp; Shaver, 2007).

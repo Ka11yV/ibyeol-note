@@ -24,6 +24,7 @@ const REFS = [
   "Sbarra, D. A., & Emery, R. E. (2005). The emotional sequelae of nonmarital relationship dissolution: Analysis of change and intraindividual variability over time. Personal Relationships, 12(2), 213–232.",
   "Spielmann, S. S., MacDonald, G., Maxwell, J. A., Joel, S., Peragine, D., Muise, A., & Impett, E. A. (2013). Settling for less out of fear of being single. Journal of Personality and Social Psychology, 105(6), 1049–1073.",
   "Dailey, R. M., Pfiester, A., Jin, B., Beck, G., & Clark, G. (2009). On-again/off-again dating relationships: How are they different from other dating relationships? Personal Relationships, 16(1), 23–47.",
+  "Spielmann, S. S., MacDonald, G., Joel, S., & Impett, E. A. (2016). Longing for ex-partners out of fear of being single. Journal of Personality, 84(6), 799–808.",
   "Vennum, A., Lindstrom, R., Monk, J. K., & Adams, R. (2014). \"It's complicated\": The continuity and correlates of cycling in cohabiting and marital relationships. Journal of Social and Personal Relationships, 31(3), 410–430.",
 ];
 
@@ -71,7 +72,7 @@ export default function ReunionOrPainPost() {
         </Finding>
         <Finding n={3} title="혼자가 될까 두려우면 미련도 커져요" source="Spielmann 외, 2013">
           <p>
-            혼자가 되는 게 두려운 사람일수록 나에게 잘 맞지 않는 상대에게도 머무르려 하고, 전 연인을 더 그리워하는 경향이 있었어요.
+            혼자가 되는 게 두려운 사람일수록 나에게 잘 맞지 않는 상대에게도 머무르려 했어요. 후속 연구에서는 이런 사람일수록 전 연인을 더 그리워하는 경향도 보였어요(Spielmann 외, 2016).
           </p>
           <p>그러니 &ldquo;다시 만나고 싶어&rdquo;의 상당 부분이 외로움에서 오고 있을 수도 있어요. 그걸 아는 것만으로도 마음이 조금 정리돼요.</p>
         </Finding>
@@ -80,7 +81,7 @@ export default function ReunionOrPainPost() {
       <H2>아픔 때문에 돌아간 재회는 같은 자리로 돌아오기 쉬워요</H2>
       <P>
         헤어졌다 다시 만나기를 반복하는 커플은, 한 번도 헤어지지 않은 커플보다 관계를 더 불확실하게 느끼고 만족도도 낮은 편이었어요(Dailey 외, 2009).
-        결혼하거나 함께 사는 커플에서도 이런 반복은 낮은 만족도, 대화 문제와 함께 나타났어요(Vennum 외, 2014).
+        결혼하거나 함께 사는 커플에서도 이런 반복은 낮은 만족도, 관계에 대한 불확실성과 함께 나타났어요(Vennum 외, 2014).
       </P>
       <P>
         이 연구들이 &ldquo;재회하면 안 된다&rdquo;는 뜻은 아니에요. 같은 문제를 그대로 둔 채 아픔만 멈추려고 돌아가면,

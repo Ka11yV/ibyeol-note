@@ -50,7 +50,7 @@ export default function AfterButterfliesPost() {
           </p>
           <p>연애 초반의 설렘은 주로 열정적 사랑이에요. 이건 시간이 지나며 잦아드는 게 자연스러워요. 그 자리를 동반자적 사랑이 채워 가요.</p>
         </Finding>
-        <Finding n={2} title="오래가는 사랑은 세 가지가 함께해요" source="Sternberg, 1986">
+        <Finding n={2} title="가장 온전한 사랑은 세 가지가 함께해요" source="Sternberg, 1986">
           <p>
             로버트 스턴버그는 사랑을 친밀감, 열정, 헌신의 세 요소로 설명했어요. 열정만 있는 사랑은 뜨겁지만 짧고,
             세 가지가 함께할 때 가장 온전한 사랑이 된다고 봤어요.
@@ -62,7 +62,7 @@ export default function AfterButterfliesPost() {
 
       <H2>오래된 커플에게도 강한 사랑은 남아 있어요</H2>
       <ol className="flex flex-col gap-8">
-        <Finding n={3} title="집착 없는 강한 사랑은 오래될수록 더 중요했어요" source="Acevedo & Aron, 2009">
+        <Finding n={3} title="집착 없는 강한 사랑은 오래된 관계에서도 만족과 이어졌어요" source="Acevedo & Aron, 2009">
           <p>
             여러 연구를 모아 분석해 보니, 오래된 관계에서도 강한 사랑을 느끼는 사람들이 있었어요. 그리고 그 사랑은 관계 만족과 이어져 있었어요.
           </p>

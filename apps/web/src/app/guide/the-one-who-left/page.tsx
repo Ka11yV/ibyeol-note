@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 const REFS = [
   "Baumeister, R. F., Wotman, S. R., & Stillwell, A. M. (1993). Unrequited love: On heartbreak, anger, guilt, scriptlessness, and humiliation. Journal of Personality and Social Psychology, 64(3), 377–394.",
   "Perilloux, C., & Buss, D. M. (2008). Breaking up romantic relationships: Costs experienced and coping strategies deployed. Evolutionary Psychology, 6(1), 164–181.",
-  "Joel, S., Impett, E. A., Spielmann, S. S., & MacDonald, G. (2018). How interdependent are stay/leave decisions? On staying in the relationship for the sake of the romantic partner. Journal of Personality and Social Psychology, 115(5), 805. https://doi.org/10.1037/pspi0000139",
-  "Joel, S., MacDonald, G., & Page-Gould, E. (2018). Wanting to stay and wanting to go: Unpacking the content and structure of relationship stay/leave decision processes. Social Psychological and Personality Science. https://doi.org/10.1177/1948550617722834",
+  "Joel, S., Impett, E. A., Spielmann, S. S., & MacDonald, G. (2018). How interdependent are stay/leave decisions? On staying in the relationship for the sake of the romantic partner. Journal of Personality and Social Psychology, 115(5), 805–824. https://doi.org/10.1037/pspi0000139",
+  "Joel, S., MacDonald, G., & Page-Gould, E. (2018). Wanting to stay and wanting to go: Unpacking the content and structure of relationship stay/leave decision processes. Social Psychological and Personality Science, 9(6), 631–644. https://doi.org/10.1177/1948550617722834",
 ];
 
 export default function OneWhoLeftPost() {
@@ -45,10 +45,10 @@ export default function OneWhoLeftPost() {
 
       <H2>연구로 본 통보한 쪽의 마음</H2>
       <ol className="flex flex-col gap-8">
-        <Finding n={1} title="떠나기 전에 오래 저울질해요" source="Joel, MacDonald & Page-Gould, 2018">
+        <Finding n={1} title="떠나는 쪽도 마음이 하나가 아니에요" source="Joel, MacDonald & Page-Gould, 2018">
           <p>
             관계를 이어갈지 끝낼지 고민하는 사람들을 조사한 연구에서, 참여자의 절반가량이 <Marked>남고 싶은 이유와 떠나고 싶은 이유를 동시에</Marked> 가지고 있었어요.
-            통보는 어느 날 갑자기 생긴 마음이 아니라, 오래 흔들리다 내린 결정인 경우가 많아요.
+            통보한 사람도 마음이 한쪽으로만 정리된 채 떠난 게 아닐 수 있어요.
           </p>
         </Finding>
         <Finding n={2} title="떠날지 정할 때 상대를 생각해요" source="Joel, Impett, Spielmann & MacDonald, 2018">
@@ -59,11 +59,11 @@ export default function OneWhoLeftPost() {
         </Finding>
         <Finding n={3} title="죄책감을 느껴요" source="Baumeister, Wotman & Stillwell, 1993">
           <p>
-            거절한 쪽과 거절당한 쪽의 이야기를 비교한 연구에서, 거절한 사람들은 스스로 잘못한 건 없다고 생각하면서도 상대를 아프게 한 것에 죄책감을 느꼈어요.
+            짝사랑을 거절한 쪽과 거절당한 쪽의 이야기를 비교한 연구에서, 거절한 사람들은 스스로 잘못한 건 없다고 생각하면서도 상대를 아프게 한 것에 죄책감을 느꼈어요.
           </p>
           <p>
             그리고 같은 연구에서 거절한 사람들의 상당수는 <Marked>상대가 계속 다가오는 것을 부담스럽고 불편하게</Marked> 느꼈어요.
-            죄책감이 있는 사람에게 반복된 연락은 미안함을 키우기보다, 피하고 싶은 마음을 키워요.
+            연인 사이의 이별을 직접 다룬 연구는 아니지만, 미안함이 있는 사람에게도 반복된 연락은 부담이 되기 쉬워요.
           </p>
         </Finding>
         <Finding n={4} title="아픔의 무게는 달라요" source="Perilloux & Buss, 2008">

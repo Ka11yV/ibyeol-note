@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 const REFS = [
+  "Marshall, T. C. (2012). Facebook surveillance of former romantic partners: Associations with postbreakup recovery and personal growth. Cyberpsychology, Behavior, and Social Networking, 15(10), 521–526.",
   "Brumbaugh, C. C., & Fraley, R. C. (2015). Too fast, too soon? An empirical investigation into rebound relationships. Journal of Social and Personal Relationships, 32(1), 99–118.",
   "Barber, L. L., & Cooper, M. L. (2014). Rebound sex: Sexual motives and behaviors following a relationship breakup. Archives of Sexual Behavior, 43(2), 251–265.",
   "Spielmann, S. S., MacDonald, G., & Wilson, A. E. (2009). On the rebound: Focusing on someone new helps anxiously attached individuals let go of ex-partners. Personality and Social Psychology Bulletin, 35(10), 1382–1394.",
@@ -78,10 +79,10 @@ export default function ReboundPost() {
       <ReboundReasonsDoodle />
 
       <ol className="flex flex-col gap-8">
-        <Finding n={1} title="흔들린 자존감을 확인받고 싶어서" source="Brumbaugh & Fraley, 2015">
+        <Finding n={1} title="다시 괜찮은 사람이라고 느끼고 싶어서" source="Brumbaugh & Fraley, 2015">
           <p>
             이별 뒤 새 관계를 시작하기까지의 시간을 조사한 연구에서, 더 빨리 새 관계를 시작한 사람일수록 안녕감과 자존감이 높았고,
-            자신이 매력적인 사람이라는 확신도 더 컸어요.
+            자신이 매력적인 사람이라는 확신도 더 컸어요. 다만 함께 나타난 경향이라, 무엇이 먼저인지는 알 수 없어요.
           </p>
           <p>
             이별은 &lsquo;나는 괜찮은 사람인가&rsquo;를 흔들어요. 누군가 나를 다시 좋아해 주는 경험은 그 질문에 가장 빠르게 답을 줘요.
@@ -155,7 +156,7 @@ export default function ReboundPost() {
         <ul className="flex list-disc flex-col gap-2 pl-5 text-[16px] leading-7">
           <li>두 사람 사이에 끼어들거나 관계를 흔들려는 연락</li>
           <li>새 연인에게 연락하거나 새 연인을 깎아내리는 말</li>
-          <li>두 사람의 SNS를 매일 확인하기. 이별 뒤 SNS를 자주 확인할수록 괴로움이 커져요 (Fox &amp; Tokunaga, 2015)</li>
+          <li>두 사람의 SNS를 매일 확인하기. 이별 뒤 괴로움이 클수록 SNS를 더 자주 확인하게 되고, 자주 확인하는 사람일수록 회복도 더뎠어요 (Fox &amp; Tokunaga, 2015; Marshall, 2012)</li>
           <li>&ldquo;금방 끝날 거야&rdquo;만 기다리며 내 시간을 멈춰 두기</li>
         </ul>
         <span className="pt-2 font-hand text-[24px] leading-none text-primary">해 볼 수 있는 것</span>
