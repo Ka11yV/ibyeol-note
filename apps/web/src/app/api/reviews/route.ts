@@ -11,8 +11,9 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
   try {
     const r = await saveReview(parsed.data);
-    const status = { saved: 201, not_found: 404, not_eligible: 403, duplicate: 409 }[r];
-    return NextResponse.json({ result: r }, { status });
+    const status = { saved: 201, not_found: 404, not_eligible: 403, duplicate: 409 }[r.result];
+    // 쿠폰 코드는 이 응답에만 실린다 (캐시하지 않음, 로그에 남기지 않음)
+    return NextResponse.json(r, { status, headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[api/reviews] error", { name: (e as Error)?.name, message: (e as Error)?.message });
     return NextResponse.json({ error: "server_error" }, { status: 500 });
