@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: "이별노트 — 카톡 대화로 다시 읽는 두 사람",
   description: DESCRIPTION,
   applicationName: "이별노트",
+  // 아이콘: app/favicon.ico · icon.svg · apple-icon.png 은 Next가 자동으로 연결. 홈 화면 추가용 manifest만 직접
+  manifest: "/site.webmanifest",
   // 카톡·인스타 등에 링크를 보낼 때 뜨는 미리보기 (페이지마다 덮어쓴다)
   openGraph: {
     type: "website", siteName: "이별노트", locale: "ko_KR",
