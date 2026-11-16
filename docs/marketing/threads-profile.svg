@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <rect width="1080" height="1080" fill="#FBF8F4"/>
+  <!-- 파비콘(64×64)의 노트와 하트를 원형 안전 영역 안으로: 가운데 맞춤, 13.5배 -->
+  <g transform="translate(540 540) scale(13.5) translate(-32 -32)">
+    <rect x="10" y="6" width="44" height="52" rx="6" fill="#FFFFFF" stroke="#2B3A55" stroke-width="3.2"/>
+    <line x1="20" y1="6" x2="20" y2="58" stroke="#E8838A" stroke-width="2.6"/>
+    <path d="M37 46c-7-5-11-9-11-14a5.5 5.5 0 0 1 11-1a5.5 5.5 0 0 1 11 1c0 5-4 9-11 14z" fill="#E8838A"/>
+  </g>
+</svg>

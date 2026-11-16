@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   applicationName: "이별노트",
   // 아이콘: app/favicon.ico · icon.svg · apple-icon.png 은 Next가 자동으로 연결. 홈 화면 추가용 manifest만 직접
   manifest: "/site.webmanifest",
+  // 검색 등록 소유 확인 (공개 값). 구글은 DNS TXT로 확인
+  verification: { other: { "naver-site-verification": "8d7cab8b45ad110f4cf2f88e0f3fbf899bab0d1b" } },
   // 카톡·인스타 등에 링크를 보낼 때 뜨는 미리보기 (페이지마다 덮어쓴다)
   openGraph: {
     type: "website", siteName: "이별노트", locale: "ko_KR",
