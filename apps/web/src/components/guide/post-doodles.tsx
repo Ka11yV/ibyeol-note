@@ -387,3 +387,134 @@ export function BlockedDoodle() {
     </Doodle>
   );
 }
+
+/** 운명일까 노력일까: 같은 갈등, 두 가지 믿음이 가는 길 */
+export function DestinyGrowthDoodle() {
+  return (
+    <Doodle label="같은 갈등에서 운명 믿음은 '안 맞나 봐'로, 성장 믿음은 '어디서 엇갈렸지'로 가는 두 갈래" caption="사랑에 대한 두 가지 믿음 (Knee, 1998)을 바탕으로 한 개념도예요." h={420}>
+      <Box x={240} y={24} w={160} h={68} lines={["갈등"]} fill={YELLOW} s={30} />
+      <Arrow x1={290} y1={96} cx={210} cy={130} x2={170} y2={176} />
+      <Arrow x1={350} y1={96} cx={430} cy={130} x2={470} y2={176} />
+      <T x={160} y={150} s={22} a="end">운명 믿음</T>
+      <T x={480} y={150} s={22} a="start">성장 믿음</T>
+      <Box x={40} y={186} w={250} h={82} lines={["\"우린 안 맞나 봐\""]} fill={RED} s={26} />
+      <Box x={350} y={186} w={250} h={82} lines={["\"어디서 엇갈렸지?\""]} fill={BLUE} s={26} />
+      <Arrow x1={165} y1={272} cx={165} cy={300} x2={165} y2={326} />
+      <Arrow x1={475} y1={272} cx={475} cy={300} x2={475} y2={326} />
+      <Box x={60} y={332} w={210} h={68} lines={["멀어지거나 끝"]} fill={PAPER} s={26} />
+      <Box x={370} y={332} w={210} h={68} lines={["함께 넘어가기"]} fill={GREEN} s={26} />
+    </Doodle>
+  );
+}
+
+/** 사랑의 언어: 내가 주는 사랑과 상대가 기다리는 사랑 */
+export function LoveLanguageDoodle() {
+  return (
+    <Doodle label="한 사람은 선물을 내밀고, 다른 사람은 그냥 이야기를 들어 주길 바라는 모습" caption="같은 마음도 상대에게 닿는 방식이 다를 수 있어요. 이해를 돕기 위한 예시 그림이에요." h={380}>
+      <Person x={170} y={150} mood="calm" />
+      <Person x={470} y={150} mood="sad" />
+      <rect x={222} y={196} width={56} height={46} rx={6} fill={YELLOW} />
+      <rect x={222} y={196} width={56} height={46} rx={6} />
+      <path d="M250 196 L250 242 M222 216 L278 216 M250 196 q-14 -18 -22 -4 q8 8 22 4 q14 -18 22 -4 q-8 8 -22 4" />
+      <Bubble x={60} y={24} w={210} h={64} tail="right" fill={GREEN} />
+      <T x={165} y={66} s={24}>이거 보면 좋아하겠지</T>
+      <Bubble x={380} y={24} w={230} h={64} tail="left" fill={BLUE} />
+      <T x={495} y={66} s={24}>그냥 얘기 들어 줬으면…</T>
+      <T x={170} y={350} s={24}>내가 주는 사랑</T>
+      <T x={470} y={350} s={24}>상대가 기다리는 사랑</T>
+    </Doodle>
+  );
+}
+
+/** 나만 노력하는 것 같을 때: 각자 기억하는 자기 몫이 가운데서 겹친다 */
+export function OnlyMeDoodle() {
+  return (
+    <Doodle label="0에서 100%까지의 막대 위에서, 내가 기억하는 내 몫과 상대가 기억하는 상대 몫이 가운데서 겹치는 그림" caption="각자 자기 몫을 더 크게 기억해서, 더하면 100%를 넘어요 (Ross & Sicoly, 1979). 막대의 길이는 이해를 돕기 위한 예시예요." h={340}>
+      <T x={40} y={56} s={26} a="start">내가 기억하는 내 몫</T>
+      <rect x={40} y={74} width={360} height={52} rx={10} fill={GREEN} />
+      <rect x={40} y={74} width={360} height={52} rx={10} />
+      <rect x={240} y={150} width={360} height={52} rx={10} fill={BLUE} />
+      <rect x={240} y={150} width={360} height={52} rx={10} />
+      <T x={600} y={236} s={26} a="end">상대가 기억하는 상대 몫</T>
+      <path d="M240 64 L240 212 M400 64 L400 212" strokeDasharray="4 9" stroke="oklch(0.52 0.12 18)" />
+      <path d="M40 276 L600 276 M40 266 L40 286 M600 266 L600 286" strokeWidth={2.4} />
+      <T x={40} y={316} s={22}>0</T>
+      <T x={600} y={316} s={22}>100%</T>
+      <T x={320} y={316} s={24} c="oklch(0.52 0.12 18)">둘 다 &lsquo;내가 했다&rsquo;고 기억하는 부분</T>
+      <path d="M240 262 L400 262" stroke="oklch(0.52 0.12 18)" strokeWidth={5} />
+    </Doodle>
+  );
+}
+
+/** "노력할게": 마음과 행동 사이의 틈, 그 위에 놓는 다리 */
+export function IntentionGapDoodle() {
+  return (
+    <Doodle label="'노력할게'라는 마음과 실제 행동 사이의 틈을 '언제, 무엇을'이라는 다리가 잇는 모습" caption="마음먹은 것과 행동 사이에는 틈이 있어요 (Sheeran, 2002). '언제, 무엇을'까지 정한 계획이 그 틈을 줄여요 (Gollwitzer, 1999)." h={380}>
+      <path d="M20 250 L230 250 L230 360 M410 360 L410 250 L620 250" />
+      <path d="M232 300 q20 -10 40 4 q30 18 60 -4 q30 -16 76 6" strokeDasharray="4 10" />
+      <Person x={120} y={120} mood="think" />
+      <Bubble x={50} y={14} w={170} h={56} tail="right" fill={YELLOW} />
+      <T x={135} y={52} s={26}>노력할게</T>
+      <T x={515} y={210} s={26}>달라진 행동</T>
+      <path d="M220 236 Q320 196 420 236" strokeWidth={4} />
+      <path d="M250 228 l0 22 M290 216 l0 30 M330 210 l0 32 M370 216 l0 30 M400 228 l0 20" strokeWidth={2.4} />
+      <rect x={250} y={140} width={140} height={48} rx={10} fill={GREEN} />
+      <rect x={250} y={140} width={140} height={48} rx={10} />
+      <T x={320} y={173} s={24}>언제, 무엇을</T>
+      <T x={320} y={340} s={22}>마음과 행동 사이의 틈</T>
+    </Doodle>
+  );
+}
+
+/** 재회하고 싶은 이유: 아픔을 멈추려는 길과 달라져서 다시 시작하는 길 */
+export function PainOrPersonDoodle() {
+  return (
+    <Doodle label="아픔을 멈추려고 돌아가면 같은 이별로, 달라진 우리로 돌아가면 새로운 시작으로 이어지는 갈림길" caption="같은 '다시 만나고 싶어요'도 이유에 따라 다른 길로 가요. 연구를 바탕으로 한 개념도예요." h={420}>
+      <Person x={320} y={70} mood="sad" s={0.9} />
+      <Arrow x1={290} y1={190} cx={220} cy={220} x2={180} y2={252} />
+      <Arrow x1={350} y1={190} cx={420} cy={220} x2={460} y2={252} />
+      <Box x={30} y={258} w={270} h={70} lines={["아픔을 멈추고 싶어서"]} fill={RED} s={24} />
+      <Box x={340} y={258} w={270} h={70} lines={["달라진 우리로"]} fill={GREEN} s={24} />
+      <T x={165} y={378} s={24}>잠깐 안심, 같은 이별</T>
+      <T x={475} y={378} s={24}>다시 시작</T>
+    </Doodle>
+  );
+}
+
+/** 설렘이 줄어든 뒤: 설렘은 내려오고 깊은 사랑이 올라오는 그래프 */
+export function ButterfliesDoodle() {
+  return (
+    <Doodle label="시간이 지나며 설렘은 내려오고 편안함과 깊은 친밀감은 올라가는 두 선" caption="설렘(열정적 사랑)과 깊은 친밀감(동반자적 사랑)의 흐름을 보여 주는 개념도예요 (Hatfield & Walster, 1978). 실제 모양은 커플마다 달라요." h={380}>
+      <path d="M70 40 L70 320 L610 320" />
+      <T x={340} y={362} s={24}>함께한 시간</T>
+      <path d="M80 70 C200 80 260 220 600 250" stroke="oklch(0.52 0.12 18)" strokeWidth={4} />
+      <path d="M80 290 C220 270 300 160 600 120" stroke="oklch(0.45 0.08 155)" strokeWidth={4} />
+      <T x={150} y={60} s={26} a="start" c="oklch(0.52 0.12 18)">설렘</T>
+      <T x={600} y={104} s={26} a="end" c="oklch(0.45 0.08 155)">깊은 친밀감</T>
+      <path d="M560 40 q10 -14 20 0 q10 -14 20 0 q-10 16 -20 22 q-10 -6 -20 -22" fill={RED} />
+    </Doodle>
+  );
+}
+
+/** 헤어지고 보이는 것: '그땐' 을 '다음엔' 으로 */
+export function MyMistakesDoodle() {
+  return (
+    <Doodle label="노트 왼쪽에는 '그땐', 오른쪽에는 '다음엔'이 적힌 돌아보기 노트" caption="자책 대신 '다음엔'으로 옮겨 적으면 돌아보기가 성장이 돼요. 예시 그림이에요." h={400}>
+      <rect x={60} y={30} width={520} height={340} rx={12} fill={PAPER} />
+      <rect x={60} y={30} width={520} height={340} rx={12} />
+      <path d="M320 30 L320 370" />
+      <T x={190} y={84} s={30}>그땐</T>
+      <T x={450} y={84} s={30} c="oklch(0.45 0.08 155)">다음엔</T>
+      <T x={190} y={150} s={23}>사랑은 운명이라</T>
+      <T x={190} y={180} s={23}>생각했어요</T>
+      <T x={450} y={150} s={23}>사랑은 배우는 거라</T>
+      <T x={450} y={180} s={23}>여길래요</T>
+      <T x={190} y={250} s={23}>내 방식이</T>
+      <T x={190} y={280} s={23}>정답인 줄 알았어요</T>
+      <T x={450} y={250} s={23}>상대에게 닿는</T>
+      <T x={450} y={280} s={23}>방식을 물어볼래요</T>
+      <Arrow x1={290} y1={168} cx={320} cy={150} x2={350} y2={168} />
+      <Arrow x1={290} y1={268} cx={320} cy={250} x2={350} y2={268} />
+    </Doodle>
+  );
+}
