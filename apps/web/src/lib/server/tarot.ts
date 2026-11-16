@@ -10,6 +10,7 @@ import {
 } from "../tarot/spread";
 import { computeVerdict, type TarotVerdict } from "../tarot/verdict";
 import { db } from "./supabase";
+import { tagRefSource } from "./analyses";
 import { isUuid, newAccessToken, verifyToken } from "./token";
 
 /**
@@ -83,7 +84,7 @@ export async function getTarot(id: string, token: string | null): Promise<TarotV
 
 export type CreateTarotResult = { ok: true; id: string; token: string } | { ok: false; error: "rate_limited" };
 
-export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = false): Promise<CreateTarotResult> {
+export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = false, refSource: string | null = null): Promise<CreateTarotResult> {
   if (!skipLimit) {
   const { count, error: cErr } = await db().from("tarot_readings").select("id", { count: "exact", head: true })
     .eq("client_ip_hash", ipHash).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
@@ -104,6 +105,7 @@ export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = 
     ({ data, error } = await db().from("tarot_readings").insert(row).select("id").single());
   }
   if (error || !data) throw new Error(`tarot insert failed: ${error?.code ?? "unknown"}`);
+  if (refSource) await tagRefSource("tarot_readings", data.id as string, refSource);
   return { ok: true, id: data.id as string, token };
 }
 

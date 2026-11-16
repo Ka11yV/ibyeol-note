@@ -17,7 +17,8 @@
     "dev:mark-paid": "tsx --env-file-if-exists=.env.local scripts/dev-mark-paid.mts",
     "dev:insert-sample": "tsx --env-file-if-exists=.env.local scripts/dev-insert-sample.mts",
     "dev:groble-webhook": "tsx --env-file-if-exists=.env.local scripts/dev-groble-webhook.mts",
-    "reviews": "tsx --env-file-if-exists=.env.local scripts/reviews.mts"
+    "reviews": "tsx --env-file-if-exists=.env.local scripts/reviews.mts",
+    "sources": "tsx --env-file-if-exists=.env.local scripts/sources.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

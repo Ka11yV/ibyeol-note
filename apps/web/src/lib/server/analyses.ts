@@ -34,7 +34,12 @@ export interface AnalysisView {
   expiresAt: string;
 }
 
-export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, fingerprint: string | null = null): Promise<{ id: string; token: string }> {
+/** 유입 경로 남기기 (마이그레이션 0013 전이면 조용히 건너뜀) */
+export async function tagRefSource(table: "analyses" | "tarot_readings", id: string, ref: string): Promise<void> {
+  try { await db().from(table).update({ ref_source: ref }).eq("id", id); } catch { /* 측정 실패는 무시 */ }
+}
+
+export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, fingerprint: string | null = null, refSource: string | null = null): Promise<{ id: string; token: string }> {
   const { token, hash } = newAccessToken();
   const row: Record<string, unknown> = {
     token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: "upload", stats: req.stats,
@@ -47,6 +52,7 @@ export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, 
     ({ data, error } = await db().from("analyses").insert(row).select("id").single());
   }
   if (error || !data) throw new Error(`insert failed: ${error?.code ?? "unknown"}`);
+  if (refSource) await tagRefSource("analyses", data.id as string, refSource);
   return { id: data.id as string, token };
 }
 

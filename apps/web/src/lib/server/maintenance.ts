@@ -7,6 +7,7 @@ import { db } from "./supabase";
 export const ORDER_RETENTION_MS = 5 * 365 * 24 * 3600_000;
 
 export interface MaintenanceResult {
+  oldVisitsDeleted: number;
   stuckMarkedFailed: number; expiredAnalysesDeleted: number; oldOrdersDeleted: number;
   inboxPayloadsWiped: number; inboxesDeleted: number; expiredTarotDeleted: number;
 }
@@ -57,7 +58,11 @@ export async function runMaintenance(now = Date.now()): Promise<MaintenanceResul
   // 표가 아직 없으면(마이그레이션 0008 전) 건너뛴다
   if (tarot.error && tarot.error.code !== "PGRST205" && tarot.error.code !== "42P01") throw new Error(`tarot delete failed: ${tarot.error.code}`);
 
+  // 유입 경로 방문 기록은 1년 (표가 아직 없으면 건너뜀)
+  const visits = await db().from("visits").delete().lt("created_at", new Date(now - 365 * 86_400_000).toISOString()).select("id");
+
   return {
+    oldVisitsDeleted: visits.error ? 0 : visits.data?.length ?? 0,
     expiredTarotDeleted: tarot.data?.length ?? 0,
     inboxPayloadsWiped: wiped.data?.length ?? 0,
     inboxesDeleted: inboxes.data?.length ?? 0,

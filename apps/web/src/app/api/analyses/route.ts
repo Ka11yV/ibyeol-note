@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { parseRefCookie, REF_COOKIE } from "@/lib/ref-source";
 import { AnalyzeRequestSchema } from "@/lib/analysis/schema";
 import { clientIp } from "@/lib/analysis/rate-limit-policy";
 import { createAnalysis, reuseByFingerprint, runSummary } from "@/lib/server/analyses";
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
         { status: 429, headers: { "Retry-After": String(decision.retryAfterSec) } },
       );
     }
-    const { id, token } = await createAnalysis(parsed.data, ipHash, fingerprint);
+    const { id, token } = await createAnalysis(parsed.data, ipHash, fingerprint, parseRefCookie(request.cookies.get(REF_COOKIE)?.value));
     after(() => runSummary(id, parsed.data));   // 결제 전에는 무료 요약만 (상세 분석은 결제 후 /report)
     return NextResponse.json({ id, token }, { status: 202 });
   } catch (e) {
