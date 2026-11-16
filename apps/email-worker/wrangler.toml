@@ -3,9 +3,10 @@ name = "ibyeolnote-email-worker"
 main = "src/worker.ts"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = false   # 메일만 받는다 (공개 웹 주소 없음)
 
 [vars]
 # 웹 서버 주소 (배포 후 실제 도메인으로)
-WEB_INTERNAL_API_URL = "https://example.com"
+WEB_INTERNAL_API_URL = "https://ibyeolnote.com"
 
 # 시크릿 (값은 여기 쓰지 않는다): wrangler secret put INTERNAL_API_SECRET / RAW_ENCRYPTION_KEY
