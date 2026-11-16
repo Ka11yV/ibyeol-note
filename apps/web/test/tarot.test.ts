@@ -206,3 +206,18 @@ describe("카드의 답 (판정)", () => {
     expect(findTarotIssues(deep({ answer: "카드의 답은 '아직'이에요. 흐름이 바뀔 수도 있고, 흐름이 열릴 수도 있는 흐름이에요." }), "broke_up", v, "reunion")).toContain("hedging");
   });
 });
+
+describe("카드 뽑기 전 짧은 상황", () => {
+  it("정해진 보기만 받고, 고른 것만 프롬프트에 들어간다", async () => {
+    const { TarotCreateSchema, contextLines } = await import("../src/lib/tarot/spread");
+    expect(TarotCreateSchema.safeParse({ kind: "reunion", situation: "broke_up", context: { together: "1to3y", feeling: "regret" } }).success).toBe(true);
+    expect(TarotCreateSchema.safeParse({ kind: "reunion", situation: "broke_up", context: { together: "10년" } }).success).toBe(false);
+    expect(TarotCreateSchema.safeParse({ kind: "reunion", situation: "broke_up", context: { note: "자유 글" } }).success).toBe(false);
+    expect(contextLines({ together: "1to3y", ender: "them" })).toBe("만난 기간: 1~3년\n끝을 먼저 말한 사람: 그 사람이");
+    expect(contextLines({})).toBeNull();
+    const cards = [{ n: 0, reversed: false }, { n: 6, reversed: true }, { n: 21, reversed: false }];
+    const withCtx = buildTarotInput({ kind: "reunion", situation: "broke_up", question: null, cards, verdict: computeVerdict(cards, "reunion", "broke_up"), context: { feeling: "regret" } });
+    expect(withCtx).toContain("<about_me>\n지금 가장 힘든 마음: 후회");
+    expect(buildTarotInput({ kind: "reunion", situation: "broke_up", question: null, cards, verdict: computeVerdict(cards, "reunion", "broke_up") })).not.toContain("<about_me>");
+  });
+});

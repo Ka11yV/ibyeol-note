@@ -12,7 +12,7 @@ import { ReviewPrompt } from "@/components/review-prompt";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
 import { getTarot } from "@/lib/server/tarot";
-import { isDeepV2, KIND_LABEL, SITUATION_LABEL } from "@/lib/tarot/spread";
+import { CONTEXT_OPTIONS, CONTEXT_QUESTION, isDeepV2, KIND_LABEL, SITUATION_LABEL } from "@/lib/tarot/spread";
 
 const DEFAULT_SUGGESTIONS = (blocked: boolean) => blocked
   ? ["이 마음을 어떻게 정리하면 좋을까요?", "제가 이 관계에서 배운 건 뭘까요?", "지금 저에게 필요한 건 뭘까요?"]
@@ -49,6 +49,12 @@ export default async function TarotResultPage({ params, searchParams }: {
         <div className="flex flex-col gap-2">
           <span className="text-sm text-muted-foreground">{SITUATION_LABEL[v.situation]}</span>
           <h1 className="font-serif text-[28px] leading-snug md:text-[34px]">{v.kind === "custom" ? "내가 물어본 질문" : KIND_LABEL[v.kind]}</h1>
+          {v.context && (
+            <p className="text-sm text-muted-foreground">
+              {(Object.keys(CONTEXT_QUESTION) as (keyof typeof CONTEXT_QUESTION)[]).filter((k) => v.context?.[k])
+                .map((k) => `${CONTEXT_QUESTION[k]} ${(CONTEXT_OPTIONS[k] as Record<string, string>)[v.context![k] as string]}`).join(" · ")}
+            </p>
+          )}
         </div>
 
         <RememberTarot id={v.id} token={t} createdAt={v.createdAt} question={v.kind === "custom" ? "직접 물어본 질문" : KIND_LABEL[v.kind]} cards={v.cards.slice(0, 3).map((c) => c.n)} />

@@ -44,9 +44,43 @@ export function freeMeaning(card: DrawnCard, kind: TarotKind, situation: TarotSi
   return r.love;
 }
 
+/**
+ * 카드 뽑기 전에 고르는 짧은 상황 (모두 선택). 풀이가 이 사람의 사실로 읽히게 한다.
+ * 고른 값은 정해진 보기 중 하나뿐이라 자유 글이 없고, 풀이에서 지어낸 사실 대신 이 사실만 쓴다.
+ */
+export const CONTEXT_OPTIONS = {
+  together: { lt3m: "3개월 안", "3to12m": "3개월~1년", "1to3y": "1~3년", gt3y: "3년 넘게" },
+  since: { lt1w: "일주일 안", "1to4w": "1~4주", "1to6m": "1~6개월", gt6m: "6개월 넘게" },
+  ender: { me: "내가", them: "그 사람이", mutual: "함께 정했어요", faded: "흐지부지 멀어졌어요" },
+  feeling: { miss: "그리움", regret: "후회", anger: "화", anxiety: "불안", numb: "멍함" },
+} as const;
+type Opt<K extends keyof typeof CONTEXT_OPTIONS> = keyof (typeof CONTEXT_OPTIONS)[K];
+const optEnum = <K extends keyof typeof CONTEXT_OPTIONS>(k: K) =>
+  z.enum(Object.keys(CONTEXT_OPTIONS[k]) as [Opt<K> & string, ...(Opt<K> & string)[]]);
+export const TarotContextSchema = z.object({
+  together: optEnum("together").optional(),
+  since: optEnum("since").optional(),
+  ender: optEnum("ender").optional(),
+  feeling: optEnum("feeling").optional(),
+}).strict();
+export type TarotContext = z.infer<typeof TarotContextSchema>;
+export const CONTEXT_QUESTION: Record<keyof TarotContext, string> = {
+  together: "만난 기간", since: "헤어진 지", ender: "끝을 먼저 말한 사람", feeling: "지금 가장 힘든 마음",
+};
+
+/** 프롬프트용: 고른 것만 한 줄씩 (없으면 null) */
+export function contextLines(c: TarotContext | null | undefined): string | null {
+  if (!c) return null;
+  const lines = (Object.keys(CONTEXT_QUESTION) as (keyof TarotContext)[])
+    .filter((k) => c[k])
+    .map((k) => `${CONTEXT_QUESTION[k]}: ${(CONTEXT_OPTIONS[k] as Record<string, string>)[c[k] as string]}`);
+  return lines.length ? lines.join("\n") : null;
+}
+
 export const TarotCreateSchema = z.object({
   kind: z.enum(TAROT_KINDS),
   situation: z.enum(TAROT_SITUATIONS),
+  context: TarotContextSchema.optional(),
   question: z.string().trim().max(200).optional(),
   clientSafetyFlag: z.boolean().default(false),
 }).refine((v) => v.kind !== "custom" || !!v.question, { message: "직접 묻기는 질문이 필요해요", path: ["question"] });

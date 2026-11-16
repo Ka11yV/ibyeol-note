@@ -6,10 +6,12 @@ import { generateTarotDeep, generateTarotFollowup, generateTarotPreview } from "
 import { createOpenAICaller, DEFAULT_MODEL } from "../src/lib/analysis/openai-client";
 import { SUMMARY_MODEL_DEFAULT } from "../src/lib/analysis/generate";
 import { computeVerdict } from "../src/lib/tarot/verdict";
-import type { DrawnCard, TarotKind, TarotSituation } from "../src/lib/tarot/spread";
+import type { DrawnCard, TarotContext, TarotKind, TarotSituation } from "../src/lib/tarot/spread";
 
 const c = (n: number, reversed = false): DrawnCard => ({ n, reversed });
-const CASES: { name: string; kind: TarotKind; situation: TarotSituation; cards: DrawnCard[]; follow?: string }[] = [
+const CASES: { name: string; kind: TarotKind; situation: TarotSituation; cards: DrawnCard[]; follow?: string; context?: TarotContext }[] = [
+  { name: "상황-후회", kind: "reunion", situation: "broke_up", cards: [c(16), c(12), c(17), c(2), c(15)], context: { together: "1to3y", since: "1to4w", ender: "them", feeling: "regret" } },
+  { name: "상황-그리움", kind: "their_heart", situation: "no_contact", cards: [c(6), c(17), c(19), c(3), c(9)], context: { together: "lt3m", since: "1to6m", feeling: "miss" } },
   { name: "재회-아직", kind: "reunion", situation: "broke_up", cards: [c(16), c(12), c(17), c(2), c(15)], follow: "제가 먼저 연락해도 될까요?" },
   { name: "마음-예", kind: "their_heart", situation: "no_contact", cards: [c(6), c(17), c(19), c(3), c(9)] },
   { name: "재회-닫힘", kind: "reunion", situation: "broke_up", cards: [c(13), c(16), c(16, true), c(9, true), c(15)] },
@@ -20,7 +22,7 @@ const big = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAUL
 const small = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
 await Promise.all(CASES.filter((k) => !process.env.ONLY || k.name === process.env.ONLY).map(async (k) => {
   const v = computeVerdict(k.cards, k.kind, k.situation);
-  const input = { kind: k.kind, situation: k.situation, question: null, cards: k.cards };
+  const input = { kind: k.kind, situation: k.situation, question: null, cards: k.cards, context: k.context ?? null };
   const pv = await generateTarotPreview(input, call, small);
   const dp = await generateTarotDeep({ ...input, preview: pv.output }, call, big);
   let fu = "";
@@ -33,5 +35,7 @@ await Promise.all(CASES.filter((k) => !process.env.ONLY || k.name === process.en
 [미리보기 story] ${pv.output.story}  (실패: ${pv.meta.failures.join(",") || "없음"})
 [verdictWhy] ${dp.output.verdictWhy}
 [answer] ${dp.output.answer}
+[overview] ${dp.output.overview}
+[지나온 흐름] ${dp.output.cards[0].reading}
 [advice] ${dp.output.advice.join(" / ")}  (실패: ${dp.meta.failures.join(",") || "없음"})${fu}`);
 }));

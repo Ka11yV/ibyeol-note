@@ -6,7 +6,10 @@ import { Loader2 } from "lucide-react";
 import { detectSelfHarm, maskText } from "@reconnect/analyzer";
 import { Button } from "@/components/ui/button";
 import { tarotPath } from "@/lib/recent-path";
-import { KIND_LABEL, SITUATION_LABEL, TAROT_KINDS, TAROT_SITUATIONS, type TarotKind, type TarotSituation } from "@/lib/tarot/spread";
+import {
+  CONTEXT_OPTIONS, CONTEXT_QUESTION, KIND_LABEL, SITUATION_LABEL, TAROT_KINDS, TAROT_SITUATIONS,
+  type TarotContext, type TarotKind, type TarotSituation,
+} from "@/lib/tarot/spread";
 import { cn } from "@/lib/utils";
 import { TarotBack } from "./tarot-card";
 
@@ -14,14 +17,14 @@ import { TarotBack } from "./tarot-card";
  * 타로 시작: 질문 고르기 → 상황 고르기 → 펼친 카드 22장 중 3장 고르기.
  * 사용자가 고른 자리는 마음을 담는 의식이고, 실제 카드는 서버가 무작위로 정한다(다시 뽑아 원하는 카드를 고르지 못하게).
  */
-function Chips<T extends string>({ options, labels, value, onChange, label }: {
-  options: readonly T[]; labels: Record<T, string>; value: T | null; onChange: (v: T) => void; label: string;
+function Chips<T extends string>({ options, labels, value, onChange, label, small }: {
+  options: readonly T[]; labels: Record<T, string>; value: T | null; onChange: (v: T) => void; label: string; small?: boolean;
 }) {
   return (
     <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)}
-          className={cn("rounded-full px-4 py-2 text-[15px] transition-colors",
+          className={cn("rounded-full transition-colors", small ? "px-3.5 py-1.5 text-[14px]" : "px-4 py-2 text-[15px]",
             value === o ? "bg-foreground text-background" : "bg-card text-secondary-foreground ring-1 ring-border hover:bg-muted")}>
           {labels[o]}
         </button>
@@ -32,6 +35,10 @@ function Chips<T extends string>({ options, labels, value, onChange, label }: {
 
 const PICK = 3;
 
+/** 상황별로 물어볼 것 (만나는 중이면 헤어진 시기·끝낸 사람은 묻지 않는다) */
+const contextKeys = (s: TarotSituation | null): (keyof TarotContext)[] =>
+  s === "dating" ? ["together", "feeling"] : ["together", "since", "ender", "feeling"];
+
 export function TarotAsk() {
   const router = useRouter();
   const [kind, setKind] = useState<TarotKind | null>(null);
@@ -41,6 +48,8 @@ export function TarotAsk() {
   const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [context, setContext] = useState<TarotContext>({});
+  const setCtx = (k: keyof TarotContext, v: string) => setContext((c) => ({ ...c, [k]: c[k] === v ? undefined : v }));
 
   const ready = kind && situation && (kind !== "custom" || question.trim().length >= 2);
 
@@ -56,7 +65,10 @@ export function TarotAsk() {
       const q = kind === "custom" ? maskText(question.trim()).slice(0, 200) : undefined;
       const res = await fetch("/api/tarot", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, situation, question: q, clientSafetyFlag: q ? detectSelfHarm([question]) : false }),
+        body: JSON.stringify({
+          kind, situation, question: q, clientSafetyFlag: q ? detectSelfHarm([question]) : false,
+          context: Object.fromEntries(contextKeys(situation).filter((k) => context[k]).map((k) => [k, context[k]])),
+        }),
       });
       if (res.status === 429) { setError("오늘은 카드를 많이 뽑았어요. 내일 다시 찾아와 주세요."); setBusy(false); return; }
       if (!res.ok) throw new Error(String(res.status));
@@ -87,6 +99,24 @@ export function TarotAsk() {
           <h2 className="font-serif text-[22px]">지금 두 사람은</h2>
           <Chips options={TAROT_SITUATIONS} labels={SITUATION_LABEL} value={situation} onChange={setSituation} label="상황" />
         </div>
+        {situation && (
+          <div className="flex flex-col gap-4 rounded-2xl bg-card/60 p-4 ring-1 ring-border sm:p-5">
+            <div className="flex flex-col gap-0.5">
+              <h2 className="font-serif text-[19px]">조금만 더 알려 주면, 카드가 내 이야기로 읽혀요</h2>
+              <span className="text-sm text-muted-foreground">모두 고르지 않아도 돼요</span>
+            </div>
+            {contextKeys(situation).map((k) => {
+              const opts = CONTEXT_OPTIONS[k] as Record<string, string>;
+              return (
+                <div key={k} className="flex flex-col gap-2">
+                  <span className="text-sm text-secondary-foreground">{CONTEXT_QUESTION[k]}</span>
+                  <Chips small options={Object.keys(opts)} labels={opts} value={(context[k] as string | undefined) ?? null}
+                    onChange={(v) => setCtx(k, v)} label={CONTEXT_QUESTION[k]} />
+                </div>
+              );
+            })}
+          </div>
+        )}
         <Button size="lg" className="h-12 rounded-full text-base" disabled={!ready} onClick={() => setStage("pick")}>
           카드 펼치기
         </Button>

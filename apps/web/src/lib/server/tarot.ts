@@ -6,7 +6,7 @@ import { createOpenAICaller, DEFAULT_MODEL } from "../analysis/openai-client";
 import { generateTarotDeep, generateTarotFollowup, generateTarotPreview, hookLead } from "../tarot/deep";
 import { SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import {
-  DrawnCardsSchema, FOLLOWUP_LIMIT, isDeepV2, TarotPreviewOutput, type DrawnCard, type TarotPreviewT, type StoredTarotDeep, type TarotCreate, type TarotFollowup, type TarotKind, type TarotSituation,
+  DrawnCardsSchema, FOLLOWUP_LIMIT, isDeepV2, TarotContextSchema, TarotPreviewOutput, type TarotContext, type DrawnCard, type TarotPreviewT, type StoredTarotDeep, type TarotCreate, type TarotFollowup, type TarotKind, type TarotSituation,
 } from "../tarot/spread";
 import { computeVerdict, type TarotVerdict } from "../tarot/verdict";
 import { db } from "./supabase";
@@ -38,18 +38,27 @@ export interface TarotView {
   createdAt: string;
   /** 카드의 답 (다섯 장 전부로 서버가 계산, 결제 전에도 판정 한마디만 보낸다). 위기 신호가 있으면 보여 주지 않는다 */
   verdict: Omit<TarotVerdict, "score"> | null;
+  /** 카드 뽑기 전에 고른 짧은 상황 (없으면 null) */
+  context: TarotContext | null;
 }
 
 interface Row {
   id: string; token_hash: string; kind: TarotKind; situation: TarotSituation; question: string | null; cards: unknown;
   is_paid: boolean; status: TarotView["status"]; generating_since: string | null; ai_reading: StoredTarotDeep | null; safety_flag: boolean;
   created_at: string;
+  context?: unknown;
 }
+
+/** 저장된 상황 (마이그레이션 0012 전이거나 비어 있으면 null) */
+const ctxOf = (r: Row): TarotContext | null => {
+  const p = TarotContextSchema.safeParse(r.context);
+  return p.success && Object.keys(p.data).length ? p.data : null;
+};
 
 async function load(id: string, token: string | null): Promise<Row | null> {
   if (!isUuid(id)) return null;
   const { data } = await db().from("tarot_readings")
-    .select("id, token_hash, kind, situation, question, cards, is_paid, status, generating_since, ai_reading, safety_flag, created_at")
+    .select("*")   // context 칸은 마이그레이션 0012 뒤에만 있어서, 이름을 나열하지 않는다
     .eq("id", id).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (!data || !verifyToken(token, data.token_hash)) return null;
   return data as Row;
@@ -62,6 +71,7 @@ const toView = (r: Row): TarotView => {
   id: r.id, kind: r.kind, situation: r.situation, cards: r.is_paid ? all : all.slice(0, 3), extraCount: all.length - 3,
   isPaid: r.is_paid, status: r.status, deep: r.is_paid ? r.ai_reading : null, safetyFlag: r.safety_flag,
   hasQuestion: !!r.question, createdAt: r.created_at,
+  context: ctxOf(r),
   verdict: r.safety_flag ? null : (({ score: _s, ...v }) => v)(computeVerdict(all, r.kind, r.situation)),
   };
 };
@@ -83,10 +93,16 @@ export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = 
 
   const { token, hash } = newAccessToken();
   const question = req.kind === "custom" ? req.question ?? null : null;
-  const { data, error } = await db().from("tarot_readings").insert({
+  const row: Record<string, unknown> = {
     token_hash: hash, kind: req.kind, situation: req.situation, question, cards: drawCards(),
     safety_flag: req.clientSafetyFlag || (question ? detectSelfHarm([question]) : false), client_ip_hash: ipHash,
-  }).select("id").single();
+  };
+  const ctx = req.context && Object.keys(req.context).length ? req.context : null;
+  let { data, error } = await db().from("tarot_readings").insert(ctx ? { ...row, context: ctx } : row).select("id").single();
+  // 마이그레이션 0012 전: 상황 칸이 없으면 상황 없이 저장 (풀이는 예전처럼)
+  if (error && ctx && (error.code === "PGRST204" || error.code === "42703")) {
+    ({ data, error } = await db().from("tarot_readings").insert(row).select("id").single());
+  }
   if (error || !data) throw new Error(`tarot insert failed: ${error?.code ?? "unknown"}`);
   return { ok: true, id: data.id as string, token };
 }
@@ -121,7 +137,7 @@ export async function getOrMakePreview(id: string, token: string | null): Promis
   try {
     const model = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
     const { output, meta } = await generateTarotPreview(
-      { kind: r.kind, situation: r.situation, question: r.question, cards }, createOpenAICaller(), model,
+      { kind: r.kind, situation: r.situation, question: r.question, cards, context: ctxOf(r) }, createOpenAICaller(), model,
     );
     // 동시에 두 번 만들어졌으면 먼저 저장된 것을 쓴다
     const { data: saved2 } = await db().from("tarot_readings").update({ preview: output }).eq("id", id).is("preview", null).select("id");
@@ -160,7 +176,7 @@ export async function makeDeepReading(id: string, token: string | null): Promise
     const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL;
     const preview = await readPreview(id);
     const { output, meta } = await generateTarotDeep(
-      { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards), preview },
+      { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards), context: ctxOf(r), preview },
       createOpenAICaller(), model,
     );
     const { error: uErr } = await db().from("tarot_readings")
@@ -207,7 +223,7 @@ export async function askFollowup(id: string, token: string | null, question: st
     const { output, meta } = await generateTarotFollowup({
       kind: r.kind, situation: r.situation, cards, readingSummary,
       previous: prev.map((p) => ({ question: p.question, card: p.card, answer: p.answer })),
-      question, clarifier, isLast, verdict: computeVerdict(cards, r.kind, r.situation),
+      question, clarifier, isLast, verdict: computeVerdict(cards, r.kind, r.situation), context: ctxOf(r),
     }, createOpenAICaller(), model);
     const followup: TarotFollowup = { ...output, question, card: clarifier };
     const { error } = await db().from("tarot_readings")

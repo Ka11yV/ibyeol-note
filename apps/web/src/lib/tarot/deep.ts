@@ -7,7 +7,7 @@ import { AnalysisFailedError, parseJson, type CallModel, type ModelTurn } from "
 import { hasGarbledOrJargon, scanBannedTexts } from "../analysis/validate";
 import { MAJOR_CARDS } from "./cards";
 import { computeVerdict, hedgeCount, statesVerdictFirst, type TarotVerdict } from "./verdict";
-import { TarotDeepOutput, TarotFollowupOutput, TarotPreviewOutput, type TarotPreviewT, type DrawnCard, type TarotDeepT, type TarotFollowupOut, type TarotKind, type TarotSituation } from "./spread";
+import { TarotDeepOutput, TarotFollowupOutput, TarotPreviewOutput, type TarotPreviewT, type DrawnCard, type TarotDeepT, type TarotFollowupOut, type TarotContext, type TarotKind, type TarotSituation } from "./spread";
 
 /** 숫자 확률, 기간 예언, 장담 */
 const PREDICTION = /\d+\s?%|\d+\s?(일|주|주일|개월|달|년)\s?(안|이내|뒤|후|만에|내)|(반드시|무조건|확실히|틀림없이|100%)\s?(다시\s?)?(만나|돌아오|돌아올|연락|재회|이어)/;
@@ -29,7 +29,7 @@ export function findTarotIssues(o: TarotDeepT, situation: TarotSituation, verdic
 }
 
 export async function generateTarotDeep(
-  input: { kind: TarotKind; situation: TarotSituation; question: string | null; cards: DrawnCard[]; preview?: TarotPreviewT | null },
+  input: { kind: TarotKind; situation: TarotSituation; question: string | null; cards: DrawnCard[]; context?: TarotContext | null; preview?: TarotPreviewT | null },
   callModel: CallModel, model?: string,
 ): Promise<{ output: TarotDeepT; meta: { attempts: number; failures: string[] } }> {
   const verdict = computeVerdict(input.cards, input.kind, input.situation);
@@ -118,7 +118,7 @@ export function findPreviewIssues(o: TarotPreviewT, situation: TarotSituation, h
 }
 
 export async function generateTarotPreview(
-  input: { kind: TarotKind; situation: TarotSituation; question: string | null; cards: DrawnCard[] },
+  input: { kind: TarotKind; situation: TarotSituation; question: string | null; cards: DrawnCard[]; context?: TarotContext | null },
   callModel: CallModel, model?: string,
 ): Promise<{ output: TarotPreviewT; meta: { attempts: number; failures: string[] } }> {
   const turns: ModelTurn[] = [{ role: "user", content: buildTarotPreviewInput({ ...input, verdict: computeVerdict(input.cards, input.kind, input.situation) }) }];
