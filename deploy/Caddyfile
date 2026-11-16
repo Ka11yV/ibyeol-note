@@ -1,5 +1,15 @@
-# SITE_HOST: 도메인을 사기 전에는 150-230-255-75.sslip.io (무료, Let's Encrypt 인증서 자동)
-#            도메인을 사면 서버의 ~/ibyeolnote/.env 에서 SITE_HOST 만 바꾸고 다시 띄운다
+# SITE_HOST: 정식 주소 (서버의 ~/ibyeolnote/.env). 지금은 ibyeolnote.com
+# 예전 주소와 www 는 정식 주소로 영구 이동 (결과 링크의 경로·쿼리는 그대로 붙여서)
+150-230-255-75.sslip.io, www.{$SITE_HOST} {
+	# 그로블 웹훅·결제 후 돌아오기는 예전 주소로 와도 그대로 처리 (POST 는 이동을 따라가지 않을 수 있으므로)
+	handle /api/webhooks/* {
+		reverse_proxy web:3000
+	}
+	handle {
+		redir https://{$SITE_HOST}{uri} permanent
+	}
+}
+
 {$SITE_HOST} {
 	encode zstd gzip
 	# 메일로 받은 대화 파일·분석 요청 본문 (20MB 메일 첨부의 base64까지)
