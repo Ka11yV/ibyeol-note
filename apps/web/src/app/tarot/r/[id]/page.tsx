@@ -62,14 +62,14 @@ export default async function TarotResultPage({ params, searchParams }: {
 
         {v.deep ? (
           <>
-            <TarotDeepView deep={v.deep} />
+            <TarotDeepView deep={v.deep} verdict={v.verdict} />
             <TarotFollowups id={v.id} token={t} initial={v.deep.followups ?? []} blocked={blocked}
               suggestions={isDeepV2(v.deep) && v.deep.nextQuestions?.length ? v.deep.nextQuestions : DEFAULT_SUGGESTIONS(blocked)} />
             <ReviewPrompt kind="tarot" id={v.id} token={t} />
           </>
         )
-          : v.isPaid ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} />
-          : <TarotDeepPaywall id={v.id} token={t} priceLabel={price()} available={!!readGrobleTarotProductId()} blocked={blocked} extraCount={v.extraCount} />}
+          : v.isPaid ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} verdict={v.verdict} />
+          : <TarotDeepPaywall id={v.id} token={t} priceLabel={price()} available={!!readGrobleTarotProductId()} blocked={blocked} extraCount={v.extraCount} verdict={v.verdict} />}
 
         <section className="flex flex-col gap-4 border-t border-border pt-8">
           <h2 className="font-serif text-[24px] leading-snug">카드가 보여 준 흐름, 실제 대화에서 확인해 보세요</h2>

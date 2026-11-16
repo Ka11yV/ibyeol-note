@@ -6,14 +6,34 @@ import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { savePendingCheckout } from "@/lib/pending-checkout";
 import { EXTRA_POSITIONS, isDeepV2, type StoredTarotDeep } from "@/lib/tarot/spread";
+import type { TarotVerdict } from "@/lib/tarot/verdict";
 import { TarotBack } from "./tarot-card";
 
 function Label({ children }: { children: React.ReactNode }) {
   return <span className="font-hand text-[22px] leading-none text-primary">{children}</span>;
 }
 
+type Verdict = Omit<TarotVerdict, "score">;
+
+/** 카드의 답: 다섯 장으로 서버가 정한 판정 한마디와 속도. 결제 전에도 보인다 */
+export function TarotVerdictCard({ verdict, why, note }: { verdict: Verdict; why?: string | null; note?: string }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6" aria-label="카드의 답">
+      <Label>카드의 답</Label>
+      <p className="font-serif text-[30px] leading-tight text-primary md:text-[34px]">{verdict.label}</p>
+      {verdict.tempo && (
+        <p className="text-[15px] text-secondary-foreground">
+          <span className="text-muted-foreground">속도</span> · {verdict.tempo.label}
+        </p>
+      )}
+      {why && <p className="pt-1 text-[16px] leading-8">{why}</p>}
+      {note && <p className="pt-1 text-sm leading-6 text-muted-foreground">{note}</p>}
+    </section>
+  );
+}
+
 /** 깊은 풀이 보여 주기 (새 형식: 카드 상징·자리별 풀이·카드 사이의 이야기·그 사람의 마음 / 예전 형식도 그대로 보여 준다) */
-export function TarotDeepView({ deep }: { deep: StoredTarotDeep }) {
+export function TarotDeepView({ deep, verdict }: { deep: StoredTarotDeep; verdict?: Verdict | null }) {
   if (!isDeepV2(deep)) {
     return (
       <section className="paper relative flex flex-col gap-6 rounded-[4px] py-8 pl-[calc(var(--margin-x)+16px)] pr-6">
@@ -32,7 +52,11 @@ export function TarotDeepView({ deep }: { deep: StoredTarotDeep }) {
       </section>
     );
   }
+  // 판정은 판정을 알고 쓴 풀이(verdictWhy가 있는 것)에만 붙인다. 예전 풀이와 어긋나지 않게
+  const showVerdict = !!verdict && !!deep.verdictWhy;
   return (
+    <div className="flex flex-col gap-6">
+    {showVerdict && <TarotVerdictCard verdict={verdict} why={deep.verdictWhy} />}
     <section className="paper relative flex flex-col gap-8 rounded-[4px] py-8 pl-[calc(var(--margin-x)+16px)] pr-6">
       <span className="tape" aria-hidden />
       <div className="flex flex-col gap-3">
@@ -79,13 +103,14 @@ export function TarotDeepView({ deep }: { deep: StoredTarotDeep }) {
       </div>
       <p className="font-serif text-[17px] leading-8 text-secondary-foreground">{deep.closing}</p>
     </section>
+    </div>
   );
 }
 
 const LINES = ["카드를 다시 펼쳐 보고 있어요", "그림 속 상징을 읽고 있어요", "카드들을 하나의 이야기로 잇고 있어요", "질문에 맞는 답을 고르고 있어요"];
 
 /** 결제는 됐고 풀이가 아직 없을 때: 만들기를 요청하고 기다린다 */
-export function TarotDeepLoader({ id, token, initialFailed }: { id: string; token: string; initialFailed: boolean }) {
+export function TarotDeepLoader({ id, token, initialFailed, verdict }: { id: string; token: string; initialFailed: boolean; verdict?: Verdict | null }) {
   const router = useRouter();
   const [deep, setDeep] = useState<StoredTarotDeep | null>(null);
   const [failed, setFailed] = useState(false);
@@ -111,7 +136,7 @@ export function TarotDeepLoader({ id, token, initialFailed }: { id: string; toke
     return () => { stopped = true; clearInterval(tick); };
   }, [id, token, attempt, router]);
 
-  if (deep) return <TarotDeepView deep={deep} />;
+  if (deep) return <TarotDeepView deep={deep} verdict={verdict} />;
   if (failed || attempt === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl bg-muted/70 p-6 text-center">
@@ -159,8 +184,8 @@ function Bars({ widths }: { widths: string[] }) {
 }
 
 /** 결제 전: 첫 풀이 + 엎어 둔 두 장 + 이어지는 문장 + 결제 버튼 */
-export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, extraCount }: {
-  id: string; token: string; priceLabel: string; available: boolean; blocked: boolean; extraCount: number;
+export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, extraCount, verdict }: {
+  id: string; token: string; priceLabel: string; available: boolean; blocked: boolean; extraCount: number; verdict?: Verdict | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -182,13 +207,21 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, ex
   }
 
   const withPreview = state !== "none" && extraCount > 0;
-  const title = !extraCount ? "세 장이 내 질문에 하는 이야기"
+  // 판정을 먼저 보여 주고, '왜'와 '무엇이 바뀌면'을 결제 뒤로 (차단 상황은 판정 대신 돌봄이라 그대로)
+  const title = verdict && !blocked ? `카드는 왜 '${verdict.label}'라고 했을까요`
+    : !extraCount ? "세 장이 내 질문에 하는 이야기"
     : withPreview ? (blocked ? "엎어 둔 두 장이 마저 하려는 이야기" : "그 사람의 마음 카드를 뒤집어 볼까요")
     : "카드 두 장을 더 펼쳐 볼까요";
   const cta = !extraCount ? "깊은 풀이 보기" : blocked ? "남은 두 장 보기" : "그 사람의 마음 보기";
 
   return (
     <section className="flex flex-col gap-6">
+      {verdict && (
+        <TarotVerdictCard verdict={verdict}
+          note={blocked ? "차단은 그 사람이 분명하게 전한 마음이라, 카드는 다가가는 쪽보다 내 마음을 돌보는 쪽으로 읽었어요."
+            : extraCount > 0 ? "엎어 둔 두 장까지 다섯 장으로 정한 답이에요. 왜 이렇게 나왔는지, 무엇이 바뀌면 달라지는지는 깊은 풀이에 있어요."
+            : "왜 이렇게 나왔는지, 무엇이 바뀌면 달라지는지는 깊은 풀이에 있어요."} />
+      )}
       {withPreview && (
         <div className="paper relative flex flex-col gap-3 rounded-[4px] py-7 pl-[calc(var(--margin-x)+14px)] pr-5 sm:pr-6" aria-live="polite">
           <span className="tape" aria-hidden />
@@ -236,7 +269,8 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, ex
 
         <ul className="flex flex-col gap-1.5 text-[15px] leading-7 text-secondary-foreground">
           {extraCount > 0 && <li>{blocked ? "그 사람의 마음, 그리고 지금 내 마음을 붙잡고 있는 것" : "이어지는 그 사람의 마음, 그리고 우리 사이를 막고 있는 것"}</li>}
-          <li>카드 그림 속 상징으로 읽는 장마다의 깊은 풀이와 질문에 대한 카드의 답</li>
+          <li>{verdict && !blocked ? `'${verdict.label}'가 나온 이유와, 무엇이 먼저 바뀌어야 하는지` : "질문에 대한 카드의 답"}</li>
+          <li>카드 그림 속 상징으로 읽는 장마다의 깊은 풀이</li>
           <li>오늘부터 해 볼 수 있는 구체적인 행동 세 가지</li>
           <li>궁금한 게 생기면 보충 카드를 뽑아 이어서 물어보기</li>
         </ul>

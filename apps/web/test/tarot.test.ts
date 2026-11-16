@@ -3,6 +3,7 @@ import { MAJOR_CARDS } from "../src/lib/tarot/cards";
 import { freeMeaning, TarotCreateSchema, type TarotDeepT } from "../src/lib/tarot/spread";
 import { findTarotIssues, generateTarotDeep } from "../src/lib/tarot/deep";
 import { buildTarotInput } from "../src/prompts/tarot";
+import { computeVerdict, statesVerdictFirst, verdictScore } from "../src/lib/tarot/verdict";
 import { drawCards } from "../src/lib/server/tarot";
 import { decideGrobleEvent } from "../src/lib/payments/groble";
 import type { CallModel } from "../src/lib/analysis/generate";
@@ -19,6 +20,7 @@ const deep = (over: Partial<TarotDeepT> = {}): TarotDeepT => ({
   ],
   interplay: "무너짐 뒤의 고요가 희망으로 이어져요.",
   theirHeart: null,
+  verdictWhy: "앞으로 자리의 별이 회복을 말하고, 지금 자리의 은둔자가 혼자의 시간을 말해서예요.",
   answer: "카드는 서두르지 않을 때 다시 이어질 흐름이 있다고 말해요.",
   advice: ["두 사람이 어디서 엇갈렸는지 적어 보세요.", "오늘은 일찍 잠자리에 드세요.", "믿는 친구에게 마음을 털어놓아 보세요."],
   reflection: "나는 그 사람을 그리워하는 걸까, 그때의 나를 그리워하는 걸까요?",
@@ -47,6 +49,7 @@ describe("타로", () => {
     const call = vi.fn<CallModel>().mockResolvedValueOnce(ok(deep())).mockResolvedValueOnce(ok(deep({
       cards: [...deep().cards, { position: "그 사람의 마음", symbol: "s", reading: "r" }, { position: "우리 사이를 막는 것", symbol: "s", reading: "r" }],
       theirHeart: "카드는 그 사람도 마음을 정리하는 중이라고 말해요.",
+      answer: "카드의 답은 '열려 있어요'예요. 서두르지 않으면 다시 이야기할 자리가 생겨요.",
     })));
     const r = await generateTarotDeep({ kind: "reunion", situation: "no_contact", question: null, cards: five }, call);
     expect(r.meta.failures).toContain("tarot:card_count");
@@ -80,7 +83,8 @@ describe("타로", () => {
   });
 
   it("프롬프트에 카드 세 장과 자리, 상황이 들어간다", () => {
-    const input = buildTarotInput({ kind: "reunion", situation: "blocked", question: null, cards: [{ n: 0, reversed: false }, { n: 6, reversed: true }, { n: 21, reversed: false }] });
+    const cards = [{ n: 0, reversed: false }, { n: 6, reversed: true }, { n: 21, reversed: false }];
+    const input = buildTarotInput({ kind: "reunion", situation: "blocked", question: null, cards, verdict: computeVerdict(cards, "reunion", "blocked") });
     expect(input).toContain("지나온 흐름: 바보");
     expect(input).toContain("지금: 연인(The Lovers) 역방향");
     expect(input).toContain("차단당했어요");
@@ -122,6 +126,7 @@ describe("이어서 묻기", () => {
     const r = await generateTarotFollowup({
       kind: "reunion", situation: "broke_up", cards: [{ n: 0, reversed: false }, { n: 1, reversed: false }, { n: 2, reversed: false }],
       readingSummary: "요약", previous: [], question: "그 사람은 후회할까요?", clarifier: { n: 18, reversed: false }, isLast: true,
+      verdict: computeVerdict([{ n: 0, reversed: false }, { n: 1, reversed: false }, { n: 2, reversed: false }], "reunion", "broke_up"),
     }, call);
     expect(r.output.nextQuestions).toEqual([]);
     expect(r.output.closing).toBeTruthy();
@@ -151,8 +156,53 @@ describe("첫 풀이 (무료)", () => {
   it("깊은 풀이 프롬프트에 첫 풀이가 이어진다", () => {
     const input = buildTarotInput({ kind: "reunion", situation: "broke_up", question: null,
       cards: [{ n: 0, reversed: false }, { n: 1, reversed: false }, { n: 2, reversed: false }, ...hidden],
-      preview: pv("세 장의 이야기는 그 사람 쪽으로 이어져요. 카드는 아직 남은 마음이 있다고 말해요.") });
+      preview: pv("세 장의 이야기는 그 사람 쪽으로 이어져요. 카드는 아직 남은 마음이 있다고 말해요."),
+      verdict: computeVerdict([{ n: 0, reversed: false }, { n: 1, reversed: false }, { n: 2, reversed: false }, ...hidden], "reunion", "broke_up") });
     expect(input).toContain("<first_reading>");
     expect(input).toContain("theirHeart");
+  });
+});
+
+describe("카드의 답 (판정)", () => {
+  const c = (n: number, reversed = false) => ({ n, reversed });
+  it("카드로 정해진다: 같은 카드면 같은 답", () => {
+    // 태양·별·연인 정방향 → 열려 있어요
+    expect(computeVerdict([c(19), c(17), c(6), c(19 - 1), c(3)], "reunion", "broke_up").key).toBe("yes");
+    // 탑·죽음·탑 성향 → 닫혀 있어요, 속도 없음
+    const no = computeVerdict([c(16), c(13), c(16, true), c(15), c(16)], "reunion", "broke_up");
+    expect(no.key).toBe("no");
+    expect(no.tempo).toBeNull();
+    // 매달린 사람·달 → 아직이에요
+    expect(computeVerdict([c(12), c(18), c(2)], "reunion", "no_contact").label).toBe("아직이에요");
+  });
+  it("'앞으로' 카드로 속도: 전차는 빠르게, 별은 천천히, 역방향은 멈춤", () => {
+    expect(computeVerdict([c(19), c(17), c(7)], "reunion", "broke_up").tempo?.key).toBe("fast");
+    expect(computeVerdict([c(19), c(6), c(17)], "reunion", "broke_up").tempo?.key).toBe("slow");
+    expect(computeVerdict([c(19), c(17), c(14, true)], "reunion", "broke_up").tempo?.key).toBe("stalled");
+  });
+  it("차단 상황은 카드와 상관없이 내 마음을 돌보는 쪽, 속도도 없음", () => {
+    const v = computeVerdict([c(19), c(17), c(6)], "reunion", "blocked");
+    expect(v.key).toBe("blocked");
+    expect(v.tempo).toBeNull();
+  });
+  it("질문 종류마다 판정 말이 다르다", () => {
+    const cards = [c(19), c(17), c(6)];
+    expect(computeVerdict(cards, "their_heart", "broke_up").label).toBe("마음이 남아 있는 쪽이에요");
+    expect(computeVerdict(cards, "custom", "broke_up").label).toBe("'예'에 가까워요");
+  });
+  it("판정이 한쪽으로 쏠리지 않는다 (무작위 5장 1만 번)", () => {
+    let seed = 7;
+    const rand = (max: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % max; };
+    const n = { yes: 0, wait: 0, no: 0 } as Record<string, number>;
+    for (let i = 0; i < 10000; i++) n[computeVerdict(drawCards(rand), "reunion", "broke_up").key]++;
+    for (const k of ["yes", "wait", "no"]) expect(n[k]).toBeGreaterThan(1500);
+    expect(verdictScore([c(19), c(17), c(6)])).toBe(3.5);
+  });
+  it("풀이 첫 문장에 판정이 없으면 다시 쓰게 한다", () => {
+    const v = computeVerdict([c(12), c(18), c(2)], "reunion", "broke_up");
+    expect(statesVerdictFirst("카드의 답은 '아직'이에요. 조금 더 시간이 필요해요.", v, "reunion")).toBe(true);
+    expect(statesVerdictFirst("마음이 많이 힘드셨죠. 카드는 아직이라고 말해요.", v, "reunion")).toBe(false);
+    expect(findTarotIssues(deep({ answer: "마음이 많이 힘드셨죠. 흐름이 바뀔 수도 있어요." }), "broke_up", v, "reunion")).toContain("verdict_not_first");
+    expect(findTarotIssues(deep({ answer: "카드의 답은 '아직'이에요. 흐름이 바뀔 수도 있고, 흐름이 열릴 수도 있는 흐름이에요." }), "broke_up", v, "reunion")).toContain("hedging");
   });
 });

@@ -8,6 +8,7 @@ import { SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import {
   DrawnCardsSchema, FOLLOWUP_LIMIT, isDeepV2, TarotPreviewOutput, type DrawnCard, type TarotPreviewT, type StoredTarotDeep, type TarotCreate, type TarotFollowup, type TarotKind, type TarotSituation,
 } from "../tarot/spread";
+import { computeVerdict, type TarotVerdict } from "../tarot/verdict";
 import { db } from "./supabase";
 import { isUuid, newAccessToken, verifyToken } from "./token";
 
@@ -35,6 +36,8 @@ export interface TarotView {
   /** 결제 전에도 '더 펼칠 카드가 있다'는 건 알려 준다 (카드 내용은 결제 후에만) */
   extraCount: number;
   createdAt: string;
+  /** 카드의 답 (다섯 장 전부로 서버가 계산, 결제 전에도 판정 한마디만 보낸다). 위기 신호가 있으면 보여 주지 않는다 */
+  verdict: Omit<TarotVerdict, "score"> | null;
 }
 
 interface Row {
@@ -59,6 +62,7 @@ const toView = (r: Row): TarotView => {
   id: r.id, kind: r.kind, situation: r.situation, cards: r.is_paid ? all : all.slice(0, 3), extraCount: all.length - 3,
   isPaid: r.is_paid, status: r.status, deep: r.is_paid ? r.ai_reading : null, safetyFlag: r.safety_flag,
   hasQuestion: !!r.question, createdAt: r.created_at,
+  verdict: r.safety_flag ? null : (({ score: _s, ...v }) => v)(computeVerdict(all, r.kind, r.situation)),
   };
 };
 
@@ -203,7 +207,7 @@ export async function askFollowup(id: string, token: string | null, question: st
     const { output, meta } = await generateTarotFollowup({
       kind: r.kind, situation: r.situation, cards, readingSummary,
       previous: prev.map((p) => ({ question: p.question, card: p.card, answer: p.answer })),
-      question, clarifier, isLast,
+      question, clarifier, isLast, verdict: computeVerdict(cards, r.kind, r.situation),
     }, createOpenAICaller(), model);
     const followup: TarotFollowup = { ...output, question, card: clarifier };
     const { error } = await db().from("tarot_readings")
