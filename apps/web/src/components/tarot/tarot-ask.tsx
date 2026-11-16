@@ -102,8 +102,8 @@ export function TarotAsk() {
         {situation && (
           <div className="flex flex-col gap-4 rounded-2xl bg-card/60 p-4 ring-1 ring-border sm:p-5">
             <div className="flex flex-col gap-0.5">
-              <h2 className="font-serif text-[19px]">조금만 더 알려 주면, 카드가 내 이야기로 읽혀요</h2>
-              <span className="text-sm text-muted-foreground">모두 고르지 않아도 돼요</span>
+              <h2 className="font-serif text-[19px]">카드를 펼치기 전에, 조금만 들려주세요</h2>
+              <span className="text-sm text-muted-foreground">고른 만큼 풀이가 깊어져요. 건너뛰어도 괜찮아요.</span>
             </div>
             {contextKeys(situation).map((k) => {
               const opts = CONTEXT_OPTIONS[k] as Record<string, string>;
