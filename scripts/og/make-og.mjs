@@ -66,10 +66,10 @@ async function card(n, angle, w = 230) {
 // 홈
 await save("home.png", frame(`
   <text x="84" y="112" font-family="Apple SD Gothic Neo" font-size="30" fill="${ROSE}">카톡 대화로 다시 읽는 두 사람</text>
-  <text x="84" y="236" font-family="AppleMyungjo" font-size="80" fill="${INK}">그때 그 대화,</text>
-  <text x="84" y="336" font-family="AppleMyungjo" font-size="80" fill="${INK}">다시 읽어 볼까요</text>
+  <text x="84" y="236" font-family="AppleMyungjo" font-size="80" fill="${INK}">그 사람은 왜</text>
+  <text x="84" y="336" font-family="AppleMyungjo" font-size="80" fill="${INK}">그렇게 말했을까</text>
   <path d="M84 366 C 260 356, 440 372, 640 360" fill="none" stroke="${ROSE}" stroke-width="4" stroke-linecap="round"/>
-  <text x="84" y="430" font-family="Apple SD Gothic Neo" font-size="32" fill="${MUTED}">둘이 자꾸 멈췄던 순간을 찾아 밑줄을 긋고 이유를 적어 드려요</text>
+  <text x="84" y="430" font-family="Apple SD Gothic Neo" font-size="32" fill="${MUTED}">그 말 아래 있던 마음을 카톡 대화로 읽어 드려요</text>
   <rect x="760" y="120" width="340" height="230" rx="18" fill="#f1ebe3"/>
   <rect x="790" y="150" width="250" height="52" rx="12" fill="#f7ddd2"/>
   <text x="810" y="186" font-family="Apple SD Gothic Neo" font-size="26" fill="${INK}">나만 기다리는 것 같아</text>

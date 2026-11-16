@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   // 카톡·인스타 등에 링크를 보낼 때 뜨는 미리보기 (페이지마다 덮어쓴다)
   openGraph: {
     type: "website", siteName: "이별노트", locale: "ko_KR",
-    title: "이별노트 — 그때 그 대화, 다시 읽어 볼까요", description: DESCRIPTION,
+    title: "이별노트 — 그 사람은 왜 그렇게 말했을까", description: DESCRIPTION,
     images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "이별노트" }],
   },
   twitter: { card: "summary_large_image" },

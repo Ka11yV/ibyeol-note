@@ -114,18 +114,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <section className="grid items-center gap-12 pb-20 pt-6 md:min-h-[min(calc(100dvh-72px),760px)] md:grid-cols-[1.05fr_1fr] md:gap-16 md:py-12">
           <div className="flex flex-col gap-6">
             <h1 className="font-serif text-[40px] leading-[1.22] tracking-[-0.01em] md:text-[64px] md:leading-[1.15]">
-              그때 그 대화,
+              그 사람은 왜
               <br />
-              다시 읽어 볼까요
+              그렇게 말했을까
             </h1>
             <p className="max-w-[26rem] text-base leading-7 text-secondary-foreground md:text-lg md:leading-8">
-              헤어진 뒤 남은 카톡을 올리면, 둘이 자꾸 같은 자리에서 멈췄던 순간을 찾아 밑줄을 긋고 이유를 적어 드려요.
+              헤어진 뒤 남은 카톡을 올리면, 그 말 아래 있던 마음과 둘이 되풀이한 고리를 심리학으로 읽어 드려요.
             </p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href="/analyze" className={startButton}>내 대화 올리기</Link>
-              <a href="#notes" className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
-                무엇이 적히는지 보기
-              </a>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
+                <a href="#notes" className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
+                  무엇이 적히는지 보기
+                </a>
+              </div>
+              <p className="text-sm text-muted-foreground">2분이면 돼요 · 대화는 서버에 저장하지 않아요</p>
             </div>
           </div>
           <AnnotatedChat />
@@ -168,7 +171,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </Link>
           </div>
           <p className="border-t border-border pt-6 text-[15px] leading-7 text-muted-foreground md:pl-[240px]">
-            요약은 무료로 먼저 보고, 노트 전체는 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
+            1장은 무료로 끝까지 읽고, 나머지 장은 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
           </p>
         </section>
 
@@ -210,7 +213,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               대화방 설정에서 대화 내보내기 후 여기에 올리면 돼요. 2분쯤 걸려요.
             </p>
           </div>
-          <Link href="/analyze" className={cn(startButton, "shrink-0")}>내 대화 올리기</Link>
+          <Link href="/analyze" className={cn(startButton, "shrink-0")}>무료로 1장 읽어 보기</Link>
         </section>
 
         <p className="mt-8 text-sm leading-6 text-muted-foreground">
