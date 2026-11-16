@@ -19,7 +19,7 @@ import { fitSegments } from "./fit";
 import { computeMetrics, type RelationshipMetrics } from "./metrics";
 import {
   AnalysisOutputLLM, CodingOutput, RepairOutput, SummaryOutputLLM,
-  type AnalysisOutputLLMT, type AnalysisOutputT, type AnalyzeRequest, type StoredSummaryT,
+  type AnalysisOutputLLMT, type AnalysisOutputT, type AnalyzeRequest, type PreviewT, type StoredSummaryT, type SummaryOutputLLMT,
 } from "./schema";
 import { buildTranscript, renderTranscript, type TranscriptMessage } from "./transcript";
 import {
@@ -171,12 +171,12 @@ async function codeTranscript(
 
 async function formulate(
   req: AnalyzeRequest, transcript: TranscriptMessage[], codes: Map<string, Code[]>,
-  metrics: RelationshipMetrics, callModel: CallModel, failures: string[],
+  metrics: RelationshipMetrics, callModel: CallModel, failures: string[], firstReading?: PreviewT | null,
 ): Promise<{ output: AnalysisOutputT; attempts: number; droppedRefs: number; repairCalls: number }> {
   const repairCounter = { calls: 0 };
   const turns: ModelTurn[] = [{
     role: "user",
-    content: buildAnalysisInput({ req, metrics, codedTranscript: renderTranscript(transcript, codes) }),
+    content: buildAnalysisInput({ req, metrics, codedTranscript: renderTranscript(transcript, codes), firstReading }),
   }];
   for (let attempt = 1; attempt <= MAX_ANALYSIS_ATTEMPTS; attempt++) {
     const res = await callModel({ system: ANALYSIS_SYSTEM_PROMPT, schemaName: "relationship_analysis", schema: AnalysisOutputLLM, turns, effort: "medium" });
@@ -206,12 +206,14 @@ async function formulate(
     }
     const { output, droppedRefs } = materializeReport(consistent, transcript, metrics);
     output.report.mode = req.userContext?.goal === "reunite" ? "reunite" : "default";
+    if (!firstReading?.turn) output.report.continuation = null;
     return { output, attempts: attempt, droppedRefs, repairCalls: repairCounter.calls };
   }
   throw new AnalysisFailedError(failures.join(",") || "analysis");
 }
 
-export async function generateAnalysis(req: AnalyzeRequest, callModel: CallModel): Promise<GenerateResult> {
+/** firstReading: 결제 전에 보여 준 앞 장들. 리포트가 그 이야기와 어긋나지 않고, 끊긴 2장을 이어 쓰게 한다 */
+export async function generateAnalysis(req: AnalyzeRequest, callModel: CallModel, firstReading?: PreviewT | null): Promise<GenerateResult> {
   const segments = fitSegments(req.segments);
   const transcript = buildTranscript(segments);
   const safetyFlag = req.clientSafetyFlag || detectSelfHarm(transcript.map((m) => m.text));
@@ -219,7 +221,7 @@ export async function generateAnalysis(req: AnalyzeRequest, callModel: CallModel
 
   const coding = await codeTranscript(transcript, callModel, failures);
   const metrics = computeMetrics(transcript, coding.codes);
-  const analysis = await formulate({ ...req, segments }, transcript, coding.codes, metrics, callModel, failures);
+  const analysis = await formulate({ ...req, segments }, transcript, coding.codes, metrics, callModel, failures, firstReading);
 
   return {
     output: analysis.output,
@@ -250,6 +252,47 @@ function resolveQuote(id: string, transcript: TranscriptMessage[]): { text: stri
   return m ? { text: m.text.length > 120 ? m.text.slice(0, 120) + "…" : m.text, sender: m.sender } : null;
 }
 
+/** "2026-10-17T21:03" → "10월 17일" */
+export function dateLabel(ts: string): string | null {
+  const m = /^\d{4}-(\d{2})-(\d{2})/.exec(ts);
+  return m ? `${Number(m[1])}월 ${Number(m[2])}일` : null;
+}
+
+/** 질문마다 근거 메시지의 날짜 (실제로 있는 번호만, 같은 날은 한 번, 시간순) */
+function resolveDates(ids: string[], transcript: TranscriptMessage[]): string[] {
+  const ts = ids.map((id) => transcript.find((x) => x.id === id.trim())?.ts).filter((t): t is string => !!t).sort();
+  return [...new Set(ts.map(dateLabel).filter((d): d is string => !!d))];
+}
+
+/** 2장 끝(turn)에서 상대 마음을 좋은 쪽으로 단정·암시하는 표현 — 끊긴 문장이 거짓 기대를 만들지 않게 */
+const FALSE_HOPE = /(아직|여전히)\s?(마음|좋아|사랑|미련)|기다리고\s?있|여지가\s?(있|남)|기회가\s?(있|남)|돌아올/;
+
+type PreviewOut = SummaryOutputLLMT["preview"];
+function buildPreview(p: PreviewOut, transcript: TranscriptMessage[]): PreviewT {
+  // 같은 말풍선이 1장 단계와 2장에 거듭 나오지 않게: 처음 쓴 곳에만 붙인다
+  const main = resolveQuote(p.quoteId, transcript);
+  const used = new Set<string>(main ? [main.text] : []);
+  const once = (id: string) => {
+    const q = resolveQuote(id, transcript);
+    if (!q || used.has(q.text)) return null;
+    used.add(q.text);
+    return q;
+  };
+  return {
+    cycleName: p.cycleName.trim(),
+    cycle: {
+      intro: p.cycle.intro.trim(),
+      steps: p.cycle.steps.map((st) => ({ who: st.who, text: st.text.trim(), quote: once(st.quoteId) })),
+      meaning: p.cycle.meaning.trim(),
+    },
+    quote: main,
+    ...(p.reading?.trim() ? { reading: p.reading.trim() } : {}),
+    ...(p.turn?.trim() ? { turn: p.turn.trim() } : {}),
+    hooks: p.hooks,
+    hookDates: p.hooks.map((_, i) => resolveDates(p.hookRefs[i] ?? [], transcript)),
+  };
+}
+
 /**
  * 결제 전 무료 요약: 작은 모델로 한 번 호출. 통계·행동 지표에 무게를 두고 대화는 일부만 넣는다.
  * primary는 두 축에서 다시 판정하고, 깨진 문장·작업 용어·재회 약속이 있으면 한 번 다시 쓰게 한다.
@@ -278,12 +321,14 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
       continue;
     }
     const { dimensions, preview, ...rest } = parsed.value;
-    const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: [...preview.hooks, preview.reading] } });
+    const previewTexts = [...preview.hooks, preview.reading, preview.turn, preview.cycle.intro, preview.cycle.meaning, ...preview.cycle.steps.map((x) => x.text)];
+    const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: previewTexts } });
+    if (FALSE_HOPE.test(preview.turn)) issues.push("false_hope");
     if (issues.length && attempt < MAX_SUMMARY_ATTEMPTS) {
       failures.push(...issues.map((i) => `summary:${i}`));
       turns.push(
         { role: "assistant", content: res.text },
-        { role: "user", content: "일부 문장이 깨졌거나, 분석 작업 용어(코딩·코드·전사본·표본)나 재회를 약속하는 표현이 있었어요. 고쳐서 전체 JSON을 다시 보내 주세요." },
+        { role: "user", content: "일부 문장이 깨졌거나, 분석 작업 용어(코딩·코드·전사본·표본)나 재회를 약속하는 표현, 또는 turn에 상대 마음을 좋은 쪽으로 암시하는 표현(아직 마음이 있다, 기다리고 있다, 여지가 있다 등)이 있었어요. turn은 바뀐 사실만 짚고 멈추게 고쳐서 전체 JSON을 다시 보내 주세요." },
       );
       continue;
     }
@@ -295,8 +340,7 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
       dimensions,
       mode: req.userContext?.goal === "reunite" ? "reunite" : "default",
       ...(req.userContext?.goal ? { goal: req.userContext.goal } : {}),
-      preview: { cycleName: preview.cycleName.trim(), quote: resolveQuote(preview.quoteId, transcript), hooks: preview.hooks,
-        ...(preview.reading?.trim() ? { reading: preview.reading.trim() } : {}) },
+      preview: buildPreview(preview, transcript),
     };
     return { summary, safetyFlag, meta: { attempts: attempt, failures } };
   }

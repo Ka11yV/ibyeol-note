@@ -128,11 +128,16 @@ export async function claimReport(id: string, token: string | null): Promise<Sta
  */
 export async function runReport(id: string, req: AnalyzeRequest): Promise<void> {
   try {
-    const { output, safetyFlag, meta } = await generateAnalysis(req, createOpenAICaller());
+    // 결제 전에 보여 준 앞 장들(preview)과 목적(goal)은 리포트가 끝난 뒤에도 남긴다 → 1·2장을 계속 읽을 수 있고, 리포트가 2장을 이어 쓴다
+    const { data: before } = await db().from("analyses").select("summary").eq("id", id).maybeSingle();
+    const prev = (before?.summary ?? null) as StoredSummaryT | null;
+    const { output, safetyFlag, meta } = await generateAnalysis(req, createOpenAICaller(), prev?.preview ?? null);
     const summary: StoredSummaryT = {
       ...output.summary,
       dimensions: { me: output.report.me.dimensions, partner: output.report.partner.dimensions },
       mode: output.report.mode,
+      ...(prev?.goal ? { goal: prev.goal } : {}),
+      ...(prev?.preview ? { preview: prev.preview } : {}),
     };
     const { error } = await db()
       .from("analyses")

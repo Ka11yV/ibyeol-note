@@ -11,9 +11,30 @@ const summaryOut = (over: Record<string, unknown> = {}) => ({
   keyFindings: ["상대가 먼저 말을 건 비율이 64%였어요.", "답장 간격이 점점 길어졌어요.", "갈등 뒤 회복 시도가 있었어요."],
   teaser: "상세 리포트에서는 근거가 된 실제 대화와 반복된 고리를 볼 수 있어요.",
   dimensions: { me: { anxiety: 0.3, avoidance: 0.7 }, partner: { anxiety: 0.8, avoidance: 0.3 } },
-  preview: { cycleName: " 확인할수록 멀어지는 고리 ", quoteId: "m3", hooks: ["질문 1?", "질문 2?", "질문 3?"], reading: "해석 첫 문장이에요. 둘째 문장이에요." },
+  preview: pv(),
   ...over,
 });
+/** 무료 요약의 앞 장들 (모델 출력 형식) */
+function pv(over: Record<string, unknown> = {}) {
+  return {
+    cycleName: " 확인할수록 멀어지는 고리 ",
+    cycle: {
+      intro: "연락이 뜸해지는 날 시작돼요. 둘 다 그날을 기억해요.",
+      steps: [
+        { who: "나", text: "내가 왜 연락이 없었는지 물었어요.", quoteId: "m1" },
+        { who: "상대", text: "상대가 짧게 답했어요.", quoteId: "m2" },
+        { who: "나", text: "서운함을 꺼냈어요.", quoteId: "m99" },
+      ],
+      meaning: "둘 다 관계를 지키려 했어요. 방식이 달랐어요.",
+    },
+    quoteId: "m3",
+    reading: "해석 첫 문장이에요. 둘째 문장이에요.",
+    turn: "그런데 5월부터 말이 달라져요. 5월 21일, 그 사람이 '우리 그만하자'라고 했을 때 그 말에는",
+    hooks: ["질문 1?", "질문 2?", "질문 3?"],
+    hookRefs: [["m4", "m1"], ["m99"], ["m5"]],
+    ...over,
+  };
+}
 const ok = (o: unknown) => ({ ok: true as const, text: JSON.stringify(o) });
 
 describe("generateSummary (결제 전 무료 요약)", () => {
@@ -31,22 +52,31 @@ describe("generateSummary (결제 전 무료 요약)", () => {
 
   it("예고편: 메시지 번호를 실제 문장·화자로 바꾸고, 없는 번호면 말풍선 없이", async () => {
     const r = await generateSummary(request(), vi.fn<CallModel>(async () => ok(summaryOut())));
-    expect(r.summary.preview).toEqual({
-      cycleName: "확인할수록 멀어지는 고리",
-      quote: { text: "서운하다 진짜\n나만 연락하는 것 같아", sender: "나" },
-      hooks: ["질문 1?", "질문 2?", "질문 3?"],
-      reading: "해석 첫 문장이에요. 둘째 문장이에요.",
-    });
-    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m99", hooks: ["a?", "b?", "c?"], reading: "r." } });
+    const p = r.summary.preview!;
+    expect(p.cycleName).toBe("확인할수록 멀어지는 고리");
+    expect(p.quote).toEqual({ text: "서운하다 진짜\n나만 연락하는 것 같아", sender: "나" });
+    expect(p.cycle?.steps.map((x) => x.quote?.text ?? null)).toEqual(["오늘 왜 연락 없었어?", "바빴어", null]);
+    expect(p.turn).toContain("우리 그만하자");
+    // 질문마다 실제 메시지의 날짜만, 시간순, 없는 번호는 빠짐
+    expect(p.hookDates).toEqual([["3월 10일", "5월 21일"], [], ["5월 21일"]]);
+    const bad = summaryOut({ preview: pv({ quoteId: "m99" }) });
     const r2 = await generateSummary(request(), vi.fn<CallModel>(async () => ok(bad)));
     expect(r2.summary.preview?.quote).toBeNull();
   });
 
   it("예고편 문장도 검사 (작업 용어)", async () => {
-    const bad = summaryOut({ preview: { cycleName: "고리", quoteId: "m3", hooks: ["전사본에서 보인 장면은?", "b?", "c?"], reading: "r." } });
+    const bad = summaryOut({ preview: pv({ hooks: ["전사본에서 보인 장면은?", "b?", "c?"] }) });
     const f = vi.fn<CallModel>().mockResolvedValueOnce(ok(bad)).mockResolvedValueOnce(ok(summaryOut()));
     const r = await generateSummary(request(), f);
     expect(r.meta.failures).toEqual(["summary:jargon"]);
+  });
+
+  it("2장 끝 문장이 상대 마음을 좋은 쪽으로 암시하면 다시 쓰게 함", async () => {
+    const hopeful = summaryOut({ preview: pv({ turn: "그런데 그 사람은 아직 마음이 남아 있는 것 같아요. 5월 21일에" }) });
+    const f = vi.fn<CallModel>().mockResolvedValueOnce(ok(hopeful)).mockResolvedValueOnce(ok(summaryOut()));
+    const r = await generateSummary(request(), f);
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(r.meta.failures).toContain("summary:false_hope");
   });
 
   it("작업 용어·재회 약속이 있으면 한 번 다시 쓰게 함", async () => {
@@ -92,10 +122,27 @@ describe("deriveView (스키마 변경 없이 두 단계 표현)", () => {
     expect(v.reportState).toBe(reportState);
   });
 
-  it("예고편은 결제 전에만", () => {
+  it("예전 형식 예고편은 결제 전에만", () => {
     const withPreview = { ...summary, preview: { cycleName: "c", quote: null, hooks: [] } };
     expect(deriveView({ status: "ready", isPaid: false, summary: withPreview, report: null }).preview?.cycleName).toBe("c");
     expect(deriveView({ status: "ready", isPaid: true, summary: withPreview, report: null }).preview).toBeNull();
+  });
+
+  it("앞 장(1장 있음): 결제 전에는 2장 끝을 잘라서, 결제 후에는 전체", () => {
+    const chapters = {
+      cycleName: "c", quote: null, hooks: [], reading: "해석은 통째로 보여요. 둘째 문장도요.",
+      cycle: { intro: "i", steps: [], meaning: "m" },
+      turn: "그런데 5월부터 말이 달라져요. 5월 21일, 그 사람이 '우리 그만하자'라고 했을 때 그 말에는 지침이 담겨 있었을 수 있어요.",
+    };
+    const s = { ...summary, preview: chapters };
+    const before = deriveView({ status: "ready", isPaid: false, summary: s, report: null }).preview!;
+    expect(before.reading).toBe(chapters.reading);
+    expect(before.turn).toBeUndefined();
+    expect(before.turnLead).toContain("그런데 5월부터 말이 달라져요.");
+    expect(before.turnLead).toContain("'우리 그만하자'");
+    expect(before.turnLead).not.toContain("지침");
+    const after = deriveView({ status: "ready", isPaid: true, summary: s, report: null }).preview!;
+    expect(after.turn).toBe(chapters.turn);
   });
 
   it("결제 전에는 저장된 리포트(예전 방식)가 있어도 내려보내지 않음", () => {

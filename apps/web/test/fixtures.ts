@@ -70,6 +70,7 @@ export function analysisOutput(): AnalysisOutputLLMT {
       firstMessage: { draft: "잘 지내?", whyItWorks: "w", avoid: [] },
       selfGrowth: ["불안할 때 한 번 숨 고르기"],
       limitations: ["일부 구간만 봤어요", "대면 대화는 모릅니다"],
+      continuation: null,
     },
   };
 }

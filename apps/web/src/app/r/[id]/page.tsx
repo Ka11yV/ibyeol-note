@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page-shell";
 import { DeleteButton } from "@/components/result/delete-button";
 import { Disclaimer } from "@/components/result/disclaimer";
 import { LinkSaver } from "@/components/result/link-saver";
+import { NoteChapters } from "@/components/result/note-chapters";
 import { Paywall } from "@/components/result/paywall";
 import { ReadingMessages } from "@/components/result/reading-messages";
 import { RememberRecent } from "@/components/result/remember-recent";
@@ -102,8 +103,13 @@ export default async function ResultPage({ params, searchParams }: {
             <Disclaimer position="top" />
             <SummaryView summary={view.summary} dimensions={view.dimensions} />
             {/* 결제 안내는 핵심 발견 바로 다음 */}
-            {view.reportState === "locked" && (
-              <Paywall id={view.id} token={t} teaser={view.summary.teaser} goal={view.goal} preview={view.preview} />
+            {view.reportState === "locked" && (view.preview?.cycle
+              ? <NoteChapters id={view.id} token={t} preview={view.preview} goal={view.goal} locked />
+              : <Paywall id={view.id} token={t} teaser={view.summary.teaser} goal={view.goal} preview={view.preview} />)}
+            {/* 결제 후: 결제 전에 읽던 1·2장을 끝까지, 리포트가 이어 쓴 문장과 함께 */}
+            {view.reportState !== "locked" && view.preview?.cycle && (
+              <NoteChapters id={view.id} token={t} preview={view.preview} goal={view.goal} locked={false}
+                continuation={view.report?.continuation ?? null} />
             )}
             <LinkSaver emphasis={view.isPaid} />
           </div>

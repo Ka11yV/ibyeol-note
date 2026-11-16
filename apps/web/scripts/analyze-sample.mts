@@ -2,6 +2,7 @@
  * M3 확인용: 대화 파일 → (브라우저와 같은) 파싱·마스킹·통계 → OpenAI 분석 → JSON 출력. DB는 쓰지 않는다.
  * 사용법: pnpm analyze:sample <파일.txt|csv|zip> <내 이름|@fewer> [--goal reunite|understand|move_on] [--summary]
  *   --summary: 결제 전 무료 요약만 (작은 모델)
+ *   --chain: 무료 요약(앞 장들)을 먼저 만들고, 그걸 이어 쓰는 상세 리포트까지 (실제 결제 후 흐름)
  *   @fewer: 메시지가 적은 쪽을 '나'로 본다 (이름을 터미널에 쓰지 않기 위해)
  *   (apps/web/.env.local 의 OPENAI_API_KEY 사용)
  */
@@ -68,6 +69,12 @@ const caller: CallModel = async (r) => {
   }
   return res;
 };
-const result = await generateAnalysis(req, caller);
+let firstReading = null;
+if (args.includes("--chain")) {
+  const sm = await generateSummary(req, createOpenAICaller(), process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT);
+  firstReading = sm.summary.preview ?? null;
+  console.error("앞 장들:", JSON.stringify(firstReading, null, 2));
+}
+const result = await generateAnalysis(req, caller, firstReading);
 console.error(`완료: ${((Date.now() - t0) / 1000).toFixed(1)}초, safety=${result.safetyFlag}`, result.meta);
 console.log(JSON.stringify(result.output, null, 2));

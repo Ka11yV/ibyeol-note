@@ -102,6 +102,7 @@ function reportShape<E extends z.ZodTypeAny>(evidence: E) {
     firstMessage: z.object({ draft: z.string(), whyItWorks: z.string(), avoid: z.array(z.string()) }).nullable(),
     selfGrowth: z.array(z.string()),
     limitations: z.array(z.string()).min(2).max(4).describe("이 분석의 한계 (보지 못한 맥락, 표본의 한계 등)"),
+    continuation: z.string().nullable().describe("<first_reading>의 끊긴 이야기(turn)를 이어 쓰는 3~5문장. <first_reading>이 없으면 null"),
   });
 }
 
@@ -118,12 +119,27 @@ const Dimensions = z.object({
   avoidance: Score01.describe("ECR 애착 회피: 친밀함·의존에 대한 불편, 거리두기"),
 });
 
-/** 결제 안내에 보여 줄 '잠긴 내용의 예고편' (무료 요약과 같은 호출에서 만든다) */
+/**
+ * 결제 전 '노트의 앞 장들' (무료 요약과 같은 호출에서 만든다).
+ * 1장(되풀이한 고리)은 통째로 보여 주고, 2장(그 사람의 마음)은 이야기가 바뀌는 문장(turn)에서 끊는다.
+ * 3장부터는 질문과 그 장에서 다시 읽을 대화의 날짜만 보인다.
+ */
 const PreviewLLM = z.object({
   cycleName: z.string().describe("두 사람이 되풀이한 갈등 고리의 짧은 이름, 6~16자, 띄어 쓴 구 (예: 확인할수록 멀어지는 고리)"),
+  cycle: z.object({
+    intro: z.string().describe("이 고리가 언제, 어떤 장면에서 시작되는지 2문장"),
+    steps: z.array(z.object({
+      who: z.enum(["나", "상대"]),
+      text: z.string().describe("이 단계에서 그 사람이 한 행동과 그 아래 마음, 1~2문장"),
+      quoteId: z.string().describe("이 단계를 보여 주는 실제 메시지 번호 하나 (예: m12). <transcript>에 있는 번호만"),
+    })).min(3).max(5),
+    meaning: z.string().describe("이 고리가 두 사람에게 남긴 것, 왜 같은 자리로 돌아왔는지 2~3문장. 누구 탓도 하지 않게"),
+  }),
   quoteId: z.string().describe("상대의 속마음이 가장 잘 비치는 '상대' 메시지 번호 하나 (예: m12). <transcript>에 있는 번호만"),
-  reading: z.string().describe("그 메시지를 보낸 사람이 그때 느꼈을 마음을 3문장으로 읽은 해석. 겉으로 한 말과 그 아래 마음을 구분해서"),
+  reading: z.string().describe("그 메시지를 보낸 사람이 그때 느꼈을 마음을 3~4문장으로 읽은 해석. 겉으로 한 말과 그 아래 마음을 구분해서"),
+  turn: z.string().describe("이야기가 바뀌는 지점을 여는 2문장. 대화의 다른 시점(날짜)과 그때의 실제 말을 짚으며 시작하고, 해석은 상세 리포트로 넘긴다"),
   hooks: z.array(z.string()).length(3).describe("상세 리포트에서 풀어 줄 질문 3개. 이 대화에 맞춘 구체적 질문, 답은 쓰지 않음"),
+  hookRefs: z.array(z.array(z.string()).min(1).max(3)).length(3).describe("hooks 각각의 근거가 되는 실제 메시지 번호 1~3개 (hooks와 같은 순서)"),
 });
 
 /** 무료 요약 (작은 모델, 결제 전): 요약 + 두 사람의 애착 두 축 + 결제 안내용 예고편 */
@@ -165,10 +181,21 @@ export type Goal = "reunite" | "understand" | "move_on";
 /** 결제 안내용 예고편. quote는 메시지 번호를 실제 문장으로 바꾼 것 (리포트의 근거 인용과 같은 수준) */
 export interface PreviewT {
   cycleName: string; quote: { text: string; sender: "나" | "상대" } | null; hooks: string[];
-  /** 그 말에 담긴 마음 해석. 저장은 전체, 결제 전 화면에는 앞부분만 보낸다 (view-state의 readingLead) */
+  /** 그 말에 담긴 마음 해석. 1장이 있는 새 형식은 통째로 보여 주고, 예전 형식은 앞부분만(readingLead) */
   reading?: string;
-  /** 화면용: 해석의 앞부분 (문장 중간에서 끊김). 서버가 만든다 */
+  /** 화면용: 해석의 앞부분 (예전 형식, 문장 중간에서 끊김). 서버가 만든다 */
   readingLead?: string;
+  /** 1장: 되풀이한 고리 (결제 전에도 통째로) */
+  cycle?: {
+    intro: string;
+    steps: { who: "나" | "상대"; text: string; quote: { text: string; sender: "나" | "상대" } | null }[];
+    meaning: string;
+  };
+  /** 2장 끝: 이야기가 바뀌는 문장. 저장은 전체, 결제 전 화면에는 앞부분만(turnLead) */
+  turn?: string;
+  turnLead?: string;
+  /** 3장부터: 질문마다 다시 읽을 대화의 날짜 ("10월 17일") */
+  hookDates?: string[][];
 }
 export type StoredSummaryT = SummaryT & {
   dimensions?: { me: DimsT; partner: DimsT };

@@ -28,7 +28,7 @@ export interface DerivedView {
   report: ReportT | null;
   dimensions: { me: Dims; partner: Dims } | null;
   reuniteMode: boolean;
-  /** 결제 안내용 (결제 전에만) */
+  /** 노트의 앞 장들. 결제 전에는 2장 끝을 자른 것, 결제 후에는 전체 (예전 형식은 결제 전에만) */
   preview: PreviewT | null;
   goal: Goal | null;
 }
@@ -67,19 +67,40 @@ export function deriveView(row: {
     report,
     dimensions: reportDims ?? summaryDims ?? null,
     reuniteMode: (storedReport?.mode ?? mode) === "reunite",
-    preview: reportState === "locked" && preview ? lockPreview(preview) : null,
+    preview: !preview ? null : reportState === "locked" ? lockPreview(preview) : preview.cycle ? preview : null,
     goal: goal ?? (mode === "reunite" ? "reunite" : null),
   };
 }
 
 /**
- * 결제 전 화면에 보낼 예고편: 해석(reading)은 첫 문장과 둘째 문장의 앞 일부만 남기고 나머지는 보내지 않는다.
- * (흐리게 깔아 두면 페이지 소스에서 다 읽히므로, 자른 글만 보낸다)
+ * 결제 전 화면에 보낼 앞 장들. 자르는 글은 브라우저로 아예 보내지 않는다 (흐리게 깔면 페이지 소스에서 다 읽히므로).
+ * - 새 형식(1장 있음): 1장과 2장의 해석은 통째로, 2장 끝 문장(turn)만 앞부분(turnLead)으로
+ * - 예전 형식: 해석(reading)을 첫 문장과 둘째 문장의 앞 일부만
  */
 export function lockPreview(p: PreviewT): PreviewT {
+  if (p.cycle) {
+    const { turn, ...rest } = p;
+    return turn ? { ...rest, turnLead: turnLead(turn) } : rest;
+  }
   const { reading, ...rest } = p;
   if (!reading) return rest;
   return { ...rest, readingLead: readingLead(reading) };
+}
+
+/** 2장 끝 문장: 첫 문장은 보이고, 둘째 문장은 실제 말을 인용하기 직전·직후 즈음에서 끊는다 */
+export function turnLead(text: string): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  const end = t.search(/[.?!。](\s|$)/);
+  const first = end >= 0 ? t.slice(0, end + 1) : "";
+  const after = end >= 0 ? t.slice(end + 1).trim() : t;
+  if (!after) return cutAtSpace(t, Math.round(t.length * 0.6));
+  // 따옴표로 인용한 말이 있으면 그 인용(이어진 인용 하나까지)은 보여 주고, 바로 뒤 두 어절에서 끊는다
+  const q = after.match(/^[^'"‘“]*['"‘“][^'"’”]{2,60}['"’”](?:[^'"‘“\s]{0,3}\s?['"‘“][^'"’”]{2,60}['"’”])?/);
+  const tail = q ? after.slice(q[0].length).split(" ").filter(Boolean).slice(0, 2).join(" ") : "";
+  const cut = q && q[0].length < after.length - 4
+    ? q[0] + (/^\s/.test(after.slice(q[0].length)) ? " " : "") + tail
+    : cutAtSpace(after, Math.max(12, Math.round(after.length * 0.55)));
+  return `${first} ${cut}`.trim().replace(/[,.\s]+$/, "");
 }
 
 export function readingLead(text: string): string {
