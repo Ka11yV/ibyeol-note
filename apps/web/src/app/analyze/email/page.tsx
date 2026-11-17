@@ -62,6 +62,7 @@ export default function EmailPage() {
       saveInbox(v);
       setInbox(v);
       setPhase("waiting");
+      track("inbox_created");
     } catch {
       setPhase("unavailable");
     }
@@ -83,10 +84,10 @@ export default function EmailPage() {
         const res = await fetch(`/api/inbox/${inbox.id}?t=${encodeURIComponent(inbox.token)}`, { cache: "no-store" });
         if (res.ok) {
           const st = (await res.json()) as { status: string; error: string | null };
-          if (st.status === "receiving") setPhase("receiving");
-          else if (st.status === "expired") { saveInbox(null); setPhase("expired"); return; }
-          else if (st.status === "failed") { saveInbox(null); setFailReason(st.error); setPhase("failed"); return; }
-          else if (st.status === "received") { await take(inbox); return; }
+          if (st.status === "receiving") { track("mail_receiving"); setPhase("receiving"); }
+          else if (st.status === "expired") { track("inbox_expired"); saveInbox(null); setPhase("expired"); return; }
+          else if (st.status === "failed") { track("mail_failed", (st.error ?? "unknown").replace(/[^a-z0-9_]/g, "").slice(0, 32)); saveInbox(null); setFailReason(st.error); setPhase("failed"); return; }
+          else if (st.status === "received") { track("mail_received"); await take(inbox); return; }
           else if (st.status === "consumed") { saveInbox(null); setPhase("expired"); return; }
         }
       } catch { /* 네트워크 일시 오류: 다음에 다시 */ }
@@ -104,9 +105,10 @@ export default function EmailPage() {
       const name = decodeURIComponent(res.headers.get("X-File-Name") ?? "KakaoTalk_Chat.txt");
       const file = new File([await res.blob()], name);
       saveInbox(null);
-      localAnalysis.parseFile(file);   // 이후는 업로드와 똑같이 이 기기 안에서 읽는다
+      localAnalysis.parseFile(file, "email");   // 이후는 업로드와 똑같이 이 기기 안에서 읽는다
     } catch {
       saveInbox(null);
+      track("mail_failed", "take_error");
       setFailReason("processing");
       setPhase("failed");
     }
@@ -119,11 +121,12 @@ export default function EmailPage() {
   }, [phase]);
 
   useEffect(() => {
-    if (inbox && phase === "waiting" && Date.parse(inbox.expiresAt) <= now) { saveInbox(null); setPhase("expired"); }
+    if (inbox && phase === "waiting" && Date.parse(inbox.expiresAt) <= now) { track("inbox_expired"); saveInbox(null); setPhase("expired"); }
   }, [inbox, phase, now]);
 
   async function copy() {
     if (!inbox) return;
+    track("inbox_copied");
     try { await navigator.clipboard.writeText(inbox.address); } catch { /* 길게 눌러 복사 */ }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

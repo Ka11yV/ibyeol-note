@@ -4,6 +4,7 @@ import { db } from "@/lib/server/supabase";
 import { DETAIL_RE, EVENT_STEPS, SID_RE } from "@/lib/events";
 import { detectInApp } from "@/lib/in-app-browser";
 import { parseRefCookie, REF_COOKIE } from "@/lib/ref-source";
+import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,8 @@ function device(ua: string): "mobile" | "desktop" | "inapp" {
 export async function POST(request: NextRequest) {
   try {
     const ua = request.headers.get("user-agent") ?? "";
-    if (!BOT.test(ua)) {
+    // 봇과 운영자 브라우저(테스트)는 세지 않는다
+    if (!BOT.test(ua) && !isOwnerRequest(request.cookies.get(OWNER_COOKIE)?.value)) {
       const parsed = Body.safeParse(JSON.parse(await request.text()));
       if (parsed.success) {
         const { error } = await db().from("events").upsert(

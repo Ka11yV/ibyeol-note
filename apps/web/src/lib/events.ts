@@ -8,11 +8,17 @@ export const EVENT_STEPS = [
   "method_next",      // 방법 고르고 다음 (detail: upload·email)
   "upload_view",      // 파일 올리기 화면
   "email_view",       // 메일 보내기 화면
+  "inbox_created",    // 일회용 메일 주소 받음
+  "inbox_copied",     // 주소 복사
+  "mail_receiving",   // 메일이 도착하기 시작함
+  "mail_received",    // 메일 받음 → 이 기기로 가져오기
+  "mail_failed",      // 메일 처리 실패 (detail: 사유)
+  "inbox_expired",    // 메일이 안 오고 주소 만료
   "file_selected",    // 파일 고름
   "parse_ok",         // 파일 읽기 성공
   "parse_fail",       // 파일 읽기 실패 (detail: 실패 코드)
   "me_selected",      // '어느 쪽이 나' 고름
-  "submit",           // 분석 요청
+  "submit",           // 분석 요청 (detail: upload·email)
   "submit_fail",      // 분석 요청 실패 (detail: limit·busy·error)
   "free_view",        // 무료 1장 화면이 열림 (결제 전)
   "read_depth",       // 무료 부분을 어디까지 읽었나 (detail: 25·50·75·100)

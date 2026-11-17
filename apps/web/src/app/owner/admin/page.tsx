@@ -145,6 +145,15 @@ async function FunnelTab({ p, tests }: { p: Period; tests: boolean }) {
         </Card>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
+        <Card title="방법별: 파일 올리기" sub="'파일로 올리기'를 고른 탭 기준">
+          <Funnel steps={f.upload} />
+        </Card>
+        <Card title="방법별: 메일로 보내기" sub={`'메일로 보내기'를 고른 탭 기준 · 메일이 안 와서 주소 만료 ${f.inboxExpired}`}>
+          <Funnel steps={f.email} />
+          {f.mailFails.length > 0 && <HBars items={f.mailFails.map((x) => ({ label: x.reason, n: x.n }))} unit="건" accentFirst />}
+        </Card>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
         <Card title="분석 → 리포트 결제" sub="분석 번호로 묶은 서버 기록 (방문 단계 기록 이전 기간도 보여요)">
           <Funnel steps={f.report} />
         </Card>

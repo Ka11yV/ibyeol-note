@@ -20,13 +20,15 @@ export interface LocalState {
   me: string | null;
   selected: SelectedResult | null;
   error: string | null;
+  /** 대화를 어떻게 가져왔나 (분석 기록·측정용) */
+  via: "upload" | "email";
   /** 결제는 됐는데 이 기기에 대화가 없어 다시 올리는 중이면, 이어 붙일 분석 */
   resume: { id: string; token: string } | null;
 }
 
 const initial: LocalState = {
   consented: false, id: null, status: "idle", progress: null, fileName: null,
-  parsed: null, me: null, selected: null, error: null, resume: null,
+  parsed: null, me: null, selected: null, error: null, resume: null, via: "upload",
 };
 
 /*
@@ -89,7 +91,7 @@ export const localAnalysis = {
     set({ resume });
   },
 
-  parseFile(file: File) {
+  parseFile(file: File, via: "upload" | "email" = "upload") {
     track("file_selected");
     if (file.size > MAX_FILE_BYTES) {
       track("parse_fail", "too_big");
@@ -97,7 +99,7 @@ export const localAnalysis = {
       return;
     }
     set({
-      id: crypto.randomUUID(), status: "parsing", fileName: file.name, progress: { phase: "read", ratio: 0 },
+      id: crypto.randomUUID(), status: "parsing", fileName: file.name, progress: { phase: "read", ratio: 0 }, via,
       parsed: null, me: null, selected: null, error: null,
     });
     send({ type: "parse", file });
@@ -108,6 +110,9 @@ export const localAnalysis = {
     set({ status: "selecting", me, selected: null, error: null });
     send({ type: "select", me });
   },
+
+  /** 지금 대화를 어떻게 가져왔나 */
+  via(): "upload" | "email" { return state.via; },
 
   /** 진행 중인 파싱도 즉시 멈추고, Worker 메모리의 원문까지 버린다 */
   reset() {

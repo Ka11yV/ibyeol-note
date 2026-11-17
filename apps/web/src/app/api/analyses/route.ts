@@ -45,7 +45,8 @@ export async function POST(request: NextRequest) {
         { status: 429, headers: { "Retry-After": String(decision.retryAfterSec) } },
       );
     }
-    const { id, token } = await createAnalysis(parsed.data, ipHash, fingerprint, parseRefCookie(request.cookies.get(REF_COOKIE)?.value));
+    const via = request.headers.get("x-chat-via") === "email" ? "email" : "upload";
+    const { id, token } = await createAnalysis(parsed.data, ipHash, fingerprint, parseRefCookie(request.cookies.get(REF_COOKIE)?.value), via);
     after(() => runSummary(id, parsed.data));   // 결제 전에는 무료 요약만 (상세 분석은 결제 후 /report)
     return NextResponse.json({ id, token }, { status: 202 });
   } catch (e) {

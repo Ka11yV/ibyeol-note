@@ -21,6 +21,7 @@ export function RefCapture() {
       const q = new URLSearchParams(window.location.search);
       const source = cleanSource(q.get("utm_source"));
       const firstPage = () => {
+        if (window.location.pathname.startsWith("/owner")) return;   // 운영자 화면은 세지 않는다
         // 탭마다 한 번: 이 방문이 어디로 들어왔는지 (쿠키를 먼저 남긴 뒤라 유입 경로가 함께 기록된다)
         try { if (sessionStorage.getItem("ib:visited")) return; sessionStorage.setItem("ib:visited", "1"); } catch { return; }
         track("visit", landing(window.location.pathname));

@@ -30,13 +30,13 @@ export default function AnalyzePage() {
     const id = q.get("resume"), t = q.get("t");
     if (id && t) localAnalysis.setResume({ id, token: t });
   }, []);
-  // 메일로 보내기를 쓸 수 있으면 기본으로 고른다 (파일을 찾을 필요가 없어 휴대폰에서 더 쉽다)
-  const [method, setMethod] = useState<Method>(INBOX_ENABLED ? "email" : "upload");
+  // 기본은 파일 올리기. 메일 방식은 주소만 받고 메일을 보내지 않는 경우가 많았다(2026-11: 주소 15번 중 3번 도착)
+  const [method, setMethod] = useState<Method>("upload");
   const [agree, setAgree] = useState(consented);
 
   const options: { key: Method; icon: typeof FileText; title: string; desc: string; disabled?: boolean; recommended?: boolean }[] = [
-    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 바로 보내요. 파일을 찾을 필요가 없어요.", disabled: !INBOX_ENABLED, recommended: INBOX_ENABLED },
-    { key: "upload", icon: FileText, title: "파일로 올리기", desc: "카톡에서 내보낸 .txt · .csv · .zip 파일을 선택해요." },
+    { key: "upload", icon: FileText, title: "파일로 올리기", desc: "카톡에서 내보낸 .txt · .csv · .zip 파일을 선택해요.", recommended: true },
+    { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 보내요. 휴대폰에서 파일을 찾기 어려울 때 써요.", disabled: !INBOX_ENABLED },
   ];
 
   return (

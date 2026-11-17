@@ -86,10 +86,11 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
     }
 
     try {
-      track("submit");
+      const via = localAnalysis.via();
+      track("submit", via);
       const res = await fetch("/api/analyses", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Chat-Via": via },
         body: JSON.stringify(payload),
       });
       if (res.status === 429) {

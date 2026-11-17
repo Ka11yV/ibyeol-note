@@ -122,6 +122,8 @@ function sessionsBy(evs: Ev[]) {
     const t = new Date(e.created_at).getTime();
     const s = sids.get(e.sid) ?? { device: e.device, source: e.source ?? "꼬리표 없음", steps: new Set<string>(), first: t };
     s.steps.add(e.step === "read_depth" ? `read_${e.detail}` : e.step);
+    if (e.step === "method_next") s.steps.add(`method_${e.detail}`);
+    if (e.step === "submit" && e.detail) s.steps.add(`submit_${e.detail}`);
     if (e.source && s.source === "꼬리표 없음") s.source = e.source;
     s.first = Math.min(s.first, t);
     sids.set(e.sid, s);
@@ -142,6 +144,23 @@ export const JOURNEY: { key: string; label: string; any?: string[] }[] = [
   { key: "read_75", label: "무료 1장 75% 읽음" },
   { key: "checkout_view", label: "결제 페이지" },
 ];
+/** 방법별: 파일 올리기 / 메일로 보내기 */
+export const UPLOAD_JOURNEY = [
+  { key: "method_upload", label: "파일 올리기 고름" },
+  { key: "upload_view", label: "파일 화면" },
+  { key: "file_selected", label: "파일 고름" },
+  { key: "parse_ok", label: "대화 읽기 성공" },
+  { key: "submit_upload", label: "분석 요청" },
+];
+export const EMAIL_JOURNEY = [
+  { key: "method_email", label: "메일 보내기 고름" },
+  { key: "inbox_created", label: "일회용 주소 받음" },
+  { key: "inbox_copied", label: "주소 복사" },
+  { key: "mail_receiving", label: "메일 도착" },
+  { key: "mail_received", label: "이 기기로 가져옴" },
+  { key: "parse_ok", label: "대화 읽기 성공" },
+  { key: "submit_email", label: "분석 요청" },
+];
 export const TAROT_JOURNEY: { key: string; label: string }[] = [
   { key: "tarot_view", label: "타로 화면" },
   { key: "tarot_draw", label: "카드 뽑음" },
@@ -149,7 +168,7 @@ export const TAROT_JOURNEY: { key: string; label: string }[] = [
   { key: "tarot_pay_click", label: "결제 버튼 누름" },
 ];
 
-function journeyCounts(sessions: ReturnType<typeof sessionsBy>, def: { key: string; label: string; any?: string[] }[], filter?: (s: { device: Device; source: string }) => boolean) {
+function journeyCounts(sessions: ReturnType<typeof sessionsBy>, def: { key: string; label: string; any?: string[] }[], filter?: (s: { device: Device; source: string; steps: Set<string> }) => boolean) {
   const list = [...sessions.values()].filter((s) => !filter || filter(s));
   return def.map((d) => ({
     key: d.key, label: d.label,
@@ -267,6 +286,10 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
 export interface FunnelData {
   journey: Step[];
   journeyPaid: number;
+  upload: Step[];
+  email: Step[];
+  mailFails: { reason: string; n: number }[];
+  inboxExpired: number;
   byDevice: { device: Device; label: string; steps: Step[] }[];
   bySource: { source: string; steps: Step[] }[];
   report: Step[];
@@ -281,6 +304,7 @@ export interface FunnelData {
 const PARSE_FAIL: Record<string, string> = {
   empty: "대화를 찾지 못함 (카톡 파일 아님)", too_big: "파일이 너무 큼", worker_crash: "읽다가 멈춤", no_chat: "대화가 사라짐(새로고침 등)",
 };
+const MAIL_FAIL: Record<string, string> = { no_attachment: "첨부 파일 없음", take_error: "가져오기 실패", processing: "처리 실패", unknown: "알 수 없음" };
 const SUBMIT_FAIL: Record<string, string> = { limit: "하루 3번 제한", busy: "전체 요청 많음", error: "서버 오류" };
 
 export async function getFunnels(p: Period, includeTests = false): Promise<FunnelData> {
@@ -306,6 +330,10 @@ export async function getFunnels(p: Period, includeTests = false): Promise<Funne
   return {
     journey: journeyCounts(sessions, JOURNEY),
     journeyPaid: [...paidA].length,
+    upload: journeyCounts(sessions, UPLOAD_JOURNEY, (s) => s.steps.has("method_upload")),
+    email: journeyCounts(sessions, EMAIL_JOURNEY, (s) => s.steps.has("method_email")),
+    mailFails: [...count("mail_failed")].map(([k, n]) => ({ reason: MAIL_FAIL[k] ?? k, n })).sort((a, b) => b.n - a.n),
+    inboxExpired: new Set(ev.filter((e) => e.step === "inbox_expired").map((e) => e.sid)).size,
     byDevice: DEVICES.map((d) => ({ device: d, label: DEVICE_LABEL[d], steps: journeyCounts(sessions, JOURNEY, (s) => s.device === d) })),
     bySource: sources.map((src) => ({ source: src, steps: journeyCounts(sessions, JOURNEY, (s) => s.source === src) }))
       .sort((a, b) => b.steps[0].n - a.steps[0].n).slice(0, 6),

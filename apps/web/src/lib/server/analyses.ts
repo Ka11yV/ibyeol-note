@@ -39,10 +39,10 @@ export async function tagRefSource(table: "analyses" | "tarot_readings", id: str
   try { await db().from(table).update({ ref_source: ref }).eq("id", id); } catch { /* 측정 실패는 무시 */ }
 }
 
-export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, fingerprint: string | null = null, refSource: string | null = null): Promise<{ id: string; token: string }> {
+export async function createAnalysis(req: AnalyzeRequest, clientIpHash: string, fingerprint: string | null = null, refSource: string | null = null, via: "upload" | "email" = "upload"): Promise<{ id: string; token: string }> {
   const { token, hash } = newAccessToken();
   const row: Record<string, unknown> = {
-    token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: "upload", stats: req.stats,
+    token_hash: hash, status: "analyzing", analyzing_since: new Date().toISOString(), source: via, stats: req.stats,
     safety_flag: req.clientSafetyFlag, client_ip_hash: clientIpHash,
   };
   let { data, error } = await db().from("analyses")
