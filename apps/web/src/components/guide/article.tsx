@@ -3,7 +3,7 @@
  * 원칙: 연구에 근거한 것만 사실로 쓰고, 재회를 약속하거나 확률을 말하지 않는다.
  */
 import Link from "next/link";
-import { SiteFooter } from "@/components/legal/site-footer";
+import { AppShell } from "@/components/app/app-shell";
 import { postBySlug, relatedPosts } from "@/lib/guide";
 import { SITE_URL } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,18 +20,10 @@ export function ArticleShell({ kicker, title, slug, children }: { kicker: string
     author: { "@type": "Organization", name: "이별노트" }, publisher: { "@type": "Organization", name: "이별노트" },
   };
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col overflow-x-clip px-5 md:px-8">
-      <header className="flex items-center justify-between py-5">
-        <Link href="/" className="font-serif text-lg">이별노트</Link>
-        <nav className="flex items-center gap-5 text-sm text-muted-foreground">
-          <Link href="/guide" className="transition-colors hover:text-foreground">심리 노트</Link>
-          <Link href="/analyze" className="transition-colors hover:text-foreground">내 대화 올리기</Link>
-        </nav>
-      </header>
-      <main className="flex flex-col gap-6 pb-8">
-        <div className="flex flex-col gap-3 pt-6">
+    <AppShell className="gap-6">
+        <div className="flex flex-col gap-3 pt-2">
           <span className="font-hand text-[22px] leading-none text-primary">{kicker}</span>
-          <h1 className="font-serif text-[34px] leading-[1.28] md:text-[46px]">{title}</h1>
+          <h1 className="font-serif text-[30px] leading-[1.32]">{title}</h1>
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         {children}
@@ -54,9 +46,7 @@ export function ArticleShell({ kicker, title, slug, children }: { kicker: string
           많이 힘들고 나쁜 생각이 들 때는 혼자 버티지 마세요. 자살예방상담전화 <b className="font-medium">109</b>,
           정신건강위기상담전화 <b className="font-medium">1577-0199</b>에서 24시간 이야기를 들어 줘요.
         </p>
-      </main>
-      <div className="mt-10"><SiteFooter /></div>
-    </div>
+    </AppShell>
   );
 }
 

@@ -2,27 +2,20 @@
  * 정책 문서 공용 틀. 로그인 없이 누구나 열 수 있어야 한다.
  * 문서 톤은 상담 노트 디자인을 따르되, 장식 없이 읽기 쉽게: 명조 제목 + 15px 본문.
  */
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { POLICY_EFFECTIVE_DATE } from "@/lib/operator";
-import { SiteFooter } from "./site-footer";
+import { AppShell } from "@/components/app/app-shell";
 
 export function LegalPage({ title, intro, children }: { title: string; intro?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 md:px-8">
-      <header className="flex items-center justify-between py-5">
-        <Link href="/" className="font-serif text-lg">이별노트</Link>
-      </header>
-      <main className="flex flex-col gap-10 pb-16 pt-4">
+    <AppShell className="gap-10 pb-16">
         <div className="flex flex-col gap-3">
-          <h1 className="font-serif text-[30px] leading-snug">{title}</h1>
+          <h1 className="font-serif text-[28px] leading-snug">{title}</h1>
           <p className="text-sm text-muted-foreground">시행일 {POLICY_EFFECTIVE_DATE}</p>
           {intro && <div className="text-[15px] leading-7 text-secondary-foreground">{intro}</div>}
         </div>
         <div className="legal flex flex-col gap-10">{children}</div>
-      </main>
-      <SiteFooter />
-    </div>
+    </AppShell>
   );
 }
 

@@ -1,19 +1,6 @@
-import Link from "next/link";
-import { SiteFooter } from "@/components/legal/site-footer";
-import { cn } from "@/lib/utils";
+import { AppShell } from "@/components/app/app-shell";
 
-/** wide: 리포트처럼 데스크톱에서 노트 여백(왼쪽 제목 칸)을 쓰는 화면 */
-export function PageShell({ children, step, wide = false }: { children: React.ReactNode; step?: string; wide?: boolean }) {
-  return (
-    <div className={cn("mx-auto flex min-h-dvh w-full flex-col px-5", wide ? "max-w-4xl md:px-8" : "max-w-md")}>
-      <header className="flex items-center justify-between py-5">
-        <Link href="/" className="font-serif text-lg text-foreground">
-          이별노트
-        </Link>
-        {step && <span className="text-xs text-muted-foreground">{step}</span>}
-      </header>
-      <main className="flex flex-1 flex-col gap-5">{children}</main>
-      <div className="mt-16"><SiteFooter /></div>
-    </div>
-  );
+/** 흐름 화면(분석·결과·결제) 공통 틀. 사이트 전체가 한 열이라 wide는 더 이상 폭을 바꾸지 않는다 */
+export function PageShell({ children, step }: { children: React.ReactNode; step?: string; wide?: boolean }) {
+  return <AppShell aside={step}>{children}</AppShell>;
 }

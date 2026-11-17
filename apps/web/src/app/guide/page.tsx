@@ -1,7 +1,6 @@
 /** 심리 노트 목록: 연애·이별 심리 글 */
 import type { Metadata } from "next";
-import Link from "next/link";
-import { SiteFooter } from "@/components/legal/site-footer";
+import { AppShell, SectionHead } from "@/components/app/app-shell";
 import { GuideSearch } from "@/components/guide/guide-search";
 
 export const metadata: Metadata = {
@@ -13,19 +12,9 @@ export const metadata: Metadata = {
 
 export default function GuideIndex() {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 md:px-8">
-      <header className="flex items-center justify-between py-5">
-        <Link href="/" className="font-serif text-lg">이별노트</Link>
-        <Link href="/analyze" className="text-sm text-muted-foreground transition-colors hover:text-foreground">내 대화 올리기</Link>
-      </header>
-      <main className="flex flex-col gap-8 pt-6">
-        <div className="flex flex-col gap-3">
-          <h1 className="font-serif text-[36px] leading-tight md:text-[46px]">심리 노트</h1>
-          <p className="text-[17px] leading-8 text-secondary-foreground">연애와 이별을 심리학 연구로 읽어요. 궁금한 걸 검색해 보세요.</p>
-        </div>
-        <GuideSearch />
-      </main>
-      <div className="mt-16"><SiteFooter /></div>
-    </div>
+    <AppShell tabs className="gap-6">
+      <SectionHead as="h1" kicker="심리 노트" title="연애와 이별을 심리학으로 읽어요" sub="연구를 바탕으로 쓴 글이에요. 궁금한 걸 검색해 보세요." />
+      <GuideSearch />
+    </AppShell>
   );
 }

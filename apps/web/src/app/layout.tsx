@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fbf8f4",
+  themeColor: "#fdfcfa",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" />
       </head>
-      <body className="min-h-dvh bg-background break-keep antialiased"><RefCapture />{children}</body>
+      <body className="min-h-dvh bg-canvas break-keep antialiased"><RefCapture />{children}</body>
     </html>
   );
 }

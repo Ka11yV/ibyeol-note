@@ -66,13 +66,13 @@ export function GuideSearch() {
       </p>
 
       {results.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-border border-y border-border">
+        <ul className="flex flex-col divide-y divide-border">
           {results.map((p) => (
             <li key={p.slug}>
-              <Link href={`/guide/${p.slug}`} className="group flex flex-col gap-2 py-6">
-                <span className="font-hand text-xl leading-none text-primary">{p.topic}</span>
-                <span className="font-serif text-[22px] leading-snug group-hover:underline group-hover:underline-offset-4">{p.title}</span>
-                <span className="text-[15px] leading-7 text-muted-foreground">{p.summary}</span>
+              <Link href={`/guide/${p.slug}`} className="group flex flex-col gap-1 py-5">
+                <span className="text-[13px] text-primary">{p.topic}</span>
+                <span className="text-[17px] font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{p.title}</span>
+                <span className="line-clamp-2 text-[14px] leading-6 text-muted-foreground">{p.summary}</span>
               </Link>
             </li>
           ))}
