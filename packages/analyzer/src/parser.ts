@@ -106,6 +106,34 @@ export function parseKakaoExport(raw: string, opts: ParseOptions = {}): ParsedCh
   return { title, participants, messages, systemEvents, unparsedLines: unparsed, contentLines };
 }
 
+/**
+ * 여러 조각으로 나뉜 대화를 하나로 (zip 안 여러 .txt).
+ * 가장 메시지가 많은 조각의 두 사람과 같은 사람들끼리의 조각만 합치고, 시간순으로 정렬해 겹치는 메시지는 하나만 남긴다.
+ * 다른 사람이 나오는 조각(대화 중에 주고받은 다른 텍스트 파일 등)은 버린다.
+ */
+export function mergeParsedChats(chats: ParsedChat[]): ParsedChat {
+  const withMsgs = chats.filter((c) => c.messages.length);
+  if (withMsgs.length <= 1) return withMsgs[0] ?? chats[0];
+  const main = [...withMsgs].sort((a, b) => b.messages.length - a.messages.length)[0];
+  const people = new Set(main.participants);
+  const same = withMsgs.filter((c) => c.participants.every((p) => people.has(p)));
+  const all = same.flatMap((c) => c.messages).sort((a, b) => a.ts.getTime() - b.ts.getTime());
+  const messages: Message[] = [];
+  for (const m of all) {
+    const prev = messages[messages.length - 1];
+    if (prev && prev.ts.getTime() === m.ts.getTime() && prev.sender === m.sender && prev.text === m.text) continue;
+    messages.push(m);
+  }
+  return {
+    title: main.title,
+    participants: [...new Set(messages.map((m) => m.sender))],
+    messages,
+    systemEvents: same.flatMap((c) => c.systemEvents).sort((a, b) => a.ts.getTime() - b.ts.getTime()),
+    unparsedLines: same.reduce((x, c) => x + c.unparsedLines, 0),
+    contentLines: same.reduce((x, c) => x + c.contentLines, 0),
+  };
+}
+
 export class NotOneOnOneError extends Error {
   constructor(public readonly participantCount: number) {
     super(`1:1 대화만 분석할 수 있어요. (감지된 참여자 ${participantCount}명)`);

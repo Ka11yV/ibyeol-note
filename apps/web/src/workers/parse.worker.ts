@@ -6,7 +6,7 @@
  */
 import {
   anonymize, assertOneOnOne, assessParseQuality, computeStats, detectSelfHarm, extractKeySegments,
-  NotOneOnOneError, parseKakaoExport, previewParticipants, readExportBlob, toKstIso,
+  mergeParsedChats, NotOneOnOneError, parseKakaoExport, previewParticipants, readExportBlob, toKstIso,
   toSegmentPayload, UnsupportedFileError, type ParsedChat,
 } from "@reconnect/analyzer";
 import type { WorkerErrorCode, WorkerRequest, WorkerResponse } from "./protocol";
@@ -35,10 +35,13 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       chat = null;
       post({ type: "progress", phase: "read", ratio: 0 });
       // 큰 파일도 한 번에 메모리에 올리지 않고 조각으로 읽는다. 아주 길면 머리글 + 최근 부분만 (readExportBlob)
-      const { text: raw, truncated } = await readExportBlob(req.file, req.file.name);
-      const parsed = parseKakaoExport(raw, {
-        onProgress: (ratio) => post({ type: "progress", phase: "parse", ratio }),
-      });
+      const { text: raw, truncated, parts } = await readExportBlob(req.file, req.file.name);
+      // zip 안에 대화가 여러 파일로 나뉘어 있으면 모두 읽어 시간순으로 합친다
+      const parsed = parts && parts.length > 1
+        ? mergeParsedChats(parts.map((p, i) => parseKakaoExport(p.text, {
+            onProgress: (ratio) => post({ type: "progress", phase: "parse", ratio: (i + ratio) / parts.length }),
+          })))
+        : parseKakaoExport(raw, { onProgress: (ratio) => post({ type: "progress", phase: "parse", ratio }) });
       if (!parsed.messages.length) {
         post({ type: "error", code: "empty", message: "대화 메시지를 찾지 못했어요. 카톡에서 내보낸 파일이 맞는지 확인해 주세요." });
         return;

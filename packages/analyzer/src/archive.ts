@@ -58,6 +58,11 @@ export interface ExportText {
   truncated: boolean;
   /** 대화 파일의 전체 크기 (압축을 푼 뒤) */
   totalBytes: number;
+  /**
+   * zip 안에 대화 파일이 여러 개일 때 각각의 텍스트 (아이폰 '도큐먼트로 저장'은 긴 대화를 여러 .txt로 나눠 담는다).
+   * 있으면 모두 읽어 합쳐야 한다 (mergeParsedChats). text 는 그중 가장 큰 것.
+   */
+  parts?: { name: string; text: string; truncated: boolean }[];
 }
 
 export interface StreamLimits { tailBytes?: number; headBytes?: number; maxBytes?: number }
@@ -154,10 +159,12 @@ export async function readExportBlob(blob: Blob, filename: string, limits: Strea
   if (name.endsWith(".zip")) {
     const found: HeadTail[] = [];
     let failed: unknown = null;
+    const names: string[] = [];
     const uz = new Unzip((file) => {
       if (!/\.(txt|csv)$/i.test(file.name) || /(^|\/)__MACOSX\//.test(file.name)) return;
       const ht = new HeadTail(tailBytes, headBytes, maxBytes);
       found.push(ht);
+      names.push(file.name);
       file.ondata = (err, chunk) => {
         if (failed) return;
         if (err) { failed = err; return; }
@@ -174,9 +181,13 @@ export async function readExportBlob(blob: Blob, filename: string, limits: Strea
     }
     if (failed instanceof UnsupportedFileError) throw failed;
     if (failed) throw new UnsupportedFileError("압축 파일을 열 수 없어요.");
-    const best = found.sort((a, b) => b.total - a.total)[0];
-    if (!best || best.total === 0) throw new UnsupportedFileError("압축 파일 안에서 대화 파일(.txt, .csv)을 찾지 못했어요.");
-    return best.finish();
+    const files = found.map((ht, i) => ({ ht, name: names[i] })).filter((f) => f.ht.total > 0).sort((a, b) => b.ht.total - a.ht.total);
+    if (!files.length) throw new UnsupportedFileError("압축 파일 안에서 대화 파일(.txt, .csv)을 찾지 못했어요.");
+    const best = files[0].ht.finish();
+    if (files.length === 1) return best;
+    // 여러 조각: 모두 돌려주고, 합치는 건 파싱 뒤에 (같은 두 사람의 대화만 합친다)
+    const parts = files.map((f) => { const r = f.ht.finish(); return { name: f.name, text: r.text, truncated: r.truncated }; });
+    return { ...best, totalBytes: files.reduce((x, f) => x + f.ht.total, 0), truncated: parts.some((p) => p.truncated), parts };
   }
 
   throw new UnsupportedFileError(".txt, .csv, .zip 파일만 올릴 수 있어요.");

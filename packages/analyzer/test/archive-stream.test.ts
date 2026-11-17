@@ -1,6 +1,6 @@
 import { zipSync, strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
-import { parseKakaoExport, readExportBlob, UnsupportedFileError } from "../src";
+import { mergeParsedChats, parseKakaoExport, readExportBlob, UnsupportedFileError } from "../src";
 
 /** 아이폰 형식 대화 n줄 (머리 2줄 + 메시지) */
 function iosChat(n: number): string {
@@ -44,6 +44,25 @@ describe("readExportBlob (큰 파일: 머리 + 최근 부분)", () => {
     expect(r.truncated).toBe(true);
     const chat = parseKakaoExport(r.text);
     expect(chat.messages.at(-1)?.text).toContain("메시지 4999");
+  });
+
+  it("zip 안에 대화가 여러 .txt로 나뉘어 있으면 모두 읽어 시간순으로 합친다 (가장 큰 조각만 읽지 않는다)", async () => {
+    const all = iosChat(3000).split("\n");
+    const head = all.slice(0, 3), body = all.slice(3).filter(Boolean);
+    const part = (from: number, to: number) => strToU8([...head, ...body.slice(from, to)].join("\n") + "\n");
+    const zip = zipSync({
+      "Talk_1.txt": part(0, 800),
+      "Talk_2.txt": part(800, 2000),      // 가장 큰 조각은 가운데
+      "Talk_3.txt": part(1990, 3000),     // 앞 조각과 10줄 겹침
+      "shared_note.txt": strToU8("지훈 님과 카카오톡 대화\n\n2024. 3. 1. 오후 1:00, 지훈 : 다른 사람\n"),
+    });
+    const r = await readExportBlob(blob(zip), "KakaoTalk_Chat.zip");
+    expect(r.parts?.length).toBe(4);
+    const chat = mergeParsedChats(r.parts!.map((p) => parseKakaoExport(p.text)));
+    expect(chat.messages).toHaveLength(3000);                       // 겹친 10줄은 한 번만
+    expect(chat.messages[0].text).toContain("메시지 0 ");
+    expect(chat.messages.at(-1)?.text).toContain("메시지 2999");
+    expect(chat.participants.sort()).toEqual(["도윤", "서아"]);     // 다른 사람 파일은 버림
   });
 
   it("CSV는 열 이름 줄을 남겨 CSV로 계속 읽힌다", async () => {
