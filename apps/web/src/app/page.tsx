@@ -13,6 +13,7 @@ import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
 import { TarotCard } from "@/components/tarot/tarot-card";
 import { GUIDE_POSTS, postBySlug } from "@/lib/guide";
 import { cn } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site";
 
 type Who = "나" | "상대";
 
@@ -197,6 +198,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const posts = GUIDE_POSTS.slice(0, 4);
   return (
     <AppShell tabs padded={false}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "WebSite", name: "이별노트", alternateName: ["ibyeolnote", "이별 노트"], url: `${SITE_URL}/`,
+      }) }} />
       {deleted && (
         <p role="status" className="mx-5 mt-4 rounded-lg bg-muted px-4 py-3 text-sm">분석 결과를 지웠어요.</p>
       )}

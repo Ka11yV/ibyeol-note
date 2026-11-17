@@ -4,14 +4,15 @@ import { SITE_INDEXABLE, SITE_URL } from "@/lib/site";
 import { RefCapture } from "@/components/ref-capture";
 import { CfBeacon } from "@/components/cf-beacon";
 
-const DESCRIPTION = "카카오톡 대화로 두 사람의 애착 신호와 관계 패턴을 살펴보고, 다음 걸음을 정리해 드려요.";
+// 검색 결과 설명: 첫 문장이 눈에 걸리게(질문), 이름(이별노트)을 넣어 구글이 본문 대신 이 문장을 쓰게 한다
+const DESCRIPTION = "헤어지고도 그 사람과의 카톡을 자꾸 다시 읽게 되나요? 이별노트가 둘이 반복한 고리와 그 말 아래 있던 마음을 심리학으로 읽어 드려요. 첫 장은 무료예요.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "이별노트 — 카톡 대화로 다시 읽는 두 사람",
+  title: "이별노트 — 그 사람은 왜 그렇게 말했을까",
   description: DESCRIPTION,
   applicationName: "이별노트",
-  // 아이콘: app/favicon.ico · icon.svg · apple-icon.png 은 Next가 자동으로 연결. 홈 화면 추가용 manifest만 직접
+  // 아이콘: app/favicon.ico(16·32·48) · icon1.svg · icon2.png(192) · apple-icon.png 은 Next가 자동으로 연결. 홈 화면 추가용 manifest만 직접
   manifest: "/site.webmanifest",
   // 검색 등록 소유 확인 (공개 값). 구글은 DNS TXT로 확인
   verification: { other: { "naver-site-verification": "8d7cab8b45ad110f4cf2f88e0f3fbf899bab0d1b" } },
