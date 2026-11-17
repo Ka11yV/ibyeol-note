@@ -27,9 +27,21 @@ export function AppHeader({ aside }: { aside?: React.ReactNode }) {
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur">
-      <div className="flex h-[52px] items-center justify-between pl-5 pr-2">
-        <Link href="/" className="font-serif text-[19px] font-bold tracking-[-0.01em]">이별노트</Link>
-        <div className="flex items-center gap-1">
+      <div className="flex h-[52px] items-center justify-between pl-5 pr-2 md:mx-auto md:h-16 md:max-w-5xl md:px-8">
+        <Link href="/" className="font-serif text-[19px] font-bold tracking-[-0.01em] md:text-[22px]">이별노트</Link>
+        {/* 컴퓨터: 메뉴를 펼쳐 둔다 */}
+        <nav aria-label="주요 메뉴" className="hidden items-center gap-7 md:flex">
+          {MENU.map((m) => (
+            <Link key={m.href} href={m.href} aria-current={pathname.startsWith(m.href) ? "page" : undefined}
+              className={cn("text-[15px] transition-colors hover:text-foreground", pathname.startsWith(m.href) ? "font-semibold text-foreground" : "text-secondary-foreground")}>
+              {m.label}
+            </Link>
+          ))}
+          <Link href="/analyze" className="flex h-10 items-center rounded-full bg-primary px-5 text-[14px] font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+            무료로 1장 읽어 보기
+          </Link>
+        </nav>
+        <div className="flex items-center gap-1 md:hidden">
           {aside && <span className="pr-2 text-xs text-muted-foreground">{aside}</span>}
           <button
             type="button"
@@ -44,6 +56,7 @@ export function AppHeader({ aside }: { aside?: React.ReactNode }) {
         </div>
       </div>
       {open && (
+        <div className="md:hidden">
         <>
           <button type="button" aria-label="메뉴 닫기" tabIndex={-1} onClick={() => setOpen(false)}
             className="fixed inset-0 top-[52px] -z-10 cursor-default bg-foreground/20" />
@@ -66,6 +79,7 @@ export function AppHeader({ aside }: { aside?: React.ReactNode }) {
             </Link>
           </nav>
         </>
+        </div>
       )}
     </header>
   );

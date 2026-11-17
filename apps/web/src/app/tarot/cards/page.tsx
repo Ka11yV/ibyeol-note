@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TarotCardsPage() {
   return (
-    <AppShell className="gap-8">
+    <AppShell wide className="gap-8">
         <div className="flex flex-col gap-2">
           <span className="font-hand text-[22px] leading-none text-primary">미리보기</span>
           <h1 className="font-serif text-[34px] leading-tight ">메이저 아르카나 22장</h1>

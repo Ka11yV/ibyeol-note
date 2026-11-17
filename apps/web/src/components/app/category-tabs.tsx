@@ -17,7 +17,7 @@ export function CategoryTabs() {
   const pathname = usePathname();
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
-    <nav aria-label="카테고리" className="sticky top-[52px] z-40 border-b border-border bg-background/95 backdrop-blur">
+    <nav aria-label="카테고리" className="sticky top-[52px] z-40 border-b border-border bg-background/95 backdrop-blur md:hidden">
       <ul className="no-scrollbar flex gap-2 overflow-x-auto px-5 pb-3 pt-1">
         {TABS.map((t) => (
           <li key={t.href} className="shrink-0">

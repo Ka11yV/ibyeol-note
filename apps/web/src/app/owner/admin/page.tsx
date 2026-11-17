@@ -259,11 +259,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { tab = "dashboard", range, f = "all" } = await searchParams;
   return (
     <AppShell padded={false} aside="어드민">
+      <div className="w-full md:mx-auto md:max-w-3xl">
       <div className="flex flex-col gap-3 px-5 pt-6">
         <h1 className="text-[22px] font-semibold">어드민</h1>
         <Chips items={TABS} active={tab} href={(k) => `/owner/admin?tab=${k}`} />
       </div>
       {tab === "orders" ? <OrdersTab /> : tab === "reviews" ? <ReviewsTab filter={f} /> : <DashboardTab rangeKey={range ?? "7"} />}
+      </div>
     </AppShell>
   );
 }

@@ -10,7 +10,7 @@ export function SiteFooter() {
     OPERATOR.phone,
   ].filter(Boolean);
   return (
-    <footer className="flex flex-col gap-3 bg-band px-5 pb-10 pt-8 text-xs leading-5 text-muted-foreground">
+    <footer className="flex flex-col gap-3 bg-band px-5 pb-10 pt-8 text-xs leading-5 text-muted-foreground md:px-[max(2rem,calc((100%-64rem)/2+2rem))] md:pb-14 md:pt-12">
       <nav aria-label="정책" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <Link href="/guide" className="hover:text-foreground">심리 노트</Link>
         <Link href="/terms" className="hover:text-foreground">이용약관</Link>

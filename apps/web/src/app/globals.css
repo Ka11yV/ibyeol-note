@@ -58,16 +58,8 @@
 }
 
 /*
- * 앱형 레이아웃: 사이트 전체가 폭 448px 한 열(휴대폰 화면)로 보인다. 데스크톱에서도 같은 열이 가운데 놓인다.
- * 그래서 화면 폭 기준 반응형(sm/md/lg/xl)은 끈다 — 열 안에서 데스크톱 배치가 튀어나오지 않게.
+ * 화면 폭에 따라: 휴대폰(768px 미만)은 폭 448px 한 열의 앱형 화면, 컴퓨터(md 이상)는 넓은 화면 배치.
  */
-@theme {
-  --breakpoint-sm: 1000rem;
-  --breakpoint-md: 1001rem;
-  --breakpoint-lg: 1002rem;
-  --breakpoint-xl: 1003rem;
-  --breakpoint-2xl: 1004rem;
-}
 
 :root {
   /* 방향: 차분하고 다정하고 정확한 — 상담실 기록지. 따뜻한 종이 톤 무채색 한 계열 + 장밋빛 강조 하나.
@@ -220,3 +212,4 @@
 /* 가로로 미는 줄(카테고리 칩, 배너): 스크롤바 숨김 */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+@media (min-width: 640px) { .paper { --margin-x: 44px; } }

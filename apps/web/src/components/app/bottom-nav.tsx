@@ -22,8 +22,8 @@ export function BottomNav() {
   return (
     <>
       {/* 탭바에 가려지지 않게 맨 아래에 같은 높이만큼 비워 둔다 */}
-      <div className="h-[calc(60px+env(safe-area-inset-bottom))] shrink-0" aria-hidden />
-      <nav aria-label="주요 메뉴" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[448px] border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <div className="h-[calc(60px+env(safe-area-inset-bottom))] shrink-0 md:hidden" aria-hidden />
+      <nav aria-label="주요 메뉴" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[448px] md:hidden border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="grid h-[60px] grid-cols-4">
           {ITEMS.map(({ href, label, icon: Icon }) => (
             <li key={href}>

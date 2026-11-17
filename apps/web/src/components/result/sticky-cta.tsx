@@ -30,7 +30,7 @@ export function StickyCta({ href, label }: { href: string; label: string }) {
     <div
       aria-hidden={!show}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[448px] border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300",
+        "fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[448px] border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 md:hidden",
         show ? "translate-y-0" : "pointer-events-none translate-y-full",
       )}
     >

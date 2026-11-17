@@ -183,7 +183,9 @@ function NoteCard({ n, title, lead, children }: { n: number; title: string; lead
   );
 }
 
-const startButton = "flex h-[52px] w-full items-center justify-center rounded-xl bg-primary text-[16px] font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const startButton = "flex h-[52px] w-full items-center justify-center rounded-xl bg-primary text-[16px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:w-fit md:rounded-full md:px-8";
+/** 구역 공통: 휴대폰은 좌우 20px, 컴퓨터는 가운데 1024px 폭 */
+const sec = "flex w-full flex-col px-5 py-10 md:mx-auto md:max-w-5xl md:px-8 md:py-20";
 
 function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -202,17 +204,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         "@context": "https://schema.org", "@type": "WebSite", name: "이별노트", alternateName: ["ibyeolnote", "이별 노트"], url: `${SITE_URL}/`,
       }) }} />
       {deleted && (
-        <p role="status" className="mx-5 mt-4 rounded-lg bg-muted px-4 py-3 text-sm">분석 결과를 지웠어요.</p>
+        <p role="status" className="mx-5 mt-4 rounded-lg bg-muted px-4 py-3 text-sm md:mx-auto md:mt-6 md:w-full md:max-w-5xl">분석 결과를 지웠어요.</p>
       )}
 
-      <BannerCarousel label="이별노트 소개">
-        <BannerAnalyze />
-        <BannerTarot />
-        <BannerGuide />
-      </BannerCarousel>
+      {/* 휴대폰: 넘기는 배너 */}
+      <div className="md:hidden">
+        <BannerCarousel label="이별노트 소개">
+          <BannerAnalyze />
+          <BannerTarot />
+          <BannerGuide />
+        </BannerCarousel>
+      </div>
 
-      {/* 첫 걸음: 버튼 하나 */}
-      <section className="flex flex-col gap-3 px-5 pb-10 pt-6">
+      {/* 컴퓨터: 왼쪽 글, 오른쪽 밑줄 그은 대화 */}
+      <section className="mx-auto hidden w-full max-w-5xl grid-cols-[1.05fr_1fr] items-center gap-16 px-8 py-20 md:grid lg:min-h-[min(calc(100dvh-64px),720px)]">
+        <div className="flex flex-col gap-6">
+          <span className="font-hand text-[24px] leading-none text-primary">헤어진 카톡, 다시 읽기</span>
+          <h1 className="font-serif text-[56px] font-bold leading-[1.18] tracking-[-0.01em] lg:text-[64px]">그 사람은 왜<br />그렇게 말했을까</h1>
+          <p className="max-w-[28rem] text-[18px] leading-8 text-secondary-foreground">
+            헤어진 뒤 남은 카톡을 올리면, 그 말 아래 있던 마음과 둘이 되풀이한 고리를 심리학으로 읽어 드려요.
+          </p>
+          <div className="flex items-center gap-6">
+            <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
+            <a href="#notes" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">무엇이 적히는지 보기</a>
+          </div>
+          <p className="text-sm text-muted-foreground">2분이면 돼요 · 대화는 서버에 저장하지 않아요</p>
+        </div>
+        <div className="-rotate-[1.2deg]"><AnnotatedChat /></div>
+      </section>
+
+      {/* 첫 걸음: 버튼 하나 (휴대폰) */}
+      <section className="flex flex-col gap-3 px-5 pb-10 pt-6 md:hidden">
         <p className="text-[16px] leading-7 text-secondary-foreground">
           헤어진 뒤 남은 카톡을 올리면, 그 말 아래 있던 마음과 둘이 되풀이한 고리를 심리학으로 읽어 드려요.
         </p>
@@ -223,21 +245,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <Band />
 
       {/* 고민 고르기 */}
-      <section className="flex flex-col gap-5 px-5 py-10">
-        <SectionHead kicker="오늘의 마음" title="지금 나에게 필요한 노트는" />
+      <section className={`${sec} gap-5 md:grid md:grid-cols-[1fr_1.4fr] md:items-center md:gap-16`}>
+        <SectionHead kicker="오늘의 마음" title="지금 나에게 필요한 노트는" sub="마음에 걸리는 걸 고르면 맞는 글이나 기능으로 데려다 드려요." />
         <WorryCard />
       </section>
 
       <Band />
 
       {/* 대화 분석 */}
-      <section id="notes" className="flex scroll-mt-28 flex-col gap-6 px-5 py-10">
+      <section id="notes" className={`${sec} scroll-mt-28 gap-6 md:gap-10`}>
         <div className="flex items-end justify-between gap-4">
           <SectionHead kicker="대화 분석" title="노트에는 이런 게 적혀요" />
           <MoreLink href="/sample">예시</MoreLink>
         </div>
-        <div className="pt-3"><AnnotatedChat /></div>
-        <ol className="flex flex-col gap-3">
+        <div className="pt-3 md:hidden"><AnnotatedChat /></div>
+        <ol className="flex flex-col gap-3 md:grid md:grid-cols-3 md:gap-5">
           <NoteCard n={1} title="두 사람의 자리" lead="버림받을까 걱정하는 마음(불안)과 가까워지면 불편한 마음(회피), 두 축 위에서 각자 어디쯤 서 있는지 짚어요.">
             <div className="mx-auto w-full max-w-[300px]">
               <AttachmentMap compact me={{ anxiety: 0.36, avoidance: 0.71 }} partner={{ anxiety: 0.79, avoidance: 0.3 }} />
@@ -276,11 +298,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <Band />
 
       {/* 타로 */}
-      <section className="flex flex-col gap-5 px-5 py-10">
+      <section className={`${sec} gap-5`}>
         <div className="flex items-end justify-between gap-4">
           <SectionHead kicker="이별 타로" title="카드에게 물어보고 싶다면" />
           <MoreLink href="/tarot">전체</MoreLink>
         </div>
+        <div className="flex flex-col gap-5 md:grid md:grid-cols-2">
         <Link href="/tarot" className="group overflow-hidden rounded-2xl bg-card ring-1 ring-border">
           <div className="flex h-[176px] items-center justify-center gap-3 bg-[oklch(0.94_0.025_20)]" aria-hidden>
             <div className="w-[68px] -rotate-6"><TarotCard n={2} /></div>
@@ -293,7 +316,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <span className="text-sm leading-6 text-muted-foreground">카드와 기본 뜻은 무료예요. 재미로 보는 콘텐츠예요.</span>
           </div>
         </Link>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:gap-5 md:[&>a>div:first-child]:h-[176px]">
           {[
             { t: "그 사람의 마음", s: "지금 나를 어떻게 생각할까", n: 2 },
             { t: "나를 위한 카드", s: "지금 나는 어떻게 해야 할까", n: 17 },
@@ -309,19 +332,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </Link>
           ))}
         </div>
+        </div>
       </section>
 
       <Band />
 
       {/* 심리 노트 */}
-      <section className="flex flex-col gap-4 px-5 py-10">
+      <section className={`${sec} gap-4`}>
         <div className="flex items-end justify-between gap-4">
           <SectionHead kicker="심리 노트" title="연애와 이별을 심리학으로" />
           <MoreLink href="/guide">{GUIDE_POSTS.length}편 전체</MoreLink>
         </div>
-        <ul className="flex flex-col">
+        <ul className="flex flex-col md:grid md:grid-cols-2 md:gap-x-12">
           {posts.map((p) => (
-            <li key={p.slug} className="border-b border-border last:border-0">
+            <li key={p.slug} className="border-b border-border last:border-0 md:[&:nth-last-child(2)]:border-0">
               <Link href={`/guide/${p.slug}`} className="group flex items-center gap-4 py-4">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-[13px] text-primary">{p.topic}</span>
@@ -338,8 +362,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <Band />
 
       {/* 개인정보 원칙 */}
-      <section className="flex flex-col gap-5 px-5 py-10">
+      <section className={`${sec} gap-5 md:grid md:grid-cols-[1fr_1.4fr] md:gap-16`}>
         <SectionHead kicker="약속" title="대화는 이렇게 다뤄요" />
+        <div className="flex flex-col gap-5">
         <ul className="flex flex-col gap-4">
           {PRIVACY_POINTS.map(({ icon: Icon, text }) => (
             <li key={text} className="flex gap-3 text-[15px] leading-7 text-secondary-foreground">
@@ -351,14 +376,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <p className="text-sm leading-6 text-muted-foreground">
           진단이나 상담을 대신하지 않아요. 주고받은 대화에서 보이는 경향을 정리한 거라, 대화 밖의 사정은 담기지 않아요.
         </p>
+        </div>
       </section>
 
       <Band />
 
       {/* 마무리 */}
-      <section className="flex flex-col gap-4 px-5 py-10">
+      <section className={`${sec} gap-4 md:flex-row md:items-center md:justify-between`}>
         <div className="flex flex-col gap-2">
-          <p className="font-serif text-[24px] font-bold leading-snug">준비물은 카톡 대화 파일 하나예요</p>
+          <p className="font-serif text-[24px] font-bold leading-snug md:text-[30px]">준비물은 카톡 대화 파일 하나예요</p>
           <p className="text-[15px] leading-6 text-muted-foreground">대화방 설정에서 대화 내보내기 후 여기에 올리면 돼요. 2분쯤 걸려요.</p>
         </div>
         <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
