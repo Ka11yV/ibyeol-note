@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     }
     case "orders": {
       const o = await getOrders(1000);
-      body = csv(["주문 시각", "결제 시각", "종류", "금액", "상태", "테스트", "주문번호", "그로블 결제번호"], o.map((x) => [x.createdAt, x.paidAt, x.kind, x.amount, x.status, x.test ? "예" : "", x.id, x.paymentId]));
+      body = csv(["주문 시각", "결제 시각", "종류", "정가", "실제 결제 금액", "상태", "테스트", "주문번호", "그로블 결제번호"], o.map((x) => [x.createdAt, x.paidAt, x.kind, x.amount, x.paidAmount ?? x.amount, x.status, x.test ? "예" : "", x.id, x.paymentId]));
       break;
     }
     case "reviews": {

@@ -314,8 +314,9 @@ async function OrdersTab({ q }: { q: Q }) {
   const orders = all.filter((o) => (!q.st || (q.st === "test" ? o.test : o.status === q.st && !o.test))
     && (!term || o.id.toLowerCase().includes(term) || (o.paymentId ?? "").toLowerCase().includes(term)));
   const paid = all.filter((o) => o.status === "paid" && !o.test);
+  const coupons = paid.filter((o) => o.paidAmount === 0).length;
   return (
-    <Card title={`주문 · ${orders.length}건`} sub={`실제 결제 ${paid.length}건 · ${won(paid.reduce((s, o) => s + o.amount, 0))}. 운영자 브라우저에서 연 주문은 자동으로 테스트로 표시돼요`} action={<Csv q={q} type="orders" />}>
+    <Card title={`주문 · ${orders.length}건`} sub={`실제 결제 ${paid.length}건${coupons ? `(쿠폰 무료 ${coupons}건)` : ""} · 매출 ${won(paid.reduce((s, o) => s + (o.paidAmount ?? o.amount), 0))}. 운영자 브라우저에서 연 주문은 자동으로 테스트로 표시돼요`} action={<Csv q={q} type="orders" />}>
       <form className="flex flex-wrap gap-2" action="/owner/admin">
         <input type="hidden" name="tab" value="orders" />
         <input name="q" defaultValue={q.q} placeholder="주문번호·그로블 결제번호" className="h-9 min-w-0 flex-1 rounded-full bg-card px-4 text-[14px] ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring" />
@@ -330,9 +331,12 @@ async function OrdersTab({ q }: { q: Q }) {
           return (
             <li key={o.id} className={cn("flex flex-col gap-1 py-3 text-[14px]", o.test && "opacity-60")}>
               <div className="flex items-center justify-between gap-2">
-                <span className={cn("font-semibold", o.test && "line-through")}>{o.kind} · {won(o.amount)}</span>
+                <span className={cn("font-semibold", o.test && "line-through")}>
+                  {o.kind} · {o.paidAmount !== null && o.paidAmount !== o.amount ? <>{won(o.paidAmount)} <span className="text-xs font-normal text-muted-foreground line-through">{won(o.amount)}</span></> : won(o.amount)}
+                </span>
                 <span className="flex items-center gap-1.5">
                   {o.test && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">테스트</span>}
+                  {o.status === "paid" && o.paidAmount === 0 && <span className="rounded-full bg-[oklch(0.95_0.04_80)] px-2.5 py-0.5 text-xs text-[oklch(0.45_0.1_70)]">쿠폰 무료</span>}
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs", st.cls)}>{st.label}</span>
                 </span>
               </div>

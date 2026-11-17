@@ -82,7 +82,8 @@ const tarot = (await rows<T>("tarot_readings", "id, created_at, is_paid, preview
   ?? (await rows<T>("tarot_readings", "id, created_at, is_paid, preview, ai_reading, kind")) ?? [];
 // 테스트 결제(0015의 is_test, 개발용 결제번호)는 매출·결제에서 뺀다
 const isTest = (o: { is_test?: boolean | null; provider_payment_id?: string | null }) => !!o.is_test || /^(txn_dev|e2e_)/.test(o.provider_payment_id ?? "");
-const allOrders = (await rows<O & { is_test?: boolean; provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id, is_test", "paid_at"))
+const allOrders = ((await rows<O & { is_test?: boolean; provider_payment_id?: string | null; paid_amount?: number | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id, is_test, paid_amount", "paid_at"))?.map((o) => ({ ...o, amount: o.paid_amount ?? o.amount })))
+  ?? (await rows<O & { is_test?: boolean; provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id, is_test", "paid_at"))
   ?? (await rows<O & { provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id", "paid_at")) ?? [];
 const paidOrders = allOrders.filter((o) => o.status === "paid" && !isTest(o));
 const testPaid = allOrders.filter((o) => o.status === "paid" && isTest(o)).length;

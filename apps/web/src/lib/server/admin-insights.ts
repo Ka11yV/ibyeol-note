@@ -59,7 +59,7 @@ async function byIds<T>(table: string, cols: string, col: string, ids: string[])
 type Ev = { sid: string; step: string; detail: string; device: Device; source: string | null; created_at: string };
 type An = { id: string; created_at: string; is_paid: boolean; status: string; ref_source: string | null; safety_flag: boolean };
 type Ta = { id: string; created_at: string; is_paid: boolean; status: string; kind: string; situation: string; preview: unknown; safety_flag: boolean; ref_source: string | null };
-type Or = { id: string; amount: number; status: string; created_at: string; paid_at: string | null; analysis_id: string | null; tarot_reading_id: string | null; provider_payment_id: string | null; is_test?: boolean };
+type Or = { id: string; amount: number; paid_amount?: number | null; status: string; created_at: string; paid_at: string | null; analysis_id: string | null; tarot_reading_id: string | null; provider_payment_id: string | null; is_test?: boolean };
 
 export type Device = "mobile" | "desktop" | "inapp";
 export const DEVICES: Device[] = ["mobile", "desktop", "inapp"];
@@ -76,9 +76,11 @@ async function loadTarot(from: number, to: number) {
 /** 결제 완료된 실제 주문 (테스트 제외 여부 선택) */
 async function loadPaidOrders(from: number, to: number, includeTests: boolean) {
   const cols = "id, amount, status, created_at, paid_at, analysis_id, tarot_reading_id, provider_payment_id";
-  let r = await rows<Or>("orders", `${cols}, is_test`, from, to, "paid_at");
+  let r = await rows<Or>("orders", `${cols}, is_test, paid_amount`, from, to, "paid_at");
+  if (!r.length) r = await rows<Or>("orders", `${cols}, is_test`, from, to, "paid_at");
   if (!r.length) r = await rows<Or>("orders", cols, from, to, "paid_at");
-  return r.filter((o) => o.status === "paid" && (includeTests || !isTestOrder(o)));
+  // 매출은 실제 낸 돈 (쿠폰 무료면 0원). 기록이 없던 예전 주문은 정가
+  return r.filter((o) => o.status === "paid" && (includeTests || !isTestOrder(o))).map((o) => ({ ...o, amount: o.paid_amount ?? o.amount }));
 }
 
 type Us = { kind: string; input_tokens: number; cached_tokens: number; output_tokens: number; created_at: string };

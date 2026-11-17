@@ -71,15 +71,15 @@ export async function applyPayment(
     if (tErr) throw new Error(`tarot update failed: ${tErr.code}`);
   }
 
-  const { error: oErr } = await db()
-    .from("orders")
-    .update({
-      // 쿠폰으로 0원이면 주문 금액(정가)은 그대로 둔다 (orders.amount > 0 제약)
-      status: "paid", provider_payment_id: d.merchantUid, ...(d.amount > 0 ? { amount: d.amount } : {}), currency: "KRW",
-      paid_at: new Date().toISOString(),
-    })
-    .eq("id", d.orderId)
-    .neq("status", "paid");
+  // amount 는 정가 그대로, 실제 낸 돈(쿠폰 적용 후, 0원 포함)은 paid_amount 에. 매출은 paid_amount 로 센다
+  const patch = { status: "paid", provider_payment_id: d.merchantUid, currency: "KRW", paid_at: new Date().toISOString() };
+  let { error: oErr } = await db().from("orders").update({ ...patch, paid_amount: Math.max(0, Math.round(d.amount)) })
+    .eq("id", d.orderId).neq("status", "paid");
+  // 0019 실행 전이라 칸이 없으면 예전처럼 (0원이면 정가 유지)
+  if (oErr && /paid_amount/.test(oErr.message ?? "")) {
+    ({ error: oErr } = await db().from("orders").update({ ...patch, ...(d.amount > 0 ? { amount: d.amount } : {}) })
+      .eq("id", d.orderId).neq("status", "paid"));
+  }
   // 같은 결제가 다른 주문에 이미 붙어 있으면(unique 위반) 중복 처리로 본다
   if (oErr && oErr.code !== "23505") throw new Error(`order update failed: ${oErr.code}`);
   if (order.analysis_id) await trackFunnel(order.analysis_id, "paid");

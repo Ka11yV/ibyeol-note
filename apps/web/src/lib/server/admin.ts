@@ -149,11 +149,14 @@ export async function getDashboard(range: Range, now = Date.now()): Promise<Dash
 export interface AdminOrder {
   id: string; kind: "리포트" | "타로"; amount: number; status: string;
   createdAt: string; paidAt: string | null; paymentId: string | null; email: string | null; test: boolean;
+  /** 실제 낸 돈 (쿠폰 적용 후). null 이면 기록 전 → amount(정가) */
+  paidAmount: number | null;
 }
 
 export async function getOrders(limit = 100): Promise<AdminOrder[]> {
   const cols = "id, analysis_id, tarot_reading_id, amount, status, created_at, paid_at, provider_payment_id, receipt_email_masked";
-  let res = await db().from("orders").select(`${cols}, is_test`).order("created_at", { ascending: false }).limit(limit);
+  let res = await db().from("orders").select(`${cols}, is_test, paid_amount`).order("created_at", { ascending: false }).limit(limit);
+  if (res.error) res = await db().from("orders").select(`${cols}, is_test`).order("created_at", { ascending: false }).limit(limit) as typeof res;
   if (res.error) res = await db().from("orders").select(cols).order("created_at", { ascending: false }).limit(limit) as typeof res;
   const data = res.data;
   return (data ?? []).map((o) => ({
@@ -161,6 +164,7 @@ export async function getOrders(limit = 100): Promise<AdminOrder[]> {
     createdAt: o.created_at as string, paidAt: (o.paid_at as string | null) ?? null,
     paymentId: (o.provider_payment_id as string | null) ?? null, email: (o.receipt_email_masked as string | null) ?? null,
     test: isTestOrder(o as OrderLike),
+    paidAmount: (o as { paid_amount?: number | null }).paid_amount ?? null,
   }));
 }
 
