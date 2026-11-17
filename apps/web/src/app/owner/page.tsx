@@ -27,6 +27,7 @@ export default function OwnerPage() {
         {owner === null ? null : owner ? (
           <>
             <p className="rounded-xl bg-muted/70 p-4 text-[15px]">이 브라우저는 운영자로 표시돼 있어요.</p>
+            <a href="/owner/admin" className="flex h-12 items-center justify-center rounded-xl bg-primary text-[16px] font-semibold text-primary-foreground">어드민 열기</a>
             <Button variant="outline" className="w-fit rounded-full" onClick={off}>운영자 표시 지우기</Button>
           </>
         ) : (
