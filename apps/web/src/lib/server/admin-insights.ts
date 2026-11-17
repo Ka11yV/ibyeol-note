@@ -190,9 +190,11 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
     loadEvents(p.prevFrom, p.prevTo), loadAnalyses(p.prevFrom, p.prevTo), loadTarot(p.prevFrom, p.prevTo), loadPaidOrders(p.prevFrom, p.prevTo, includeTests),
     getCloudflareDaily(p.from, p.to), loadUsage(p.from, p.to), loadUsage(p.prevFrom, p.prevTo),
   ]);
-  const started = await trackingStart();
+  // 방문을 세기 시작한 시각: Cloudflare면 측정이 처음 잡힌 날(UTC 날짜 0시), 아니면 이 사이트의 첫 탭 기록
+  const cfFirst = cf?.filter((d) => d.visits > 0).map((d) => Date.parse(`${d.date}T00:00:00Z`)).sort((a, b) => a - b)[0];
+  const started = cf ? (cfFirst ?? null) : await trackingStart();
   // 방문 기록이 기간 안에서(또는 아직) 시작됐으면: 그 전 방문은 0이 아니라 '알 수 없음'
-  const partial = !cf && (started === null || started > p.from);
+  const partial = started === null || started > p.from;
   const cost = (u: Us[]) => Math.round(u.reduce((x, r) => x + costKrw(r), 0));
   const visits = (e: Ev[]) => e.filter((x) => x.step === "visit").length;
   const free = (e: Ev[]) => new Set(e.filter((x) => x.step === "free_view").map((x) => x.sid)).size;
@@ -204,16 +206,17 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
   const conv = (x: typeof cur) => (x.a + x.t ? x.p / (x.a + x.t) : 0);
   const k = (key: string, label: string, value: number, prev: number, format: Kpi["format"] = "count"): Kpi =>
     ({ key, label, value, prev, delta: format === "pct" ? (value - prev) : pctDelta(value, prev), format });
+  const src = cf ? "Cloudflare, " : "";
   const visitsKpi: Kpi = partial
-    ? { key: "visits", label: started ? `방문 (${fmtKst(started)}부터 집계)` : "방문 (집계 전)", value: cur.v, prev: 0, delta: null, format: "count" }
+    ? { key: "visits", label: started ? `방문 (${src}${fmtKst(started).slice(0, 5)}부터 집계)` : "방문 (집계 전)", value: cur.v, prev: 0, delta: null, format: "count" }
     : k("visits", cfVisits !== null ? "방문 (Cloudflare)" : "방문", cur.v, prv.v);
 
   const days = new Map<string, DayPoint>(dayKeys(p.from, p.to).map((d) => [d, { date: d, label: d.slice(5).replace("-", "/"), 방문: 0, 분석: 0, 타로: 0, 결제: 0, 매출: 0, 비용: 0, 순이익: 0 }]));
   const at = (iso: string) => days.get(ymd(new Date(iso).getTime()));
   for (const e of ev) if (e.step === "visit") { const d = at(e.created_at); if (d) d.방문 = (d.방문 ?? 0) + 1; }
   // 기록 시작 전 날짜는 선을 끊는다 (0으로 그리면 방문이 없었던 것처럼 보임)
-  if (partial) for (const d of days.values()) if (started === null || Date.parse(`${d.date}T00:00:00+09:00`) + DAY <= started) d.방문 = null;
   if (cf) for (const c of cf) { const d = days.get(c.date); if (d) { d.방문 = c.visits; d.페이지뷰 = c.pageviews; } }
+  if (partial) for (const d of days.values()) if (started === null || Date.parse(`${d.date}T00:00:00+09:00`) + DAY <= started) d.방문 = null;
   for (const a of an) { const d = at(a.created_at); if (d) d.분석++; }
   for (const t of ta) { const d = at(t.created_at); if (d) d.타로++; }
   for (const o of or) if (o.paid_at) { const d = at(o.paid_at); if (d) { d.결제++; d.매출 += o.amount; } }

@@ -111,8 +111,7 @@ async function Overview({ p, tests }: { p: Period; tests: boolean }) {
       </div>
       {o.visitsSince !== null && (
         <p className="rounded-xl bg-muted/60 px-4 py-3 text-[13px] leading-5 text-muted-foreground">
-          방문은 {o.visitsSince ? new Date(o.visitsSince + 9 * 3600_000).toISOString().slice(5, 16).replace("T", " ").replace("-", "/") : "아직"}부터 세기 시작해서, 이 기간의 분석·타로 수와 바로 비교할 수 없어요.
-          그 전 방문은 Cloudflare에 남아 있어요(Cloudflare 토큰을 연결하면 여기 그래프에도 나와요).
+          방문은 {o.visitsSince ? new Date(o.visitsSince + 9 * 3600_000).toISOString().slice(5, 10).replace("-", "/") : "아직"}부터 세기 시작해서(사이트에 방문 측정을 그때 켰어요), 이 기간의 분석·타로 수와 바로 비교할 수 없어요. 그 전 날짜는 그래프에서 비워 뒀어요.
         </p>
       )}
       <Card title="날짜별 방문 · 분석 · 타로" sub={o.cloudflare ? "방문은 Cloudflare 기준(UTC 날짜)" : "방문은 이 사이트의 탭 기록 기준"}>
