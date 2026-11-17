@@ -78,13 +78,22 @@ export async function getDashboard(range: Range, now = Date.now()): Promise<Dash
   const tStep = (step: string) => new Set(tEv.filter((e) => e.step === step).map((e) => e.tarot_id)).size;
   const opened = new Set(tOrders.map((o) => o.tarot_reading_id)).size;
   const hasTarotEvents = tEv.length > 0;
-  // 테스트로 결제한 분석·타로는 '결제 완료'에서 뺀다
-  const aOrders = await byIds<OrderLike & { analysis_id: string }>("orders", "analysis_id, provider_payment_id, is_test", "analysis_id", analyses.filter((a) => a.is_paid).map((a) => a.id))
-    .then(async (r) => r.length ? r : byIds<OrderLike & { analysis_id: string }>("orders", "analysis_id, provider_payment_id", "analysis_id", analyses.filter((a) => a.is_paid).map((a) => a.id)));
-  const testA = new Set(aOrders.filter(isTestOrder).map((o) => o.analysis_id));
-  const testT = new Set(tOrders.filter(isTestOrder).map((o) => o.tarot_reading_id));
-  const realPaidA = analyses.filter((a) => a.is_paid && !testA.has(a.id));
-  const realPaidT = tarot.filter((t) => t.is_paid && !testT.has(t.id));
+  // '결제'는 테스트가 아닌 결제 완료 주문이 있는 것만 (테스트 결제·개발용으로 결제 표시만 바꾼 것 제외)
+  type L = OrderLike & { analysis_id: string | null; tarot_reading_id: string | null; status: string };
+  const LC = "analysis_id, tarot_reading_id, status, provider_payment_id";
+  const linkedOrders = async (col: string, ids: string[]) => {
+    const r = await byIds<L>("orders", `${LC}, is_test`, col, ids);
+    return r.length || !ids.length ? r : byIds<L>("orders", LC, col, ids);
+  };
+  const linked = [
+    ...await linkedOrders("analysis_id", analyses.filter((a) => a.is_paid).map((a) => a.id)),
+    ...await linkedOrders("tarot_reading_id", tarot.filter((t) => t.is_paid).map((t) => t.id)),
+  ];
+  const realIds = new Set(linked.filter((o) => o.status === "paid" && !isTestOrder(o)).flatMap((o) => [o.analysis_id, o.tarot_reading_id]).filter(Boolean));
+  const realPaidA = analyses.filter((a) => a.is_paid && realIds.has(a.id));
+  const realPaidT = tarot.filter((t) => t.is_paid && realIds.has(t.id));
+  const testA = new Set(analyses.filter((a) => !realIds.has(a.id)).map((a) => a.id));
+  const testT = new Set(tarot.filter((t) => !realIds.has(t.id)).map((t) => t.id));
 
   const src = new Map<string, Dashboard["sources"][number]>();
   const s = (k: string) => src.get(k) ?? (src.set(k, { key: k, 방문: 0, 분석: 0, 타로: 0, 결제: 0 }), src.get(k)!);

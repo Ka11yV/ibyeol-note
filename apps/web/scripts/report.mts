@@ -91,6 +91,15 @@ const reviews = (await rows<{ kind: string; rating: number }>("reviews", "kind, 
 
 const events = await byIds<{ analysis_id: string; step: string }>("funnel_events", "analysis_id, step", "analysis_id", analyses.map((a) => a.id));
 const tOrders = await byIds<{ tarot_reading_id: string }>("orders", "tarot_reading_id", "tarot_reading_id", tarot.map((t) => t.id));
+// '결제'는 테스트가 아닌 결제 완료 주문이 있는 것만 센다 (테스트 결제·개발용으로 결제 표시만 바꾼 것 제외)
+type TO = { analysis_id: string | null; tarot_reading_id: string | null; status: string; is_test?: boolean; provider_payment_id?: string | null };
+const cols = "analysis_id, tarot_reading_id, status, provider_payment_id, is_test";
+const linked = [
+  ...await byIds<TO>("orders", cols, "analysis_id", analyses.filter((x) => x.is_paid).map((x) => x.id)),
+  ...await byIds<TO>("orders", cols, "tarot_reading_id", tarot.filter((x) => x.is_paid).map((x) => x.id)),
+];
+const realIds = new Set(linked.filter((o) => o.status === "paid" && !isTest(o)).flatMap((o) => [o.analysis_id, o.tarot_reading_id]).filter(Boolean));
+for (const x of [...analyses, ...tarot]) x.is_paid = x.is_paid && realIds.has(x.id);
 const reached = (step: string) => new Set(events.filter((e) => e.step === step).map((e) => e.analysis_id)).size;
 
 const revenue = paidOrders.reduce((s, o) => s + o.amount, 0);
