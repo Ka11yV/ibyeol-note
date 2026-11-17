@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { savePendingCheckout } from "@/lib/pending-checkout";
 import { EXTRA_POSITIONS, isDeepV2, type StoredTarotDeep } from "@/lib/tarot/spread";
 import type { TarotVerdict } from "@/lib/tarot/verdict";
 import { TarotBack } from "./tarot-card";
+import { DeepPreviewBlur, InAppNotice, PayNote, UnpaidReturnCard, useInApp, useReturnedUnpaid, useTarotFunnel } from "./pay-helpers";
 
 function Label({ children }: { children: React.ReactNode }) {
   return <span className="font-hand text-[22px] leading-none text-primary">{children}</span>;
@@ -190,8 +191,27 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, ex
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { preview, state } = usePreview(id, token, extraCount > 0);
+  const track = useTarotFunnel(id, token);
+  const inApp = useInApp();
+  const returned = useReturnedUnpaid(id, useCallback(() => { setBusy(false); track("returned_unpaid"); }, [track]));
+  const boxRef = useRef<HTMLDivElement>(null);
 
-  async function pay() {
+  // 결제 안내가 화면에 들어오면 한 번 기록 (앱 안 브라우저였는지도)
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      track("paywall_viewed");
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [track]);
+  useEffect(() => { if (inApp) track("inapp_seen"); }, [inApp, track]);
+
+  async function pay(retry = false) {
+    track(retry ? "retry_clicked" : "checkout_clicked");
     setBusy(true); setError(null);
     try {
       const res = await fetch(`/api/tarot/${id}/checkout?t=${encodeURIComponent(token)}`, { method: "POST" });
@@ -236,7 +256,9 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, ex
         </div>
       )}
 
-      <div className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
+      {returned && <UnpaidReturnCard inApp={inApp} busy={busy} onRetry={() => void pay(true)} />}
+
+      <div ref={boxRef} className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-border sm:p-6">
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="size-3.5" strokeWidth={1.5} aria-hidden />깊은 풀이</span>
         <h2 className="font-serif text-[22px] leading-snug">{title}</h2>
 
@@ -274,10 +296,19 @@ export function TarotDeepPaywall({ id, token, priceLabel, available, blocked, ex
           <li>오늘부터 해 볼 수 있는 구체적인 행동 세 가지</li>
           <li>궁금한 게 생기면 보충 카드를 뽑아 이어서 물어보기</li>
         </ul>
+        <DeepPreviewBlur sections={[
+          verdict && !blocked ? `'${verdict.label}'가 나온 이유` : "카드가 질문에 하는 답",
+          "무엇이 먼저 바뀌어야 하는지",
+          "오늘부터 해 볼 행동 세 가지",
+        ]} />
+        {available && inApp && <InAppNotice inApp={inApp} onOpen={() => track("inapp_open_clicked")} />}
         {available ? (
-          <Button size="lg" className="h-12 rounded-full text-base" disabled={busy} onClick={pay}>
-            {busy ? <Loader2 className="animate-spin" aria-hidden /> : `${priceLabel} · ${cta}`}
-          </Button>
+          <div className="flex flex-col gap-3">
+            <Button size="lg" className="h-12 rounded-full text-base" disabled={busy} onClick={() => void pay()}>
+              {busy ? <Loader2 className="animate-spin" aria-hidden /> : `${priceLabel} · ${cta}`}
+            </Button>
+            <PayNote />
+          </div>
         ) : (
           <p className="rounded-xl bg-muted/70 px-4 py-3 text-center text-[15px] text-muted-foreground">깊은 풀이는 곧 열려요</p>
         )}
