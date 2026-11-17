@@ -181,6 +181,12 @@ export default function PrivacyPage() {
               "메일 수신 (메일 방식을 고른 경우만). 이용자가 보낸 메일(대화 파일 첨부)을 받아 바로 암호화해 서버로 넘김",
               "메일을 처리하는 동안만. 운영자는 메일 원문을 Cloudflare에 보관하지 않음",
             ],
+            [
+              <A key="cw" href="https://www.cloudflare.com/privacypolicy/">Cloudflare, Inc. (Web Analytics)</A>,
+              "미국",
+              "방문 통계. 처음 연 페이지 주소, 들어온 경로(referrer), 브라우저·기기 종류, 접속 국가. 쿠키를 쓰지 않고, 분석·타로 결과와 결제 화면에서는 측정하지 않음",
+              "Cloudflare 정책에 따름. 운영자는 합계 통계만 봄",
+            ],
           ]}
         />
         <p>운영자는 위 업체 외에 개인정보를 제3자에게 제공하지 않아요. 법령에 따라 수사기관 등이 요구하는 경우는 예외예요.</p>

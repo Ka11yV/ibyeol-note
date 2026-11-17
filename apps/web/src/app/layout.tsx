@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SITE_INDEXABLE, SITE_URL } from "@/lib/site";
 import { RefCapture } from "@/components/ref-capture";
+import { CfBeacon } from "@/components/cf-beacon";
 
 const DESCRIPTION = "카카오톡 대화로 두 사람의 애착 신호와 관계 패턴을 살펴보고, 다음 걸음을 정리해 드려요.";
 
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" />
       </head>
-      <body className="min-h-dvh bg-canvas break-keep antialiased"><RefCapture />{children}</body>
+      <body className="min-h-dvh bg-canvas break-keep antialiased"><RefCapture /><CfBeacon />{children}</body>
     </html>
   );
 }
