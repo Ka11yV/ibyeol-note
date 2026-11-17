@@ -63,34 +63,8 @@ async function card(n, angle, w = 230) {
   return sharp(framed).rotate(angle, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
 }
 
-// 홈: 구글 검색 결과는 이 그림의 가운데를 정사각형으로 잘라 쓰므로, 핵심(노트 한 장)을 가운데 630px 안에 둔다
-{
-  const cx = W / 2, nw = 520, nh = 470, nx = cx - nw / 2, ny = (H - nh) / 2 + 6;
-  const rules = Array.from({ length: 11 }, (_, i) => `<line x1="${nx}" y1="${ny + 70 + i * 38}" x2="${nx + nw}" y2="${ny + 70 + i * 38}" stroke="#9fb0c8" stroke-opacity="0.22" stroke-width="1.5"/>`).join("");
-  await save("home.png", `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
-  <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#3c2a20" flood-opacity="0.18"/></filter></defs>
-  <rect width="${W}" height="${H}" fill="#f1ece5"/>
-  <!-- 양옆: 카톡 말풍선 (정사각형으로 잘리면 빠지는 장식) -->
-  <rect x="54" y="150" width="236" height="50" rx="14" fill="#f7ddd2"/><text x="74" y="183" font-family="Apple SD Gothic Neo" font-size="23" fill="${INK}">나만 기다리는 것 같아</text>
-  <rect x="104" y="222" width="170" height="50" rx="14" fill="#dde6f7"/><text x="124" y="255" font-family="Apple SD Gothic Neo" font-size="23" fill="${INK}">나중에 얘기하자</text>
-  <rect x="64" y="294" width="150" height="50" rx="14" fill="#f7ddd2"/><text x="84" y="327" font-family="Apple SD Gothic Neo" font-size="23" fill="${INK}">우리 왜 이래</text>
-  <text x="${W - 70}" y="200" text-anchor="end" font-family="AppleMyungjo" font-size="28" fill="${ROSE}">반복된 고리</text>
-  <path d="M${W - 250} 214 C ${W - 200} 208, ${W - 130} 220, ${W - 70} 210" fill="none" stroke="${ROSE}" stroke-width="3" stroke-linecap="round"/>
-  <text x="${W - 70}" y="290" text-anchor="end" font-family="AppleMyungjo" font-size="28" fill="${ROSE}">그 말 아래 마음</text>
-  <text x="${W - 70}" y="360" text-anchor="end" font-family="AppleMyungjo" font-size="28" fill="${ROSE}">다음 걸음</text>
-  <!-- 가운데: 줄 노트 한 장 -->
-  <g filter="url(#sh)" transform="rotate(-1.5 ${cx} ${H / 2})">
-    <rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" rx="6" fill="#fdfbf6"/>
-    ${rules}
-    <line x1="${nx + 64}" y1="${ny}" x2="${nx + 64}" y2="${ny + nh}" stroke="${ROSE}" stroke-opacity="0.35" stroke-width="2"/>
-    <rect x="${cx - 60}" y="${ny - 16}" width="120" height="32" rx="3" fill="#e9dcc4" fill-opacity="0.85"/>
-    <text x="${cx + 26}" y="${ny + 150}" text-anchor="middle" font-family="Apple SD Gothic Neo" font-size="26" fill="${MUTED}">헤어진 카톡, 다시 읽기</text>
-    <text x="${cx + 26}" y="${ny + 262}" text-anchor="middle" font-family="AppleMyungjo" font-weight="bold" font-size="104" fill="${INK}">이별노트</text>
-    <path d="M${cx - 170} ${ny + 292} C ${cx - 60} ${ny + 280}, ${cx + 80} ${ny + 302}, ${cx + 220} ${ny + 286}" fill="none" stroke="${ROSE}" stroke-width="6" stroke-linecap="round"/>
-    <text x="${cx + 26}" y="${ny + 372}" text-anchor="middle" font-family="AppleMyungjo" font-size="29" fill="${ROSE}">그 사람은 왜 그렇게 말했을까</text>
-  </g>
-</svg>`);
-}
+// 홈(home.png)은 사이트 글꼴로 그리려고 scripts/og/home.html 을 크롬으로 찍는다:
+//   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=6000 --screenshot=$PWD/apps/web/public/og/home.png "file://$PWD/scripts/og/home.html"
 
 // 심리 노트 목록
 await save("guide.png", textPage({ kicker: "심리 노트", title: "연애와 이별을 심리학으로 읽어요", summary: "회피형·불안형 애착, 노컨택, 재회, 차단까지. 연구를 바탕으로 쓴 글이에요.", titleMax: 13, size: 72 }));

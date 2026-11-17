@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website", siteName: "이별노트", locale: "ko_KR",
     title: "이별노트 — 그 사람은 왜 그렇게 말했을까", description: DESCRIPTION,
-    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "이별노트" }],
+    images: [{ url: "/og/home.png?v=2", width: 1200, height: 630, alt: "이별노트" }],
   },
   twitter: { card: "summary_large_image" },
   // 출시 전에는 모든 페이지를 검색에서 뺀다 (lib/site.ts)
