@@ -85,7 +85,9 @@ const isTest = (o: { is_test?: boolean | null; provider_payment_id?: string | nu
 const allOrders = ((await rows<O & { is_test?: boolean; provider_payment_id?: string | null; paid_amount?: number | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id, is_test, paid_amount", "paid_at"))?.map((o) => ({ ...o, amount: o.paid_amount ?? o.amount })))
   ?? (await rows<O & { is_test?: boolean; provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id, is_test", "paid_at"))
   ?? (await rows<O & { provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id", "paid_at")) ?? [];
-const paidOrders = allOrders.filter((o) => o.status === "paid" && !isTest(o));
+// 무료 쿠폰(실제 결제 0원)은 결제·전환으로 세지 않는다
+const paidOrders = allOrders.filter((o) => o.status === "paid" && !isTest(o) && o.amount > 0);
+const couponPaid = allOrders.filter((o) => o.status === "paid" && !isTest(o) && o.amount === 0).length;
 const testPaid = allOrders.filter((o) => o.status === "paid" && isTest(o)).length;
 const visits = (await rows<{ source: string; campaign: string | null }>("visits", "source, campaign")) ?? [];
 const reviews = (await rows<{ kind: string; rating: number }>("reviews", "kind, rating")) ?? [];
@@ -93,13 +95,14 @@ const reviews = (await rows<{ kind: string; rating: number }>("reviews", "kind, 
 const events = await byIds<{ analysis_id: string; step: string }>("funnel_events", "analysis_id, step", "analysis_id", analyses.map((a) => a.id));
 const tOrders = await byIds<{ tarot_reading_id: string }>("orders", "tarot_reading_id", "tarot_reading_id", tarot.map((t) => t.id));
 // '결제'는 테스트가 아닌 결제 완료 주문이 있는 것만 센다 (테스트 결제·개발용으로 결제 표시만 바꾼 것 제외)
-type TO = { analysis_id: string | null; tarot_reading_id: string | null; status: string; is_test?: boolean; provider_payment_id?: string | null };
-const cols = "analysis_id, tarot_reading_id, status, provider_payment_id, is_test";
-const linked = [
+type TO = { analysis_id: string | null; tarot_reading_id: string | null; status: string; is_test?: boolean; provider_payment_id?: string | null; paid_amount?: number | null };
+const linkedBy = async (cols: string) => [
   ...await byIds<TO>("orders", cols, "analysis_id", analyses.filter((x) => x.is_paid).map((x) => x.id)),
   ...await byIds<TO>("orders", cols, "tarot_reading_id", tarot.filter((x) => x.is_paid).map((x) => x.id)),
 ];
-const realIds = new Set(linked.filter((o) => o.status === "paid" && !isTest(o)).flatMap((o) => [o.analysis_id, o.tarot_reading_id]).filter(Boolean));
+let linked = await linkedBy("analysis_id, tarot_reading_id, status, provider_payment_id, is_test, paid_amount");
+if (!linked.length) linked = await linkedBy("analysis_id, tarot_reading_id, status, provider_payment_id, is_test");
+const realIds = new Set(linked.filter((o) => o.status === "paid" && !isTest(o) && o.paid_amount !== 0).flatMap((o) => [o.analysis_id, o.tarot_reading_id]).filter(Boolean));
 for (const x of [...analyses, ...tarot]) x.is_paid = x.is_paid && realIds.has(x.id);
 const reached = (step: string) => new Set(events.filter((e) => e.step === step).map((e) => e.analysis_id)).size;
 
@@ -122,6 +125,7 @@ for (let i = 0; i < cards.length; i += 3) {
 }
 if (paidOrders.length) console.log(`  ${D}리포트 ${paidReports}건 · 타로 ${paidTarot}건${R}`);
 if (testPaid) console.log(`  ${D}테스트 결제 ${testPaid}건은 매출에서 뺐어요${R}`);
+if (couponPaid) console.log(`  ${D}무료 쿠폰 사용 ${couponPaid}건은 결제·전환에서 뺐어요${R}`);
 
 h1("대화 분석 → 리포트 결제");
 if (!analyses.length) console.log(`  ${D}이 기간에 시작한 분석이 없어요${R}`);

@@ -73,8 +73,15 @@ async function loadAnalyses(from: number, to: number) {
 async function loadTarot(from: number, to: number) {
   return rows<Ta>("tarot_readings", "id, created_at, is_paid, status, kind, situation, preview, safety_flag, ref_source", from, to);
 }
-/** 결제 완료된 실제 주문 (테스트 제외 여부 선택) */
+/** 무료 쿠폰으로 0원 결제된 주문 (기간 안). 전환·매출에는 넣지 않고 따로 센다 */
+const couponCount = new Map<string, number>();
+/** 결제 완료된 실제 주문 (테스트 제외 여부 선택). 무료 쿠폰(실제 결제 0원)은 결제로 세지 않는다 */
 async function loadPaidOrders(from: number, to: number, includeTests: boolean) {
+  const all = await loadPaidOrdersAll(from, to, includeTests);
+  couponCount.set(`${from}:${to}:${includeTests}`, all.filter((o) => o.amount === 0).length);
+  return all.filter((o) => o.amount > 0);
+}
+async function loadPaidOrdersAll(from: number, to: number, includeTests: boolean) {
   const cols = "id, amount, status, created_at, paid_at, analysis_id, tarot_reading_id, provider_payment_id";
   let r = await rows<Or>("orders", `${cols}, is_test, paid_amount`, from, to, "paid_at");
   if (!r.length) r = await rows<Or>("orders", `${cols}, is_test`, from, to, "paid_at");
@@ -265,7 +272,8 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
       visitsKpi,
       k("analyses", "분석 시작", cur.a, prv.a),
       k("tarot", "타로", cur.t, prv.t),
-      k("paid", "결제", cur.p, prv.p),
+      { ...k("paid", "결제 (쿠폰 제외)", cur.p, prv.p) },
+      { key: "coupon", label: "무료 쿠폰 사용", value: couponCount.get(`${p.from}:${p.to}:${includeTests}`) ?? 0, prev: couponCount.get(`${p.prevFrom}:${p.prevTo}:${includeTests}`) ?? 0, delta: null, format: "count" as const },
       k("revenue", "매출", cur.r, prv.r, "won"),
       { ...k("cost", "AI 비용", cur.c, prv.c, "won"), lowerIsBetter: true },
       { ...k("profit", "순이익 (매출 − AI 비용)", cur.r - cur.c, prv.r - prv.c, "won"), signed: true },
@@ -346,14 +354,14 @@ export async function getFunnels(p: Period, includeTests = false): Promise<Funne
       { key: "paywall", label: "결제 안내까지 읽음", n: reached("paywall_viewed") },
       { key: "checkout", label: "결제 페이지", n: reached("checkout_viewed") },
       { key: "opened", label: "결제창 엶", n: reached("checkout_opened") },
-      { key: "paid", label: "결제 완료", n: an.filter((a) => paidA.has(a.id)).length },
+      { key: "paid", label: "결제 완료 (쿠폰 제외)", n: an.filter((a) => paidA.has(a.id)).length },
     ],
     tarot: [
       { key: "draw", label: "카드 뽑음", n: ta.length },
       { key: "preview", label: "무료 풀이 받음", n: ta.filter((t) => t.preview).length },
       ...(tEv.length ? [{ key: "paywall", label: "결제 안내 봄", n: tStep("paywall_viewed") }] : []),
       { key: "click", label: "결제 버튼 누름", n: Math.max(tStep("checkout_clicked"), new Set(tOrders.map((o) => o.tarot_reading_id)).size) },
-      { key: "paid", label: "결제 완료", n: ta.filter((t) => paidT.has(t.id)).length },
+      { key: "paid", label: "결제 완료 (쿠폰 제외)", n: ta.filter((t) => paidT.has(t.id)).length },
     ],
     tarotByDevice: DEVICES.map((d) => ({ device: d, label: DEVICE_LABEL[d], steps: journeyCounts(sessions, TAROT_JOURNEY, (s) => s.device === d) })),
     tarotExtra: tEv.length ? { inapp: tStep("inapp_seen"), inappOpen: tStep("inapp_open_clicked"), returned: tStep("returned_unpaid"), retry: tStep("retry_clicked") } : null,
