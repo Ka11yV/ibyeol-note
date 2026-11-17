@@ -34,7 +34,7 @@ export function Kpi({ label, value, delta, format, prevLabel, signed = false, lo
   label: string; value: number; delta: number | null; format: "count" | "won" | "pct"; prevLabel: string; signed?: boolean; lowerIsBetter?: boolean;
 }) {
   const shown = signed && format === "won" ? signedWon(value) : format === "won" ? won(value) : format === "pct" ? pct(value) : value.toLocaleString("ko-KR");
-  const d = delta === null ? "새로 생김" : format === "pct" ? `${delta >= 0 ? "+" : ""}${Math.round(delta * 1000) / 10}%p` : `${delta >= 0 ? "+" : ""}${Math.round(delta * 100)}%`;
+  const d = delta === null ? "비교할 기록 없음" : format === "pct" ? `${delta >= 0 ? "+" : ""}${Math.round(delta * 1000) / 10}%p` : `${delta >= 0 ? "+" : ""}${Math.round(delta * 100)}%`;
   const up = (delta ?? 1) > 0, flat = delta === 0;
   const good = lowerIsBetter ? !up : up;
   return (
@@ -42,7 +42,7 @@ export function Kpi({ label, value, delta, format, prevLabel, signed = false, lo
       <span className="text-[13px] text-muted-foreground">{label}</span>
       <span className={cn("text-[24px] font-semibold tabular-nums", signed && signCls(value))}>{shown}</span>
       <span className={cn("text-xs tabular-nums", flat ? "text-muted-foreground" : good ? GAIN : LOSS)}>
-        {flat ? "변화 없음" : `${up ? "▲" : "▼"} ${d.replace(/^[+-]/, "")}`} <span className="text-muted-foreground">vs {prevLabel}</span>
+        {delta === null ? <span className="text-muted-foreground">{d}</span> : <>{flat ? "변화 없음" : `${up ? "▲" : "▼"} ${d.replace(/^[+-]/, "")}`} <span className="text-muted-foreground">vs {prevLabel}</span></>}
       </span>
     </div>
   );

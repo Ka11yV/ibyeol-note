@@ -21,7 +21,7 @@ const legend = { iconType: "plainline" as const, wrapperStyle: { fontSize: 12, p
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
 /** 날짜별 방문·분석·타로 (같은 단위의 숫자만 한 축에) */
-export function TrendChart({ data }: { data: { label: string; 방문: number; 분석: number; 타로: number }[] }) {
+export function TrendChart({ data }: { data: { label: string; 방문: number | null; 분석: number; 타로: number }[] }) {
   return (
     <div className="h-[260px] w-full md:h-[300px]">
       <ResponsiveContainer>

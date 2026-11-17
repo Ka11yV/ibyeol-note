@@ -86,6 +86,16 @@ async function loadUsage(from: number, to: number) {
   return rows<Us>("llm_usage", "kind, input_tokens, cached_tokens, output_tokens, created_at", from, to);
 }
 
+/** 방문 기록(events)이 처음 쌓인 시각. 이 전에는 방문을 셀 수 없다 */
+let firstEventAt: { at: number | null; checked: number } = { at: null, checked: 0 };
+export async function trackingStart(): Promise<number | null> {
+  if (firstEventAt.at !== null || Date.now() - firstEventAt.checked < 60_000) return firstEventAt.at;
+  const { data } = await db().from("events").select("created_at").order("created_at", { ascending: true }).limit(1);
+  firstEventAt = { at: data?.[0] ? Date.parse(data[0].created_at as string) : null, checked: Date.now() };
+  return firstEventAt.at;
+}
+export const fmtKst = (ms: number) => new Date(ms + KST).toISOString().slice(5, 16).replace("T", " ").replace("-", "/");
+
 /* ---------------- 공통 계산 ---------------- */
 
 export interface Step { key: string; label: string; n: number }
@@ -149,7 +159,7 @@ function journeyCounts(sessions: ReturnType<typeof sessionsBy>, def: { key: stri
 
 /* ---------------- 개요 ---------------- */
 
-export interface DayPoint { date: string; label: string; 방문: number; 분석: number; 타로: number; 결제: number; 매출: number; 비용: number; 순이익: number; 페이지뷰?: number }
+export interface DayPoint { date: string; label: string; 방문: number | null; 분석: number; 타로: number; 결제: number; 매출: number; 비용: number; 순이익: number; 페이지뷰?: number }
 export interface Kpi { key: string; label: string; value: number; prev: number; delta: number | null; format: "count" | "won" | "pct"; signed?: boolean; lowerIsBetter?: boolean }
 
 export interface ProfitRow { feature: string; 매출: number; 무료비용: number; 유료비용: number; 순이익: number }
@@ -164,6 +174,8 @@ export interface Overview {
   profit: ProfitRow[];
   costByKind: { label: string; cost: number; calls: number }[];
   usageTracked: boolean;
+  /** 방문 기록이 기간 중간에 시작됐으면 그 시각 (그 전 방문은 셀 수 없음) */
+  visitsSince: number | null;
 }
 
 function dayKeys(from: number, to: number): string[] {
@@ -178,6 +190,9 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
     loadEvents(p.prevFrom, p.prevTo), loadAnalyses(p.prevFrom, p.prevTo), loadTarot(p.prevFrom, p.prevTo), loadPaidOrders(p.prevFrom, p.prevTo, includeTests),
     getCloudflareDaily(p.from, p.to), loadUsage(p.from, p.to), loadUsage(p.prevFrom, p.prevTo),
   ]);
+  const started = await trackingStart();
+  // 방문 기록이 기간 안에서(또는 아직) 시작됐으면: 그 전 방문은 0이 아니라 '알 수 없음'
+  const partial = !cf && (started === null || started > p.from);
   const cost = (u: Us[]) => Math.round(u.reduce((x, r) => x + costKrw(r), 0));
   const visits = (e: Ev[]) => e.filter((x) => x.step === "visit").length;
   const free = (e: Ev[]) => new Set(e.filter((x) => x.step === "free_view").map((x) => x.sid)).size;
@@ -189,10 +204,15 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
   const conv = (x: typeof cur) => (x.a + x.t ? x.p / (x.a + x.t) : 0);
   const k = (key: string, label: string, value: number, prev: number, format: Kpi["format"] = "count"): Kpi =>
     ({ key, label, value, prev, delta: format === "pct" ? (value - prev) : pctDelta(value, prev), format });
+  const visitsKpi: Kpi = partial
+    ? { key: "visits", label: started ? `방문 (${fmtKst(started)}부터 집계)` : "방문 (집계 전)", value: cur.v, prev: 0, delta: null, format: "count" }
+    : k("visits", cfVisits !== null ? "방문 (Cloudflare)" : "방문", cur.v, prv.v);
 
   const days = new Map<string, DayPoint>(dayKeys(p.from, p.to).map((d) => [d, { date: d, label: d.slice(5).replace("-", "/"), 방문: 0, 분석: 0, 타로: 0, 결제: 0, 매출: 0, 비용: 0, 순이익: 0 }]));
   const at = (iso: string) => days.get(ymd(new Date(iso).getTime()));
-  for (const e of ev) if (e.step === "visit") { const d = at(e.created_at); if (d) d.방문++; }
+  for (const e of ev) if (e.step === "visit") { const d = at(e.created_at); if (d) d.방문 = (d.방문 ?? 0) + 1; }
+  // 기록 시작 전 날짜는 선을 끊는다 (0으로 그리면 방문이 없었던 것처럼 보임)
+  if (partial) for (const d of days.values()) if (started === null || Date.parse(`${d.date}T00:00:00+09:00`) + DAY <= started) d.방문 = null;
   if (cf) for (const c of cf) { const d = days.get(c.date); if (d) { d.방문 = c.visits; d.페이지뷰 = c.pageviews; } }
   for (const a of an) { const d = at(a.created_at); if (d) d.분석++; }
   for (const t of ta) { const d = at(t.created_at); if (d) d.타로++; }
@@ -218,7 +238,7 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
 
   return {
     kpis: [
-      k("visits", cfVisits !== null ? "방문 (Cloudflare)" : "방문", cur.v, prv.v),
+      visitsKpi,
       k("analyses", "분석 시작", cur.a, prv.a),
       k("tarot", "타로", cur.t, prv.t),
       k("paid", "결제", cur.p, prv.p),
@@ -235,6 +255,7 @@ export async function getOverview(p: Period, includeTests = false): Promise<Over
     profit: [feat("report"), feat("tarot")],
     costByKind: [...byKind].map(([k, v]) => ({ label: LLM_KIND[k]?.label ?? k, cost: Math.round(v.cost), calls: v.calls })).sort((a, b) => b.cost - a.cost),
     usageTracked: us.length > 0,
+    visitsSince: partial ? started : null,
   };
 }
 
@@ -316,6 +337,7 @@ export interface SourcesData {
   daily: Record<string, string | number>[];
   series: string[];
   landing: { page: string; n: number }[];
+  visitsSince: number | null;
 }
 const LANDING: Record<string, string> = { home: "메인", analyze: "분석 시작", tarot: "타로", guide: "심리 노트", sample: "리포트 예시", result: "결과 화면", checkout: "결제", policy: "약관·방침", other: "기타" };
 
@@ -359,7 +381,9 @@ export async function getSources(p: Period, includeTests = false): Promise<Sourc
 
   const land = new Map<string, number>();
   for (const e of visitEv) land.set(e.detail, (land.get(e.detail) ?? 0) + 1);
+  const started = await trackingStart();
   return {
+    visitsSince: started === null || started > p.from ? started : null,
     rows: list, daily: [...days.values()], series,
     landing: [...land].map(([k, n]) => ({ page: LANDING[k] ?? k, n })).sort((a, b) => b.n - a.n),
   };

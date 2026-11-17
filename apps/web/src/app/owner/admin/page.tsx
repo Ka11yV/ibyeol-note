@@ -109,6 +109,12 @@ async function Overview({ p, tests }: { p: Period; tests: boolean }) {
           <HBars items={o.costByKind.map((c) => ({ label: c.label, n: c.cost, note: `${c.calls}회 · 1회 ${won(Math.round(c.cost / Math.max(1, c.calls)))}` }))} unit="원" accentFirst />
         </Card>
       </div>
+      {o.visitsSince !== null && (
+        <p className="rounded-xl bg-muted/60 px-4 py-3 text-[13px] leading-5 text-muted-foreground">
+          방문은 {o.visitsSince ? new Date(o.visitsSince + 9 * 3600_000).toISOString().slice(5, 16).replace("T", " ").replace("-", "/") : "아직"}부터 세기 시작해서, 이 기간의 분석·타로 수와 바로 비교할 수 없어요.
+          그 전 방문은 Cloudflare에 남아 있어요(Cloudflare 토큰을 연결하면 여기 그래프에도 나와요).
+        </p>
+      )}
       <Card title="날짜별 방문 · 분석 · 타로" sub={o.cloudflare ? "방문은 Cloudflare 기준(UTC 날짜)" : "방문은 이 사이트의 탭 기록 기준"}>
         <TrendChart data={o.days} />
       </Card>
@@ -183,6 +189,11 @@ async function SourcesTab({ p, tests, q }: { p: Period; tests: boolean; q: Q }) 
   const s = await getSources(p, tests);
   return (
     <div className="flex flex-col gap-4">
+      {s.visitsSince !== null && (
+        <p className="rounded-xl bg-muted/60 px-4 py-3 text-[13px] leading-5 text-muted-foreground">
+          방문은 {s.visitsSince ? new Date(s.visitsSince + 9 * 3600_000).toISOString().slice(5, 16).replace("T", " ").replace("-", "/") : "아직"}부터 세기 시작했어요. 그 전 기간은 방문 칸이 실제보다 적게 보여요(분석·타로·결제는 정확해요).
+        </p>
+      )}
       <Card title="경로별 성과" sub="매출 순. 결제 전환율 = 결제 ÷ (분석 + 타로)" action={<Csv q={q} type="sources" />}>
         {s.rows.length ? (
           <MiniTable head={["경로", "방문", "분석", "타로", "결제", "매출", "전환율"]} align={["l", "r", "r", "r", "r", "r", "r"]}
