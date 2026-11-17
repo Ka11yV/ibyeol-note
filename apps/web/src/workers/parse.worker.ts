@@ -39,9 +39,11 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       const files = req.files?.length ? req.files : [req.file];
       const texts: string[] = [];
       let truncated = false;
+      let totalBytes = 0;
       for (const f of files) {
         const r = await readExportBlob(f, f.name);
         truncated ||= r.truncated;
+        totalBytes += r.totalBytes;
         if (r.parts && r.parts.length > 1) texts.push(...r.parts.map((p) => p.text)); else texts.push(r.text);
       }
       const parsed = texts.length > 1
@@ -67,6 +69,13 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
           quality: assessParseQuality(parsed),
           truncated,
           fileCount: texts.length,
+          diag: {
+            fileKind: files.length > 1 ? "multi" : (/\.(txt|csv|zip)$/i.exec(files[0].name)?.[1].toLowerCase() as "txt" | "csv" | "zip" | undefined) ?? "other",
+            files: files.length, parts: texts.length, totalKb: Math.round(totalBytes / 1024), messages: parsed.messages.length,
+            rangeDays: Math.round((parsed.messages[parsed.messages.length - 1].ts.getTime() - parsed.messages[0].ts.getTime()) / 86_400_000),
+            savedGapDays: parsed.savedAt ? Math.round((parsed.savedAt.getTime() - parsed.messages[parsed.messages.length - 1].ts.getTime()) / 86_400_000) : null,
+            unparsed: parsed.unparsedLines, oddLines: parsed.oddLines ?? 0, oddShape: parsed.oddLineShape ?? null, truncated,
+          },
           // 저장한 날이 마지막 메시지보다 30일 넘게 뒤면, 대화가 여러 파일로 나뉘었는데 그중 일부만 올린 것
           partialSavedAt: parsed.savedAt && parsed.savedAt.getTime() - parsed.messages[parsed.messages.length - 1].ts.getTime() > 30 * 86_400_000
             ? toKstIso(parsed.savedAt) : null,

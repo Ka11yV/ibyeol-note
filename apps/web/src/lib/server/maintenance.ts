@@ -7,7 +7,7 @@ import { db } from "./supabase";
 export const ORDER_RETENTION_MS = 5 * 365 * 24 * 3600_000;
 
 export interface MaintenanceResult {
-  oldVisitsDeleted: number; oldEventsDeleted: number;
+  oldVisitsDeleted: number; oldEventsDeleted: number; oldDiagnosticsDeleted: number;
   stuckMarkedFailed: number; expiredAnalysesDeleted: number; oldOrdersDeleted: number;
   inboxPayloadsWiped: number; inboxesDeleted: number; expiredTarotDeleted: number;
 }
@@ -64,10 +64,12 @@ export async function runMaintenance(now = Date.now()): Promise<MaintenanceResul
 
   // 익명 이용 단계 기록은 90일 (표가 아직 없으면 건너뜀)
   const events = await db().from("events").delete({ count: "exact" }).lt("created_at", new Date(now - 90 * 86_400_000).toISOString());
+  const diags = await db().from("parse_diagnostics").delete({ count: "exact" }).lt("created_at", new Date(now - 90 * 86_400_000).toISOString());
 
   return {
     oldVisitsDeleted: visits.error ? 0 : visits.data?.length ?? 0,
     oldEventsDeleted: events.error ? 0 : events.count ?? 0,
+    oldDiagnosticsDeleted: diags.error ? 0 : diags.count ?? 0,
     expiredTarotDeleted: tarot.data?.length ?? 0,
     inboxPayloadsWiped: wiped.data?.length ?? 0,
     inboxesDeleted: inboxes.data?.length ?? 0,

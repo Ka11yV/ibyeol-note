@@ -8,7 +8,7 @@
  */
 import { track } from "@/lib/track";
 import { useSyncExternalStore } from "react";
-import type { ParsedSummary, SelectedResult, WorkerRequest, WorkerResponse } from "@/workers/protocol";
+import type { ParseDiag, ParsedSummary, SelectedResult, WorkerRequest, WorkerResponse } from "@/workers/protocol";
 
 export interface LocalState {
   consented: boolean;
@@ -62,7 +62,12 @@ function getWorker(): Worker {
   worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
     const msg = ev.data;
     if (msg.type === "progress") set({ progress: { phase: msg.phase, ratio: msg.ratio } });
-    else if (msg.type === "parsed") { track("parse_ok"); if (msg.result.partialSavedAt) track("parse_partial"); set({ status: "parsed", parsed: msg.result, progress: null }); }
+    else if (msg.type === "parsed") {
+      track("parse_ok");
+      if (msg.result.partialSavedAt) track("parse_partial");
+      if (msg.result.diag) sendParseDiag(msg.result.diag);
+      set({ status: "parsed", parsed: msg.result, progress: null });
+    }
     else if (msg.type === "selected") set({ status: "selected", selected: msg.result });
     else if (msg.type === "error") { track("parse_fail", msg.code); set({ status: "error", error: msg.message, progress: null }); }
   };
@@ -70,6 +75,11 @@ function getWorker(): Worker {
   return worker;
 }
 const send = (req: WorkerRequest) => getWorker().postMessage(req);
+
+/** 파일 읽기 진단을 익명으로 보낸다 (숫자와 형식 모양만). 실패해도 화면에는 영향 없음 */
+function sendParseDiag(d: ParseDiag) {
+  void fetch("/api/parse-diag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d), keepalive: true }).catch(() => {});
+}
 
 /**
  * 고를 수 있는 파일 크기 상한. 파일은 조각으로 읽고 아주 길면 최근 부분만 남기므로(readExportBlob) 넉넉히 둔다.

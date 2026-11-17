@@ -62,6 +62,17 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
         </Alert>
       )}
 
+      {!parsed.partialSavedAt && (parsed.diag?.oddLines ?? 0) >= 20 && (
+        <Alert variant="destructive">
+          <AlertTriangle aria-hidden />
+          <AlertTitle>일부 메시지를 읽지 못했어요</AlertTitle>
+          <AlertDescription>
+            대화 중간에 날짜 형식이 다른 부분이 있어요(휴대폰 언어 설정을 바꿨던 기간 등). 그 부분은 빠지고 {formatDate(parsed.range.start)} ~ {formatDate(parsed.range.end)} 대화로 분석해요.
+            빠르게 고쳐 둘게요. 지금 이대로 진행해도 괜찮아요.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {parsed.truncated && (
         <Alert>
           <AlertTriangle aria-hidden />

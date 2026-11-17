@@ -20,6 +20,14 @@ export interface ParsedSummary {
   partialSavedAt?: string | null;
   /** 합쳐 읽은 파일 수 (여러 개 골랐거나 zip 안에 여러 조각) */
   fileCount?: number;
+  /** 파일 읽기 진단 (숫자와 형식 모양만, 내용 없음) */
+  diag?: ParseDiag;
+}
+
+export interface ParseDiag {
+  fileKind: "txt" | "csv" | "zip" | "multi" | "other";
+  files: number; parts: number; totalKb: number; messages: number; rangeDays: number;
+  savedGapDays: number | null; unparsed: number; oddLines: number; oddShape: string | null; truncated: boolean;
 }
 
 export interface SelectedResult {

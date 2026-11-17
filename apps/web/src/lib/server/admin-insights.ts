@@ -533,4 +533,17 @@ export async function getQuality(p: Period): Promise<QualityData> {
   };
 }
 
+/** 최근 파일 읽기 진단 (숫자와 형식 모양만) */
+export interface ParseDiagRow {
+  created_at: string; device: Device; file_kind: string; files: number; parts: number; total_kb: number; messages: number;
+  range_days: number; saved_gap_days: number | null; unparsed: number; odd_lines: number; odd_shape: string | null; truncated: boolean;
+}
+export async function getParseDiagnostics(p: Period, limit = 50): Promise<ParseDiagRow[]> {
+  const { data } = await db().from("parse_diagnostics")
+    .select("created_at, device, file_kind, files, parts, total_kb, messages, range_days, saved_gap_days, unparsed, odd_lines, odd_shape, truncated")
+    .gte("created_at", new Date(p.from).toISOString()).lt("created_at", new Date(p.to).toISOString())
+    .order("created_at", { ascending: false }).limit(limit);
+  return (data ?? []) as ParseDiagRow[];
+}
+
 export type { CfDay };

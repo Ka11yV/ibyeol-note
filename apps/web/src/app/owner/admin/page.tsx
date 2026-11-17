@@ -12,7 +12,7 @@ import { ProfitChart, RateLine, RevenueChart, SourcesChart, TrendChart } from "@
 import { Card, Funnel, HBars, Heatmap, Kpi, MiniTable, pct, SegmentFunnel, signCls, signedWon, won } from "@/components/admin/blocks";
 import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
 import { getOrders, getReviews, setOrderTest } from "@/lib/server/admin";
-import { getBehavior, getFunnels, getOverview, getQuality, getSources, parsePeriod, type Period } from "@/lib/server/admin-insights";
+import { DEVICE_LABEL, getBehavior, getFunnels, getOverview, getParseDiagnostics, getQuality, getSources, parsePeriod, type Period } from "@/lib/server/admin-insights";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -253,7 +253,7 @@ async function BehaviorTab({ p, tests }: { p: Period; tests: boolean }) {
 
 /* ---------------- 탭: 품질 ---------------- */
 async function QualityTab({ p }: { p: Period }) {
-  const qd = await getQuality(p);
+  const [qd, diags] = await Promise.all([getQuality(p), getParseDiagnostics(p)]);
   const fmt = (s: number | null) => (s === null ? "-" : s < 90 ? `${s}초` : `${Math.round(s / 6) / 10}분`);
   return (
     <div className="flex flex-col gap-4">
@@ -274,6 +274,19 @@ async function QualityTab({ p }: { p: Period }) {
           <HBars items={qd.ratingDist.map((r) => ({ label: r.star, n: r.n }))} unit="건" />
         </Card>
       </div>
+      <Card title="파일 읽기 진단 (최근)" sub="사용자 기기에서 읽은 뒤 숫자와 날짜 줄 '모양'만 남겨요. 저장일 차이가 크면 일부만 올린 것, '못 읽은 날짜 줄'이 많으면 형식이 다른 구간이 있는 것">
+        {diags.length ? (
+          <MiniTable head={["시각", "기기", "파일", "조각", "크기", "메시지", "기간", "저장일 차이", "못 읽은 날짜 줄", "그 줄 모양"]}
+            align={["l", "l", "l", "r", "r", "r", "r", "r", "r", "l"]}
+            rows={diags.map((d) => [
+              new Date(Date.parse(d.created_at) + 9 * 3600_000).toISOString().slice(5, 16).replace("T", " ").replace("-", "/"),
+              DEVICE_LABEL[d.device] ?? d.device, d.file_kind + (d.files > 1 ? `×${d.files}` : ""), d.parts,
+              d.total_kb >= 1024 ? `${(d.total_kb / 1024).toFixed(1)}MB` : `${d.total_kb}KB`, d.messages.toLocaleString("ko-KR"),
+              `${d.range_days}일${d.truncated ? " (최근만)" : ""}`, d.saved_gap_days === null ? "-" : `${d.saved_gap_days}일`,
+              d.odd_lines, d.odd_shape ?? "-",
+            ])} />
+        ) : <p className="text-sm text-muted-foreground">이 기간에 기록이 없어요 (0018_parse_diagnostics.sql 실행 뒤부터 쌓여요)</p>}
+      </Card>
     </div>
   );
 }
