@@ -1,3 +1,4 @@
+import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
 import { NextResponse, type NextRequest } from "next/server";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
 import { createTarotOrder } from "@/lib/server/orders";
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const productId = readGrobleTarotProductId();
   if (!productId) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   try {
-    const r = await createTarotOrder(id, request.nextUrl.searchParams.get("t"));
+    const r = await createTarotOrder(id, request.nextUrl.searchParams.get("t"), isOwnerRequest(request.cookies.get(OWNER_COOKIE)?.value));
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.error === "not_found" ? 404 : 409 });
     return NextResponse.json({
       orderId: r.orderId,

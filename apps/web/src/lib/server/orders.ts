@@ -12,18 +12,22 @@ export type CreateOrderResult =
  * 결제 시작 시 주문 행을 만든다. 토큰이 맞고, 분석이 끝났고, 아직 결제 전이어야 한다.
  * 주문 ID는 그로블 결제창 링크의 ?ref= 로 넘어갔다가 웹훅의 sellerReference 로 돌아온다.
  */
-export async function createOrder(analysisId: string, token: string | null): Promise<CreateOrderResult> {
+
+/** 주문 한 줄 넣기. 운영자 브라우저면 테스트로 표시(매출에서 뺀다). 0015 실행 전이라 칸이 없으면 표시 없이 넣는다 */
+async function insertOrder(row: Record<string, unknown>, isTest: boolean) {
+  const first = await db().from("orders").insert(isTest ? { ...row, is_test: true } : row).select("id").single();
+  if (first.error && isTest && /is_test|column/i.test(first.error.message ?? "")) return db().from("orders").insert(row).select("id").single();
+  return first;
+}
+
+export async function createOrder(analysisId: string, token: string | null, isTest = false): Promise<CreateOrderResult> {
   const view = await getAnalysisView(analysisId, token);
   if (!view) return { ok: false, error: "not_found" };
   if (view.status !== "ready") return { ok: false, error: "not_ready" };
   if (view.isPaid) return { ok: false, error: "already_paid" };
 
   const expected = Number(process.env.REPORT_PRICE_KRW);
-  const { data, error } = await db()
-    .from("orders")
-    .insert({ analysis_id: analysisId, amount: Number.isSafeInteger(expected) && expected > 0 ? expected : 9900, currency: "KRW" })
-    .select("id")
-    .single();
+  const { data, error } = await insertOrder({ analysis_id: analysisId, amount: Number.isSafeInteger(expected) && expected > 0 ? expected : 9900, currency: "KRW" }, isTest);
   if (error || !data) throw new Error(`order insert failed: ${error?.code ?? "unknown"}`);
   await trackFunnel(analysisId, "checkout_opened");
   return { ok: true, orderId: data.id as string };
@@ -115,15 +119,13 @@ export async function applyRefund(d: Extract<GrobleDecision, { action: "refund" 
 export type CreateTarotOrderResult = { ok: true; orderId: string } | { ok: false; error: "not_found" | "already_paid" };
 
 /** 타로 깊은 풀이 주문 */
-export async function createTarotOrder(readingId: string, token: string | null): Promise<CreateTarotOrderResult> {
+export async function createTarotOrder(readingId: string, token: string | null, isTest = false): Promise<CreateTarotOrderResult> {
   const { getTarot } = await import("./tarot");
   const view = await getTarot(readingId, token);
   if (!view) return { ok: false, error: "not_found" };
   if (view.isPaid) return { ok: false, error: "already_paid" };
   const expected = Number(process.env.TAROT_PRICE_KRW);
-  const { data, error } = await db().from("orders")
-    .insert({ tarot_reading_id: readingId, amount: Number.isSafeInteger(expected) && expected > 0 ? expected : 2900, currency: "KRW" })
-    .select("id").single();
+  const { data, error } = await insertOrder({ tarot_reading_id: readingId, amount: Number.isSafeInteger(expected) && expected > 0 ? expected : 2900, currency: "KRW" }, isTest);
   if (error || !data) throw new Error(`tarot order insert failed: ${error?.code ?? "unknown"}`);
   return { ok: true, orderId: data.id as string };
 }

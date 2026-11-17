@@ -7,7 +7,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell, Band } from "@/components/app/app-shell";
 import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
-import { getDashboard, getOrders, getReviews, parseRange, type Step } from "@/lib/server/admin";
+import { getDashboard, getOrders, getReviews, parseRange, setOrderTest, type Step } from "@/lib/server/admin";
+import { revalidatePath } from "next/cache";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -153,21 +154,35 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   refunded: { label: "환불", cls: "bg-[oklch(0.95_0.03_80)] text-[oklch(0.45_0.1_70)]" },
 };
 
+/** 주문을 테스트로 표시/되돌리기 (서버에서 운영자 쿠키를 다시 확인한다) */
+async function toggleTest(formData: FormData) {
+  "use server";
+  if (!isOwnerRequest((await cookies()).get(OWNER_COOKIE)?.value)) return;
+  const id = String(formData.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await setOrderTest(id, formData.get("test") === "1");
+  revalidatePath("/owner/admin");
+}
+
 async function OrdersTab() {
   const orders = await getOrders();
-  const paid = orders.filter((o) => o.status === "paid");
+  const paid = orders.filter((o) => o.status === "paid" && !o.test);
+  const tests = orders.filter((o) => o.status === "paid" && o.test).length;
   return (
     <Section title={`주문 · 최근 ${orders.length}건`}>
-      <p className="text-[14px] text-muted-foreground">결제 완료 {paid.length}건 · {won(paid.reduce((s, o) => s + o.amount, 0))}. 환불할 때는 그로블 결제번호로 그로블에서 찾으면 돼요.</p>
+      <p className="text-[14px] text-muted-foreground">실제 결제 {paid.length}건 · {won(paid.reduce((s, o) => s + o.amount, 0))}{tests ? ` (테스트 결제 ${tests}건은 매출에서 뺐어요)` : ""}. 환불할 때는 그로블 결제번호로 그로블에서 찾으면 돼요. 운영자 브라우저에서 연 주문은 자동으로 테스트로 표시돼요.</p>
       {orders.length ? (
         <ul className="flex flex-col divide-y divide-border">
           {orders.map((o) => {
             const st = STATUS[o.status] ?? { label: o.status, cls: "bg-muted" };
             return (
-              <li key={o.id} className="flex flex-col gap-1 py-3 text-[14px]">
+              <li key={o.id} className={cn("flex flex-col gap-1 py-3 text-[14px]", o.test && "opacity-60")}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{o.kind} · {won(o.amount)}</span>
-                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs", st.cls)}>{st.label}</span>
+                  <span className={cn("font-semibold", o.test && "line-through")}>{o.kind} · {won(o.amount)}</span>
+                  <span className="flex items-center gap-1.5">
+                    {o.test && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">테스트</span>}
+                    <span className={cn("rounded-full px-2.5 py-0.5 text-xs", st.cls)}>{st.label}</span>
+                  </span>
                 </div>
                 <span className="text-xs text-muted-foreground tabular-nums">
                   주문 {kst(o.createdAt)}{o.paidAt ? ` · 결제 ${kst(o.paidAt)}` : ""}
@@ -175,6 +190,15 @@ async function OrdersTab() {
                 <span className="break-all text-xs text-muted-foreground">
                   주문번호 {o.id.slice(0, 8)}{o.paymentId ? ` · 그로블 ${o.paymentId}` : ""}{o.email ? ` · ${o.email}` : ""}
                 </span>
+                {o.status === "paid" && (
+                  <form action={toggleTest}>
+                    <input type="hidden" name="id" value={o.id} />
+                    <input type="hidden" name="test" value={o.test ? "0" : "1"} />
+                    <button type="submit" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                      {o.test ? "실제 결제로 되돌리기" : "테스트로 빼기"}
+                    </button>
+                  </form>
+                )}
               </li>
             );
           })}

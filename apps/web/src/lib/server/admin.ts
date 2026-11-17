@@ -7,6 +7,10 @@ import { db } from "./supabase";
  */
 const KST = 9 * 3600_000;
 
+/** 테스트 결제: 0015에서 표시한 것 + 개발용 결제번호 (0015 실행 전에도 빼지게) */
+type OrderLike = { is_test?: boolean | null; provider_payment_id?: string | null };
+export const isTestOrder = (o: OrderLike) => !!o.is_test || /^(txn_dev|e2e_)/.test(o.provider_payment_id ?? "");
+
 export type Range = { key: string; label: string; sinceMs: number };
 
 export function parseRange(v: string | undefined, now = Date.now()): Range {
@@ -53,31 +57,40 @@ export async function getDashboard(range: Range, now = Date.now()): Promise<Dash
   const since = new Date(range.sinceMs).toISOString();
   type A = { id: string; created_at: string; is_paid: boolean; ref_source: string | null };
   type T = { id: string; created_at: string; is_paid: boolean; preview: unknown; kind: string; ref_source: string | null };
-  type O = { amount: number; status: string; paid_at: string | null; analysis_id: string | null; tarot_reading_id: string | null };
+  type O = OrderLike & { amount: number; status: string; paid_at: string | null; analysis_id: string | null; tarot_reading_id: string | null };
+  const OCOLS = "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id";
 
   const [analyses, tarot, orders, visits, reviews] = await Promise.all([
     rows<A>("analyses", "id, created_at, is_paid, ref_source", since),
     rows<T>("tarot_readings", "id, created_at, is_paid, preview, kind, ref_source", since),
-    rows<O>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id", since, "paid_at"),
+    rows<O>("orders", `${OCOLS}, is_test`, since, "paid_at").then(async (r) => r.length ? r : rows<O>("orders", OCOLS, since, "paid_at")),
     rows<{ source: string; campaign: string | null }>("visits", "source, campaign", since),
     rows<{ rating: number }>("reviews", "rating", since),
   ]);
-  const paidOrders = orders.filter((o) => o.status === "paid");
+  const paidOrders = orders.filter((o) => o.status === "paid" && !isTestOrder(o));
   const [events, tOrders, tEv] = await Promise.all([
     byIds<{ analysis_id: string; step: string }>("funnel_events", "analysis_id, step", "analysis_id", analyses.map((a) => a.id)),
-    byIds<{ tarot_reading_id: string }>("orders", "tarot_reading_id", "tarot_reading_id", tarot.map((t) => t.id)),
+    byIds<OrderLike & { tarot_reading_id: string }>("orders", "tarot_reading_id, provider_payment_id, is_test", "tarot_reading_id", tarot.map((t) => t.id))
+      .then(async (r) => r.length || !tarot.length ? r : byIds<OrderLike & { tarot_reading_id: string }>("orders", "tarot_reading_id, provider_payment_id", "tarot_reading_id", tarot.map((t) => t.id))),
     byIds<{ tarot_id: string; step: string }>("tarot_funnel_events", "tarot_id, step", "tarot_id", tarot.map((t) => t.id)),
   ]);
   const reached = (step: string) => new Set(events.filter((e) => e.step === step).map((e) => e.analysis_id)).size;
   const tStep = (step: string) => new Set(tEv.filter((e) => e.step === step).map((e) => e.tarot_id)).size;
   const opened = new Set(tOrders.map((o) => o.tarot_reading_id)).size;
   const hasTarotEvents = tEv.length > 0;
+  // 테스트로 결제한 분석·타로는 '결제 완료'에서 뺀다
+  const aOrders = await byIds<OrderLike & { analysis_id: string }>("orders", "analysis_id, provider_payment_id, is_test", "analysis_id", analyses.filter((a) => a.is_paid).map((a) => a.id))
+    .then(async (r) => r.length ? r : byIds<OrderLike & { analysis_id: string }>("orders", "analysis_id, provider_payment_id", "analysis_id", analyses.filter((a) => a.is_paid).map((a) => a.id)));
+  const testA = new Set(aOrders.filter(isTestOrder).map((o) => o.analysis_id));
+  const testT = new Set(tOrders.filter(isTestOrder).map((o) => o.tarot_reading_id));
+  const realPaidA = analyses.filter((a) => a.is_paid && !testA.has(a.id));
+  const realPaidT = tarot.filter((t) => t.is_paid && !testT.has(t.id));
 
   const src = new Map<string, Dashboard["sources"][number]>();
   const s = (k: string) => src.get(k) ?? (src.set(k, { key: k, 방문: 0, 분석: 0, 타로: 0, 결제: 0 }), src.get(k)!);
   for (const v of visits) s(v.campaign ? `${v.source}/${v.campaign}` : v.source).방문++;
-  for (const a of analyses) { const r = s(a.ref_source ?? "꼬리표 없음"); r.분석++; if (a.is_paid) r.결제++; }
-  for (const t of tarot) { const r = s(t.ref_source ?? "꼬리표 없음"); r.타로++; if (t.is_paid) r.결제++; }
+  for (const a of analyses) { const r = s(a.ref_source ?? "꼬리표 없음"); r.분석++; if (a.is_paid && !testA.has(a.id)) r.결제++; }
+  for (const t of tarot) { const r = s(t.ref_source ?? "꼬리표 없음"); r.타로++; if (t.is_paid && !testT.has(t.id)) r.결제++; }
 
   const bucketUnit = now - range.sinceMs > 36 * 3600_000 ? "day" : "hour";
   const keyOf = (iso: string) => {
@@ -105,14 +118,14 @@ export async function getDashboard(range: Range, now = Date.now()): Promise<Dash
       { label: "결제 안내까지 읽음", n: reached("paywall_viewed") },
       { label: "결제 페이지", n: reached("checkout_viewed") },
       { label: "결제창 엶", n: reached("checkout_opened") },
-      { label: "결제 완료", n: analyses.filter((a) => a.is_paid).length },
+      { label: "결제 완료", n: realPaidA.length },
     ],
     tarotFunnel: [
       { label: "카드 뽑음", n: tarot.length },
       { label: "무료 풀이 받음", n: tarot.filter((t) => t.preview).length },
       ...(hasTarotEvents ? [{ label: "결제 안내 봄", n: tStep("paywall_viewed") }] : []),
       { label: hasTarotEvents ? "결제 버튼 누름" : "결제창 엶", n: Math.max(tStep("checkout_clicked"), opened) },
-      { label: "결제 완료", n: tarot.filter((t) => t.is_paid).length },
+      { label: "결제 완료", n: realPaidT.length },
     ],
     tarotExtra: hasTarotEvents
       ? { inapp: tStep("inapp_seen"), inappOpen: tStep("inapp_open_clicked"), returned: tStep("returned_unpaid"), retry: tStep("retry_clicked") }
@@ -126,18 +139,26 @@ export async function getDashboard(range: Range, now = Date.now()): Promise<Dash
 
 export interface AdminOrder {
   id: string; kind: "리포트" | "타로"; amount: number; status: string;
-  createdAt: string; paidAt: string | null; paymentId: string | null; email: string | null;
+  createdAt: string; paidAt: string | null; paymentId: string | null; email: string | null; test: boolean;
 }
 
 export async function getOrders(limit = 100): Promise<AdminOrder[]> {
-  const { data } = await db().from("orders")
-    .select("id, analysis_id, tarot_reading_id, amount, status, created_at, paid_at, provider_payment_id, receipt_email_masked")
-    .order("created_at", { ascending: false }).limit(limit);
+  const cols = "id, analysis_id, tarot_reading_id, amount, status, created_at, paid_at, provider_payment_id, receipt_email_masked";
+  let res = await db().from("orders").select(`${cols}, is_test`).order("created_at", { ascending: false }).limit(limit);
+  if (res.error) res = await db().from("orders").select(cols).order("created_at", { ascending: false }).limit(limit) as typeof res;
+  const data = res.data;
   return (data ?? []).map((o) => ({
     id: o.id as string, kind: o.tarot_reading_id ? "타로" : "리포트", amount: o.amount as number, status: o.status as string,
     createdAt: o.created_at as string, paidAt: (o.paid_at as string | null) ?? null,
     paymentId: (o.provider_payment_id as string | null) ?? null, email: (o.receipt_email_masked as string | null) ?? null,
+    test: isTestOrder(o as OrderLike),
   }));
+}
+
+/** 어드민에서 주문을 테스트로 표시하거나 되돌린다 (0015 실행 후에만 저장된다) */
+export async function setOrderTest(id: string, test: boolean): Promise<boolean> {
+  const { error } = await db().from("orders").update({ is_test: test }).eq("id", id);
+  return !error;
 }
 
 export interface AdminReview {

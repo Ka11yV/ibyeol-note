@@ -80,7 +80,12 @@ type O = { amount: number; status: string; paid_at: string | null; analysis_id: 
 const analyses = (await rows<A>("analyses", "id, created_at, is_paid, ref_source")) ?? (await rows<A>("analyses", "id, created_at, is_paid")) ?? [];
 const tarot = (await rows<T>("tarot_readings", "id, created_at, is_paid, preview, ai_reading, kind, ref_source"))
   ?? (await rows<T>("tarot_readings", "id, created_at, is_paid, preview, ai_reading, kind")) ?? [];
-const paidOrders = (await rows<O>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id", "paid_at"))?.filter((o) => o.status === "paid") ?? [];
+// 테스트 결제(0015의 is_test, 개발용 결제번호)는 매출·결제에서 뺀다
+const isTest = (o: { is_test?: boolean | null; provider_payment_id?: string | null }) => !!o.is_test || /^(txn_dev|e2e_)/.test(o.provider_payment_id ?? "");
+const allOrders = (await rows<O & { is_test?: boolean; provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id, is_test", "paid_at"))
+  ?? (await rows<O & { provider_payment_id?: string | null }>("orders", "amount, status, paid_at, analysis_id, tarot_reading_id, provider_payment_id", "paid_at")) ?? [];
+const paidOrders = allOrders.filter((o) => o.status === "paid" && !isTest(o));
+const testPaid = allOrders.filter((o) => o.status === "paid" && isTest(o)).length;
 const visits = (await rows<{ source: string; campaign: string | null }>("visits", "source, campaign")) ?? [];
 const reviews = (await rows<{ kind: string; rating: number }>("reviews", "kind, rating")) ?? [];
 
@@ -106,6 +111,7 @@ for (let i = 0; i < cards.length; i += 3) {
   console.log("  " + cards.slice(i, i + 3).map(([k, v]) => `${D}${pad(k, 14)}${R}${B}${pad(v, 10)}${R}`).join("  "));
 }
 if (paidOrders.length) console.log(`  ${D}리포트 ${paidReports}건 · 타로 ${paidTarot}건${R}`);
+if (testPaid) console.log(`  ${D}테스트 결제 ${testPaid}건은 매출에서 뺐어요${R}`);
 
 h1("대화 분석 → 리포트 결제");
 if (!analyses.length) console.log(`  ${D}이 기간에 시작한 분석이 없어요${R}`);

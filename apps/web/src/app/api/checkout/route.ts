@@ -1,3 +1,4 @@
+import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createOrder } from "@/lib/server/orders";
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
 
   try {
-    const r = await createOrder(parsed.data.id, parsed.data.t);
+    const r = await createOrder(parsed.data.id, parsed.data.t, isOwnerRequest(request.cookies.get(OWNER_COOKIE)?.value));
     if (!r.ok) {
       const status = r.error === "not_found" ? 404 : 409;
       return NextResponse.json({ error: r.error }, { status });
