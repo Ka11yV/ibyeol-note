@@ -2,7 +2,8 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { detectSelfHarm } from "@reconnect/analyzer";
 import { AnalysisFailedError } from "../analysis/generate";
-import { createOpenAICaller, DEFAULT_MODEL } from "../analysis/openai-client";
+import { DEFAULT_MODEL } from "../analysis/openai-client";
+import { serverCaller } from "./llm-usage";
 import { generateTarotDeep, generateTarotFollowup, generateTarotPreview, hookLead } from "../tarot/deep";
 import { SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import {
@@ -139,7 +140,7 @@ export async function getOrMakePreview(id: string, token: string | null): Promis
   try {
     const model = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
     const { output, meta } = await generateTarotPreview(
-      { kind: r.kind, situation: r.situation, question: r.question, cards, context: ctxOf(r) }, createOpenAICaller(), model,
+      { kind: r.kind, situation: r.situation, question: r.question, cards, context: ctxOf(r) }, serverCaller(), model,
     );
     // 동시에 두 번 만들어졌으면 먼저 저장된 것을 쓴다
     const { data: saved2 } = await db().from("tarot_readings").update({ preview: output }).eq("id", id).is("preview", null).select("id");
@@ -179,7 +180,7 @@ export async function makeDeepReading(id: string, token: string | null): Promise
     const preview = await readPreview(id);
     const { output, meta } = await generateTarotDeep(
       { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards), context: ctxOf(r), preview },
-      createOpenAICaller(), model,
+      serverCaller(), model,
     );
     const { error: uErr } = await db().from("tarot_readings")
       .update({ status: "ready", ai_reading: output, question: null }).eq("id", id);
@@ -226,7 +227,7 @@ export async function askFollowup(id: string, token: string | null, question: st
       kind: r.kind, situation: r.situation, cards, readingSummary,
       previous: prev.map((p) => ({ question: p.question, card: p.card, answer: p.answer })),
       question, clarifier, isLast, verdict: computeVerdict(cards, r.kind, r.situation), context: ctxOf(r),
-    }, createOpenAICaller(), model);
+    }, serverCaller(), model);
     const followup: TarotFollowup = { ...output, question, card: clarifier };
     const { error } = await db().from("tarot_readings")
       .update({ ai_reading: { ...deep, followups: [...prev, followup] }, ...(safety ? { safety_flag: true } : {}) })

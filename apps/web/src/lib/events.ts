@@ -1,0 +1,29 @@
+/**
+ * 서비스 이용 단계 (익명). supabase/migrations/0016_events.sql
+ * 단계 이름은 어드민 퍼널·그래프의 기준이라, 바꾸면 lib/server/admin.ts 도 함께 고친다.
+ */
+export const EVENT_STEPS = [
+  "visit",            // 탭의 첫 페이지 (detail: 들어온 곳 home·analyze·tarot·guide·sample·result·other)
+  "analyze_view",     // 대화 가져오기 화면
+  "method_next",      // 방법 고르고 다음 (detail: upload·email)
+  "upload_view",      // 파일 올리기 화면
+  "email_view",       // 메일 보내기 화면
+  "file_selected",    // 파일 고름
+  "parse_ok",         // 파일 읽기 성공
+  "parse_fail",       // 파일 읽기 실패 (detail: 실패 코드)
+  "me_selected",      // '어느 쪽이 나' 고름
+  "submit",           // 분석 요청
+  "submit_fail",      // 분석 요청 실패 (detail: limit·busy·error)
+  "free_view",        // 무료 1장 화면이 열림 (결제 전)
+  "read_depth",       // 무료 부분을 어디까지 읽었나 (detail: 25·50·75·100)
+  "analysis_failed",  // 분석 실패 화면
+  "checkout_view",    // 리포트 결제 페이지
+  "tarot_view",       // 타로 첫 화면
+  "tarot_draw",       // 카드 뽑음 (detail: 질문 종류)
+  "tarot_paywall",    // 타로 결제 안내
+  "tarot_pay_click",  // 타로 결제 버튼
+] as const;
+export type EventStep = (typeof EVENT_STEPS)[number];
+
+export const DETAIL_RE = /^[a-z0-9_]{0,32}$/;
+export const SID_RE = /^[a-z0-9]{12,32}$/;

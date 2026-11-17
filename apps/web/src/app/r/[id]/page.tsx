@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ReadDepth, TrackOnMount } from "@/components/track-on-mount";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -75,6 +76,7 @@ export default async function ResultPage({ params, searchParams }: {
 
       {view.status === "failed" && (
         <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 pt-16 text-center">
+          <TrackOnMount step="analysis_failed" />
           <h1 className="font-serif text-[28px] leading-snug">분석을 마치지 못했어요</h1>
           <p className="text-sm text-muted-foreground">잠시 후 다시 시도해 주세요. 올린 대화는 저장되지 않았고, 결제된 것도 없어요.</p>
           <Link href="/analyze" className={buttonVariants({ size: "lg", className: "h-11 rounded-full px-6 text-[15px]" })}>다시 하기</Link>
@@ -100,7 +102,8 @@ export default async function ResultPage({ params, searchParams }: {
           )}
           {view.reportState === "ready" && <PendingPayloadCleanup id={view.id} />}
 
-          <div className={`flex flex-col gap-12 ${COL}`}>
+          <div id="free-part" className={`flex flex-col gap-12 ${COL}`}>
+            {view.reportState === "locked" && <ReadDepth />}
             <Disclaimer position="top" />
             <SummaryView summary={view.summary} dimensions={view.dimensions} />
             {/* 결제 안내는 핵심 발견 바로 다음 */}

@@ -1,9 +1,10 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { Check, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { savePendingCheckout } from "@/lib/pending-checkout";
 import { PRICE_LABEL } from "@/lib/price";
@@ -26,6 +27,7 @@ export function CheckoutClient({ id, token, productId }: { id: string; token: st
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => { track("checkout_view"); }, []);
 
   const pay = async () => {
     setBusy(true);

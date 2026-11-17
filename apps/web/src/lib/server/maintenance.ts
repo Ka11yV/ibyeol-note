@@ -7,7 +7,7 @@ import { db } from "./supabase";
 export const ORDER_RETENTION_MS = 5 * 365 * 24 * 3600_000;
 
 export interface MaintenanceResult {
-  oldVisitsDeleted: number;
+  oldVisitsDeleted: number; oldEventsDeleted: number;
   stuckMarkedFailed: number; expiredAnalysesDeleted: number; oldOrdersDeleted: number;
   inboxPayloadsWiped: number; inboxesDeleted: number; expiredTarotDeleted: number;
 }
@@ -20,6 +20,7 @@ export interface MaintenanceResult {
  *  3) 5년 지난 거래 기록 삭제
  *  4) 메일 보관함: 10분 넘게 안 가져간 암호문을 지우고, 만료된 지 하루 지난 주소 행을 지운다
  *  5) 30일 지난 타로 기록 삭제 (주문은 연결만 끊긴다)
+ *  6) 90일 지난 익명 이용 단계 기록(events) 삭제
  * 로그에는 개수만 남긴다.
  */
 export async function runMaintenance(now = Date.now()): Promise<MaintenanceResult> {
@@ -61,8 +62,12 @@ export async function runMaintenance(now = Date.now()): Promise<MaintenanceResul
   // 유입 경로 방문 기록은 1년 (표가 아직 없으면 건너뜀)
   const visits = await db().from("visits").delete().lt("created_at", new Date(now - 365 * 86_400_000).toISOString()).select("id");
 
+  // 익명 이용 단계 기록은 90일 (표가 아직 없으면 건너뜀)
+  const events = await db().from("events").delete({ count: "exact" }).lt("created_at", new Date(now - 90 * 86_400_000).toISOString());
+
   return {
     oldVisitsDeleted: visits.error ? 0 : visits.data?.length ?? 0,
+    oldEventsDeleted: events.error ? 0 : events.count ?? 0,
     expiredTarotDeleted: tarot.data?.length ?? 0,
     inboxPayloadsWiped: wiped.data?.length ?? 0,
     inboxesDeleted: inboxes.data?.length ?? 0,

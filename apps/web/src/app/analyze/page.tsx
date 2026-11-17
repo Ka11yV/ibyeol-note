@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,6 +24,7 @@ export default function AnalyzePage() {
   const { consented, resume } = useLocalAnalysis();
 
   // /analyze?resume={id}&t={token}: 결제 후 이 기기에 대화가 없어 파일을 다시 올리는 경우
+  useEffect(() => { track("analyze_view"); }, []);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const id = q.get("resume"), t = q.get("t");
@@ -100,6 +102,7 @@ export default function AnalyzePage() {
         disabled={!agree}
         onClick={() => {
           localAnalysis.setConsent(true);
+          track("method_next", method);
           router.push(method === "upload" ? "/analyze/upload" : "/analyze/email");
         }}
       >

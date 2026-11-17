@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -61,6 +62,7 @@ export function TarotAsk() {
   async function draw() {
     if (!kind || !situation || picked.length < PICK) return;
     setBusy(true); setError(null);
+    track("tarot_draw", kind);
     try {
       const q = kind === "custom" ? maskText(question.trim()).slice(0, 200) : undefined;
       const res = await fetch("/api/tarot", {

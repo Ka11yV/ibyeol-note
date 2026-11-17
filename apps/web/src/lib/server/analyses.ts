@@ -1,7 +1,7 @@
 import "server-only";
 import type { ChatStats } from "@reconnect/analyzer";
 import { AnalysisFailedError, generateAnalysis, generateSummary, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
-import { createOpenAICaller } from "../analysis/openai-client";
+import { serverCaller } from "./llm-usage";
 import type { AnalyzeRequest, Goal, PreviewT, ReportT, StoredSummaryT, SummaryT } from "../analysis/schema";
 import { deriveView, STUCK_AFTER_MS, type ReportState } from "../analysis/view-state";
 import { db } from "./supabase";
@@ -86,7 +86,7 @@ export async function reuseByFingerprint(fingerprint: string): Promise<{ id: str
 export async function runSummary(id: string, req: AnalyzeRequest): Promise<void> {
   try {
     const model = process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
-    const { summary, safetyFlag, meta } = await generateSummary(req, createOpenAICaller(), model);
+    const { summary, safetyFlag, meta } = await generateSummary(req, serverCaller(), model);
     const { error } = await db()
       .from("analyses")
       .update({ status: "ready", analyzing_since: null, summary, safety_flag: safetyFlag })
@@ -137,7 +137,7 @@ export async function runReport(id: string, req: AnalyzeRequest): Promise<void> 
     // 결제 전에 보여 준 앞 장들(preview)과 목적(goal)은 리포트가 끝난 뒤에도 남긴다 → 1·2장을 계속 읽을 수 있고, 리포트가 2장을 이어 쓴다
     const { data: before } = await db().from("analyses").select("summary").eq("id", id).maybeSingle();
     const prev = (before?.summary ?? null) as StoredSummaryT | null;
-    const { output, safetyFlag, meta } = await generateAnalysis(req, createOpenAICaller(), prev?.preview ?? null);
+    const { output, safetyFlag, meta } = await generateAnalysis(req, serverCaller(), prev?.preview ?? null);
     const summary: StoredSummaryT = {
       ...output.summary,
       dimensions: { me: output.report.me.dimensions, partner: output.report.partner.dimensions },

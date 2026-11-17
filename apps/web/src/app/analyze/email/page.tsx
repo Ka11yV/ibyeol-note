@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -44,7 +45,7 @@ export default function EmailPage() {
   const [now, setNow] = useState(() => Date.now());
   const started = useRef(false);
 
-  useEffect(() => { if (!localAnalysis.hasConsent()) router.replace("/analyze"); }, [router]);
+  useEffect(() => { if (!localAnalysis.hasConsent()) router.replace("/analyze"); else track("email_view"); }, [router]);
   // 받은 파일을 이 기기에서 다 읽으면 업로드 방식과 같은 '나 고르기' 화면으로
   useEffect(() => { if (s.status === "parsed" && s.id) router.push(`/analyze/${s.id}/select`); }, [s.status, s.id, router]);
 

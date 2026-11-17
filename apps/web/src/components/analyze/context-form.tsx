@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { maskText } from "@reconnect/analyzer";
@@ -85,6 +86,7 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
     }
 
     try {
+      track("submit");
       const res = await fetch("/api/analyses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,6 +94,7 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
       });
       if (res.status === 429) {
         const { reason } = (await res.json().catch(() => ({}))) as { reason?: string };
+        track("submit_fail", reason === "global_day" ? "busy" : "limit");
         setError(reason === "global_day"
           ? "오늘은 분석 요청이 많아 잠시 멈췄어요. 내일 다시 시도해 주세요."
           : "새 대화 분석은 하루 3번까지 할 수 있어요. 내일 다시 시도해 주세요. 이미 분석한 대화는 다시 올리면 이전 결과를 볼 수 있어요.");
@@ -106,6 +109,7 @@ export function ContextForm({ selected, participantNames }: { selected: Selected
       // 이미 분석한 대화면 이전 결과로 (새 링크가 발급돼 예전 링크는 닫힌다 → 결과 화면에서 알린다)
       router.push(reused ? `${resultPath(id, token)}&again=1` : resultPath(id, token));
     } catch {
+      track("submit_fail", "error");
       setError("분석을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
       setSending(false);
     }

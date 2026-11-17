@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Upload } from "lucide-react";
@@ -28,6 +29,7 @@ export default function UploadPage() {
 
   useEffect(() => {
     if (!localAnalysis.hasConsent()) router.replace("/analyze");
+    else track("upload_view");
   }, [router]);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import "server-only";
 import { AnalysisFailedError } from "../analysis/generate";
-import { createOpenAICaller } from "../analysis/openai-client";
+import { serverCaller } from "./llm-usage";
 import { generateReply, type ReplyResult } from "../analysis/reply";
 import type { ReplyHelpRequest, ReportT, StoredSummaryT } from "../analysis/schema";
 import { db } from "./supabase";
@@ -79,7 +79,7 @@ export async function spendReplyHelp(id: string, token: string | null, req: Repl
 
   try {
     const model = process.env.OPENAI_REPLY_MODEL || process.env.OPENAI_MODEL || undefined;
-    const result = await generateReply(row.report, row.summary, req, createOpenAICaller(), model);
+    const result = await generateReply(row.report, row.summary, req, serverCaller(), model);
     console.info("[reply] done", { id, attempts: result.meta.attempts, failures: result.meta.failures });
     return { ok: true, result, allowance: computeAllowance(paid, await usedCount(id)) };
   } catch (e) {

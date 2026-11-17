@@ -9,7 +9,10 @@ import type { CallModel, Effort } from "./generate";
 
 export const DEFAULT_MODEL = "gpt-5.5";
 
-export function createOpenAICaller(opts: { apiKey?: string; model?: string } = {}): CallModel {
+/** 호출 한 번의 토큰 수 (내용 없음). 서버에서는 lib/server/llm-usage.ts 가 받아 비용 계산용으로 저장한다 */
+export interface Usage { kind: string; model: string; input: number; cached: number; output: number }
+
+export function createOpenAICaller(opts: { apiKey?: string; model?: string; onUsage?: (u: Usage) => void } = {}): CallModel {
   const client = new OpenAI({ apiKey: opts.apiKey ?? process.env.OPENAI_API_KEY, timeout: 240_000, maxRetries: 2 });
   const defaultModel = opts.model || process.env.OPENAI_MODEL || DEFAULT_MODEL;   // 빈 값이면 기본 모델
 
@@ -34,6 +37,9 @@ export function createOpenAICaller(opts: { apiKey?: string; model?: string } = {
           schemaName, model, input: u.input_tokens, cached: u.input_tokens_details?.cached_tokens ?? 0,
           output: u.output_tokens, reasoning: u.output_tokens_details?.reasoning_tokens ?? 0,
         });
+        try {
+          opts.onUsage?.({ kind: schemaName, model, input: u.input_tokens, cached: u.input_tokens_details?.cached_tokens ?? 0, output: u.output_tokens });
+        } catch { /* 기록 실패는 무시 */ }
       }
 
       for (const item of res.output) {

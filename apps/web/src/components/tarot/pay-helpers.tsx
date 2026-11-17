@@ -3,6 +3,7 @@
 /**
  * 타로 결제 이탈 줄이기: 앱 안 브라우저 안내 · 결제 전 안내 · 결제하지 않고 돌아온 사람 붙잡기 · 깊은 풀이 미리보기 · 단계 측정.
  */
+import { track } from "@/lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
 import { detectInApp, externalOpenUrl, IN_APP_NAME, type InApp } from "@/lib/in-app-browser";
@@ -16,6 +17,8 @@ export function useTarotFunnel(id: string, token: string) {
   return useCallback((step: TarotFunnelStep) => {
     if (sent.current.has(step)) return;
     sent.current.add(step);
+    if (step === "paywall_viewed") track("tarot_paywall");
+    if (step === "checkout_clicked" || step === "retry_clicked") track("tarot_pay_click");
     void fetch(`/api/tarot/${id}/funnel`, {
       method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
       body: JSON.stringify({ t: token, step }),

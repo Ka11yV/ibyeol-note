@@ -6,6 +6,7 @@
  * 브라우저에서 만든 임시 ID다. 원문을 남기지 않기 위해 sessionStorage/localStorage에도 저장하지 않으며,
  * 새로고침하면 대화가 사라져 다시 올려야 한다. (M3에서 서버 analysisId로 이어진다.)
  */
+import { track } from "@/lib/track";
 import { useSyncExternalStore } from "react";
 import type { ParsedSummary, SelectedResult, WorkerRequest, WorkerResponse } from "@/workers/protocol";
 
@@ -59,11 +60,11 @@ function getWorker(): Worker {
   worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
     const msg = ev.data;
     if (msg.type === "progress") set({ progress: { phase: msg.phase, ratio: msg.ratio } });
-    else if (msg.type === "parsed") set({ status: "parsed", parsed: msg.result, progress: null });
+    else if (msg.type === "parsed") { track("parse_ok"); set({ status: "parsed", parsed: msg.result, progress: null }); }
     else if (msg.type === "selected") set({ status: "selected", selected: msg.result });
-    else if (msg.type === "error") set({ status: "error", error: msg.message, progress: null });
+    else if (msg.type === "error") { track("parse_fail", msg.code); set({ status: "error", error: msg.message, progress: null }); }
   };
-  worker.onerror = () => set({ status: "error", error: "파일을 읽는 중 문제가 생겼어요.", progress: null });
+  worker.onerror = () => { track("parse_fail", "worker_crash"); set({ status: "error", error: "파일을 읽는 중 문제가 생겼어요.", progress: null }); };
   return worker;
 }
 const send = (req: WorkerRequest) => getWorker().postMessage(req);
@@ -89,7 +90,9 @@ export const localAnalysis = {
   },
 
   parseFile(file: File) {
+    track("file_selected");
     if (file.size > MAX_FILE_BYTES) {
+      track("parse_fail", "too_big");
       set({ status: "error", error: "파일이 너무 커요(2GB 초과). 카톡에서 '텍스트만'으로 내보낸 파일인지 확인해 주세요." });
       return;
     }
@@ -101,6 +104,7 @@ export const localAnalysis = {
   },
 
   selectMe(me: string) {
+    track("me_selected");
     set({ status: "selecting", me, selected: null, error: null });
     send({ type: "select", me });
   },

@@ -1,4 +1,5 @@
 /** 타로: 질문 고르기 → 카드 3장 고르기 */
+import { TrackOnMount } from "@/components/track-on-mount";
 import type { Metadata } from "next";
 import { AppShell, SectionHead } from "@/components/app/app-shell";
 import { TarotAsk } from "@/components/tarot/tarot-ask";
@@ -15,6 +16,7 @@ export default function TarotPage() {
   return (
     <AppShell tabs className="gap-10">
         <SectionHead as="h1" kicker="이별 타로" title="카드 세 장에 물어볼까요" sub="지나온 흐름, 지금, 앞으로. 카드와 기본 뜻은 무료로 볼 수 있어요." />
+        <TrackOnMount step="tarot_view" />
         <TarotAsk />
         <RecentTarotList />
         <p className="text-xs leading-5 text-muted-foreground">
