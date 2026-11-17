@@ -73,10 +73,10 @@
   /* 방향: 차분하고 다정하고 정확한 — 상담실 기록지. 따뜻한 종이 톤 무채색 한 계열 + 장밋빛 강조 하나.
      라이트 모드 전용 (MVP). 강조색은 주요 버튼과 핵심 수치에만 쓴다 */
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --background: oklch(0.995 0.003 80);
+  --background: oklch(1 0 0);
   /* 열 바깥(데스크톱 여백)과 구역 사이 굵은 띠 */
-  --canvas: oklch(0.955 0.007 70);
-  --band: oklch(0.965 0.005 70);
+  --canvas: oklch(1 0 0);
+  --band: oklch(0.968 0.002 70);
   --foreground: oklch(0.25 0.012 50);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.25 0.012 50);
@@ -86,7 +86,7 @@
   --primary-foreground: oklch(0.99 0.005 60);
   --secondary: oklch(0.955 0.008 70);
   --secondary-foreground: oklch(0.3 0.012 50);
-  --muted: oklch(0.96 0.006 70);
+  --muted: oklch(0.965 0.003 70);
   --muted-foreground: oklch(0.47 0.012 55);
   --accent: oklch(0.955 0.008 70);
   --accent-foreground: oklch(0.3 0.012 50);
