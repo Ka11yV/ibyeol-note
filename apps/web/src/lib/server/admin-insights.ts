@@ -302,6 +302,7 @@ export interface FunnelData {
 }
 
 const PARSE_FAIL: Record<string, string> = {
+  partial: "대화 일부만 올림 (나뉜 파일 중 하나)",
   empty: "대화를 찾지 못함 (카톡 파일 아님)", too_big: "파일이 너무 큼", worker_crash: "읽다가 멈춤", no_chat: "대화가 사라짐(새로고침 등)",
 };
 const MAIL_FAIL: Record<string, string> = { no_attachment: "첨부 파일 없음", take_error: "가져오기 실패", processing: "처리 실패", unknown: "알 수 없음" };
@@ -354,7 +355,8 @@ export async function getFunnels(p: Period, includeTests = false): Promise<Funne
     ],
     tarotByDevice: DEVICES.map((d) => ({ device: d, label: DEVICE_LABEL[d], steps: journeyCounts(sessions, TAROT_JOURNEY, (s) => s.device === d) })),
     tarotExtra: tEv.length ? { inapp: tStep("inapp_seen"), inappOpen: tStep("inapp_open_clicked"), returned: tStep("returned_unpaid"), retry: tStep("retry_clicked") } : null,
-    parseFails: [...count("parse_fail")].map(([k, n]) => ({ reason: PARSE_FAIL[k] ?? k, n })).sort((a, b) => b.n - a.n),
+    parseFails: [...count("parse_fail"), ...(count("parse_partial").size ? [["partial", [...count("parse_partial").values()].reduce((x, y) => x + y, 0)] as [string, number]] : [])]
+      .map(([k, n]) => ({ reason: PARSE_FAIL[k] ?? k, n })).sort((a, b) => b.n - a.n),
     submitFails: [...count("submit_fail")].map(([k, n]) => ({ reason: SUBMIT_FAIL[k] ?? k, n })).sort((a, b) => b.n - a.n),
     hasEvents: ev.length > 0,
   };

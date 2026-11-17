@@ -5,7 +5,7 @@
 import type { ChatStats, ParseQuality, ParticipantPreview, SegmentPayload } from "@reconnect/analyzer";
 
 export type WorkerRequest =
-  | { type: "parse"; file: File }
+  | { type: "parse"; file: File; files?: File[] }
   | { type: "select"; me: string }
   | { type: "reset" };
 
@@ -16,6 +16,10 @@ export interface ParsedSummary {
   quality: ParseQuality;
   /** 대화가 너무 길어 앞부분을 덜어 내고 최근 부분만 읽었는지 */
   truncated?: boolean;
+  /** 파일에 적힌 '저장한 날짜'가 마지막 메시지보다 한참 뒤: 나뉜 대화의 일부만 올린 것 (저장한 날짜 ISO) */
+  partialSavedAt?: string | null;
+  /** 합쳐 읽은 파일 수 (여러 개 골랐거나 zip 안에 여러 조각) */
+  fileCount?: number;
 }
 
 export interface SelectedResult {

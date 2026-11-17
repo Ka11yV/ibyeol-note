@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const IOS_STEPS = [
   "카톡 대화방 오른쪽 위 ☰ 메뉴 → 톱니바퀴(설정) → 대화 내용 내보내기",
   "'모든 메시지 도큐먼트로 저장하기'를 눌러요. 사진·동영상이 같이 담겨 파일이 커도 괜찮아요. 대화 글만 읽어요",
-  "위의 '파일 선택하기'를 누르고, 파일 앱에 저장된 KakaoTalk zip 파일을 골라요",
+  "위의 '파일 선택하기'를 누르고, 파일 앱에 저장된 KakaoTalk zip 파일을 통째로 골라요. 압축이 풀린 폴더라면 안의 .txt 파일을 모두 골라요",
 ];
 
 export default function UploadPage() {
@@ -36,7 +36,11 @@ export default function UploadPage() {
     if (s.status === "parsed" && s.id) router.push(`/analyze/${s.id}/select`);
   }, [s.status, s.id, router]);
 
-  const pick = (file: File | undefined) => file && localAnalysis.parseFile(file);
+  // 여러 개를 고르면(아이폰에서 나뉜 .txt 조각들) 모두 합쳐 읽는다
+  const pick = (list: FileList | null | undefined) => {
+    const files = list ? Array.from(list) : [];
+    if (files.length) localAnalysis.parseFile(files[0], "upload", files.slice(1));
+  };
   const parsing = s.status === "parsing";
   const ratio = s.progress ? (s.progress.phase === "read" ? 0.05 : 0.05 + s.progress.ratio * 0.95) : 0;
 
@@ -53,7 +57,7 @@ export default function UploadPage() {
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files[0]); }}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files); }}
         className={cn(
           "flex flex-col items-center gap-3 rounded-xl border border-dashed border-foreground/25 bg-card px-6 py-10 text-center transition-colors",
           dragging ? "border-foreground/50 bg-muted" : "",
@@ -63,14 +67,15 @@ export default function UploadPage() {
           <Upload className="size-6 text-muted-foreground" aria-hidden />
         </span>
         <span className="font-medium">{parsing ? "읽는 중이에요…" : "파일 선택하기"}</span>
-        <span className="text-xs text-muted-foreground">.txt · .csv · .zip (길면 최근 대화 위주로 읽어요)</span>
+        <span className="text-xs text-muted-foreground">.txt · .csv · .zip (여러 개를 함께 골라도 돼요 · 길면 최근 대화 위주로 읽어요)</span>
       </button>
       <input
         ref={inputRef}
         type="file"
         accept=".txt,.csv,.zip,text/plain,text/csv,application/zip"
+        multiple
         className="sr-only"
-        onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
+        onChange={(e) => { pick(e.target.files); e.target.value = ""; }}
       />
 
       {parsing && (

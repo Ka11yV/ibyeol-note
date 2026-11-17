@@ -62,7 +62,7 @@ function getWorker(): Worker {
   worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
     const msg = ev.data;
     if (msg.type === "progress") set({ progress: { phase: msg.phase, ratio: msg.ratio } });
-    else if (msg.type === "parsed") { track("parse_ok"); set({ status: "parsed", parsed: msg.result, progress: null }); }
+    else if (msg.type === "parsed") { track("parse_ok"); if (msg.result.partialSavedAt) track("parse_partial"); set({ status: "parsed", parsed: msg.result, progress: null }); }
     else if (msg.type === "selected") set({ status: "selected", selected: msg.result });
     else if (msg.type === "error") { track("parse_fail", msg.code); set({ status: "error", error: msg.message, progress: null }); }
   };
@@ -91,9 +91,9 @@ export const localAnalysis = {
     set({ resume });
   },
 
-  parseFile(file: File, via: "upload" | "email" = "upload") {
-    track("file_selected");
-    if (file.size > MAX_FILE_BYTES) {
+  parseFile(file: File, via: "upload" | "email" = "upload", more: File[] = []) {
+    track("file_selected", more.length ? "multi" : "");
+    if (file.size + more.reduce((s, f) => s + f.size, 0) > MAX_FILE_BYTES) {
       track("parse_fail", "too_big");
       set({ status: "error", error: "파일이 너무 커요(2GB 초과). 카톡에서 '텍스트만'으로 내보낸 파일인지 확인해 주세요." });
       return;
@@ -102,7 +102,7 @@ export const localAnalysis = {
       id: crypto.randomUUID(), status: "parsing", fileName: file.name, progress: { phase: "read", ratio: 0 }, via,
       parsed: null, me: null, selected: null, error: null,
     });
-    send({ type: "parse", file });
+    send({ type: "parse", file, files: more.length ? [file, ...more] : undefined });
   },
 
   selectMe(me: string) {

@@ -65,6 +65,12 @@ describe("readExportBlob (큰 파일: 머리 + 최근 부분)", () => {
     expect(chat.participants.sort()).toEqual(["도윤", "서아"]);     // 다른 사람 파일은 버림
   });
 
+  it("파일 맨 위 '저장한 날짜'를 읽는다 (일부만 올린 파일 알아보기용)", () => {
+    const chat = parseKakaoExport(iosChat(10));
+    expect(chat.savedAt?.toISOString()).toBe("2026-09-19T15:40:00.000Z");   // 2026. 9. 20. 오전 12:40 KST
+    expect(chat.messages.at(-1)!.ts.getTime()).toBeLessThan(chat.savedAt!.getTime() - 30 * 86_400_000);
+  });
+
   it("CSV는 열 이름 줄을 남겨 CSV로 계속 읽힌다", async () => {
     const rows = ["Date,User,Message"];
     for (let i = 0; i < 3000; i++) rows.push(`2024-01-01 ${String(i % 24).padStart(2, "0")}:00:00,${i % 2 ? "서아" : "도윤"},메시지 ${i}`);

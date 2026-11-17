@@ -27,6 +27,8 @@ export interface SystemEvent {
 
 export interface ParsedChat {
   title: string | null;        // "홍길동 님과 카카오톡 대화"
+  /** 파일 맨 위 '저장한 날짜' (아이폰 내보내기). 마지막 메시지보다 한참 뒤면 대화의 일부만 담긴 파일이다 */
+  savedAt?: Date | null;
   participants: string[];
   messages: Message[];
   systemEvents: SystemEvent[];
@@ -68,6 +70,7 @@ export function parseKakaoExport(raw: string, opts: ParseOptions = {}): ParsedCh
   const messages: Message[] = [];
   const systemEvents: SystemEvent[] = [];
   let title: string | null = null;
+  let savedAt: Date | null = null;
   let unparsed = 0;
   let contentLines = 0;
   let last: Message | null = null;
@@ -76,7 +79,11 @@ export function parseKakaoExport(raw: string, opts: ParseOptions = {}): ParsedCh
     if (onProgress && i % progressEvery === 0) onProgress(i / lines.length);
     const line = lines[i];
     if (i < 3 && /카카오톡 대화/.test(line)) { title = line.trim(); continue; }
-    if (SAVED_AT_RE.test(line)) continue;
+    if (SAVED_AT_RE.test(line)) {
+      const m = line.replace(SAVED_AT_RE, "").trim().match(new RegExp(`^${DATE_TIME}`));
+      if (m && !savedAt) savedAt = toDate(m);
+      continue;
+    }
     if (line.trim() === "") { if (last) last.text += "\n"; continue; }
     if (DAY_DIVIDER_RE.test(line.trim())) { last = null; continue; }
 
@@ -103,7 +110,7 @@ export function parseKakaoExport(raw: string, opts: ParseOptions = {}): ParsedCh
   onProgress?.(1);
 
   const participants = [...new Set(messages.map((m) => m.sender))];
-  return { title, participants, messages, systemEvents, unparsedLines: unparsed, contentLines };
+  return { title, savedAt, participants, messages, systemEvents, unparsedLines: unparsed, contentLines };
 }
 
 /**
@@ -124,8 +131,10 @@ export function mergeParsedChats(chats: ParsedChat[]): ParsedChat {
     if (prev && prev.ts.getTime() === m.ts.getTime() && prev.sender === m.sender && prev.text === m.text) continue;
     messages.push(m);
   }
+  const saved = same.map((c) => c.savedAt?.getTime() ?? 0).filter(Boolean);
   return {
     title: main.title,
+    savedAt: saved.length ? new Date(Math.max(...saved)) : null,
     participants: [...new Set(messages.map((m) => m.sender))],
     messages,
     systemEvents: same.flatMap((c) => c.systemEvents).sort((a, b) => a.ts.getTime() - b.ts.getTime()),

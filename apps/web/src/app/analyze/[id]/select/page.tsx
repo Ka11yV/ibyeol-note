@@ -48,6 +48,20 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
         </p>
       </div>
 
+      {parsed.partialSavedAt && (
+        <Alert variant="destructive">
+          <AlertTriangle aria-hidden />
+          <AlertTitle>대화의 일부만 올라온 것 같아요</AlertTitle>
+          <AlertDescription className="flex flex-col gap-2">
+            <span>
+              파일을 저장한 날은 {formatDate(parsed.partialSavedAt)}인데, 대화는 {formatDate(parsed.range.end)}에서 끝나요.
+              긴 대화는 카톡이 여러 파일로 나눠 저장해요. zip 파일을 통째로 올리거나, 압축이 풀린 폴더의 .txt 파일을 모두 함께 골라 주세요.
+            </span>
+            <Link href="/analyze/upload" className="w-fit font-medium underline underline-offset-4">파일 다시 고르기</Link>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {parsed.truncated && (
         <Alert>
           <AlertTriangle aria-hidden />

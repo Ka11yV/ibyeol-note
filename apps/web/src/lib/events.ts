@@ -17,6 +17,7 @@ export const EVENT_STEPS = [
   "file_selected",    // 파일 고름
   "parse_ok",         // 파일 읽기 성공
   "parse_fail",       // 파일 읽기 실패 (detail: 실패 코드)
+  "parse_partial",    // 나뉜 대화 중 일부만 올림 (저장한 날짜와 마지막 메시지가 한참 차이)
   "me_selected",      // '어느 쪽이 나' 고름
   "submit",           // 분석 요청 (detail: upload·email)
   "submit_fail",      // 분석 요청 실패 (detail: limit·busy·error)
