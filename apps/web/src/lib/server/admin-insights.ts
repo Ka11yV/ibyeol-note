@@ -83,9 +83,9 @@ async function loadPaidOrders(from: number, to: number, includeTests: boolean) {
   return r.filter((o) => o.status === "paid" && (includeTests || !isTestOrder(o))).map((o) => ({ ...o, amount: o.paid_amount ?? o.amount }));
 }
 
-type Us = { kind: string; input_tokens: number; cached_tokens: number; output_tokens: number; created_at: string };
+type Us = { kind: string; model: string; input_tokens: number; cached_tokens: number; output_tokens: number; created_at: string };
 async function loadUsage(from: number, to: number) {
-  return rows<Us>("llm_usage", "kind, input_tokens, cached_tokens, output_tokens, created_at", from, to);
+  return rows<Us>("llm_usage", "kind, model, input_tokens, cached_tokens, output_tokens, created_at", from, to);
 }
 
 /** 방문 기록(events)이 처음 쌓인 시각. 이 전에는 방문을 셀 수 없다 */
