@@ -182,16 +182,6 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
 
           <ReviewQuotes reviews={reviews} title="먼저 읽어 본 사람들" />
 
-          {/* 마지막 결정 자리: 버튼 하나 + 한 줄 (예시·보관 안내는 줄이고, 보관 안내는 결제 화면에) */}
-          <div className="flex flex-col gap-3">
-            <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
-              이어서 읽기 · {PRICE_LABEL}
-            </Link>
-            <p className="text-center text-sm text-muted-foreground">
-              1~2분이면 완성돼요 · 실패하면 전액 환불 ·{" "}
-              <Link href="/sample" target="_blank" className="underline underline-offset-4 hover:text-foreground">예시 보기</Link>
-            </p>
-          </div>
         </>
       )}
     </section>
