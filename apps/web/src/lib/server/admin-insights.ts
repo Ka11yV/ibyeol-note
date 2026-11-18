@@ -26,7 +26,8 @@ export function parsePeriod(q: { range?: string; from?: string; to?: string }, n
     const from = Date.parse(`${q.from}T00:00:00+09:00`), to = Math.min(now, Date.parse(`${q.to}T00:00:00+09:00`) + DAY);
     if (from < to && to - from <= 366 * DAY) return withPrev({ key: "custom", label: `${q.from.slice(5)} ~ ${q.to.slice(5)}`, from, to });
   }
-  if (q.range === "today") return withPrev({ key: "today", label: "오늘", from: kstMidnight(now), to: now });
+  // 기간을 고르지 않으면 오늘 (어드민에 들어오면 오늘부터 본다)
+  if (!q.range || !["7", "30", "90"].includes(q.range)) return withPrev({ key: "today", label: "오늘", from: kstMidnight(now), to: now });
   const days = q.range === "30" ? 30 : q.range === "90" ? 90 : 7;
   return withPrev({ key: String(days), label: `최근 ${days}일`, from: now - days * DAY, to: now });
 }
