@@ -22,6 +22,7 @@ import {
   type AnalysisOutputLLMT, type AnalysisOutputT, type AnalyzeRequest, type PreviewT, type StoredSummaryT, type SummaryOutputLLMT,
 } from "./schema";
 import { buildTranscript, renderTranscript, type TranscriptMessage } from "./transcript";
+import { findHookCandidates, renderHookCandidates } from "./hook-candidates";
 import {
   enforceConsistency, findBannedAdviceDetailed, findGarbledFields, findJargonFields, findSummaryIssues, materializeReport, pathKey,
   replaceField, textFields, typeFromDimensions, type FieldPath,
@@ -266,6 +267,8 @@ function resolveDates(ids: string[], transcript: TranscriptMessage[]): string[] 
 
 /** 2장 끝(turn)에서 상대 마음을 좋은 쪽으로 단정·암시하는 표현 — 끊긴 문장이 거짓 기대를 만들지 않게 */
 const FALSE_HOPE = /(아직|여전히)\s?(마음|좋아|사랑|미련)|기다리고\s?있|여지가\s?(있|남)|기회가\s?(있|남)|돌아올/;
+/** 반대쪽 과장: 상대 마음을 나쁜 쪽으로 단정하거나 앞날을 예언 */
+const DOOM = /마음이\s?(이미\s?)?(떠났|식었|없어요|없었)|이미\s?끝났|이대로면|다시는\s?(안|못)|절대\s?(안|못)/;
 
 type PreviewOut = SummaryOutputLLMT["preview"];
 function buildPreview(p: PreviewOut, transcript: TranscriptMessage[]): PreviewT {
@@ -302,7 +305,9 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
   const transcript = buildTranscript(segments);
   const safetyFlag = req.clientSafetyFlag || detectSelfHarm(buildTranscript(req.segments).map((m) => m.text));
   const failures: string[] = [];
-  const turns: ModelTurn[] = [{ role: "user", content: buildSummaryInput(req, renderTranscript(transcript)) }];
+  // 2장 후보: 사용자가 곱씹었을 상대의 말 (침묵 직전, 긴 말에 짧은 답, 미룬 말, 마지막 말)
+  const hooks = renderHookCandidates(findHookCandidates(transcript));
+  const turns: ModelTurn[] = [{ role: "user", content: buildSummaryInput(req, renderTranscript(transcript), hooks, safetyFlag) }];
 
   for (let attempt = 1; attempt <= MAX_SUMMARY_ATTEMPTS; attempt++) {
     const res = await callModel({
@@ -324,15 +329,19 @@ export async function generateSummary(req: AnalyzeRequest, callModel: CallModel,
     const previewTexts = [...preview.hooks, preview.reading, preview.turn, preview.cycle.intro, preview.cycle.meaning, ...preview.cycle.steps.map((x) => x.text)];
     const issues = findSummaryIssues({ ...rest, preview: { cycleName: preview.cycleName, hooks: previewTexts } });
     if (FALSE_HOPE.test(preview.turn)) issues.push("false_hope");
+    if (DOOM.test(preview.turn) || DOOM.test(preview.reading)) issues.push("overstated");
     if (issues.length && attempt < MAX_SUMMARY_ATTEMPTS) {
       failures.push(...issues.map((i) => `summary:${i}`));
       turns.push(
         { role: "assistant", content: res.text },
-        { role: "user", content: "일부 문장이 깨졌거나, 분석 작업 용어(코딩·코드·전사본·표본)나 재회를 약속하는 표현, 또는 turn에 상대 마음을 좋은 쪽으로 암시하는 표현(아직 마음이 있다, 기다리고 있다, 여지가 있다 등)이 있었어요. turn은 바뀐 사실만 짚고 멈추게 고쳐서 전체 JSON을 다시 보내 주세요." },
+        { role: "user", content: "일부 문장이 깨졌거나, 분석 작업 용어(코딩·코드·전사본·표본)나 재회를 약속하는 표현, 또는 상대 마음을 좋은 쪽이나 나쁜 쪽으로 단정·암시하는 표현(아직 마음이 있다, 기다리고 있다, 여지가 있다, 마음이 떠났다, 이대로면 끝난다 등)이 있었어요. 긴장감은 그대로 두되 대화에 있는 사실로만 쓰고, turn은 바뀐 사실을 짚는 데서 멈추게 고쳐서 전체 JSON을 다시 보내 주세요." },
       );
       continue;
     }
-    if (issues.length) throw new AnalysisFailedError(`summary:${issues.join("+")}`);
+    // 과장 표현(overstated)은 다시 쓰게만 하고, 마지막 시도에서 남아도 분석을 실패시키지 않는다
+    const fatal = issues.filter((i) => i !== "overstated");
+    if (issues.includes("overstated")) failures.push("summary:overstated_kept");
+    if (fatal.length) throw new AnalysisFailedError(`summary:${fatal.join("+")}`);
     const summary: StoredSummaryT = {
       ...rest,
       me: { ...rest.me, primary: typeFromDimensions(dimensions.me) },
