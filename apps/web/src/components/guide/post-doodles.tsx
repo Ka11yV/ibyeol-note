@@ -535,3 +535,49 @@ export function ReboundReasonsDoodle() {
     </Doodle>
   );
 }
+
+/** 이별 후 아픈 기간: 날마다 오르내리며 조금씩 내려오는 선, 다시 확인한 날의 솟음 */
+export function HealingCurveDoodle() {
+  return (
+    <Doodle label="이별 직후 가장 높았던 아픔이 날마다 오르내리면서 조금씩 내려오고, 그 사람을 다시 확인한 날에는 잠깐 솟는 선" caption="이별 직후 감정은 크게 출렁이다가 조금씩 내려와요 (Sbarra & Emery, 2005). 연구를 바탕으로 그린 개념도이고, 실제 기간과 모양은 사람마다 달라요." h={380}>
+      <path d="M70 30 L70 310 L610 310" />
+      <T x={340} y={354} s={24}>이별 뒤 지난 시간</T>
+      <T x={56} y={60} s={22} a="end">아픔</T>
+      <path d="M84 56 L104 92 L118 60 L136 118 L152 96 L172 150 L188 128 L210 176 L226 160 L246 196 L262 182 L282 214 L300 120 L318 210 L340 232 L360 222 L384 248 L404 240 L430 260 L456 254 L486 272 L516 266 L548 280 L590 284" stroke="oklch(0.52 0.12 18)" strokeWidth={4} />
+      <circle cx={300} cy={120} r={9} fill={YELLOW} />
+      <path d="M300 106 Q330 70 380 66" strokeWidth={2.4} />
+      <T x={388} y={60} s={22} a="start">다시 확인한 날</T>
+      <T x={150} y={40} s={22} a="start">처음이 가장 출렁여요</T>
+      <T x={590} y={258} s={22} a="end" c="oklch(0.45 0.08 155)">조금씩 잔잔해져요</T>
+    </Doodle>
+  );
+}
+
+/** 싸우면 잠수: 겉은 조용하지만 속은 요동치는 사람, 다가가는 사람 */
+export function SilentWallDoodle() {
+  return (
+    <Doodle label="한 사람은 '왜 대답 안 해?'라며 다가가고, 다른 사람은 벽 뒤에서 조용하지만 속의 심장 선은 크게 요동치는 그림" caption="겉으로는 조용해도 몸은 크게 반응하고 있을 수 있어요 (Dozier & Kobak, 1992). 연구를 바탕으로 그린 개념도예요." h={400}>
+      <Person x={130} y={150} mood="anxious" />
+      <Bubble x={20} y={30} w={230} h={58} tail="right" fill={YELLOW} />
+      <T x={135} y={68} s={26}>왜 대답 안 해?</T>
+      <path d="M300 120 L300 330 M300 120 L360 120 L360 330 M300 155 L360 155 M300 190 L360 190 M300 225 L360 225 M300 260 L360 260 M300 295 L360 295 M330 120 L330 155 M330 190 L330 225 M330 260 L330 295" strokeWidth={2.6} />
+      <Person x={490} y={150} mood="flat" />
+      <T x={490} y={100} s={26}>…</T>
+      <rect x={410} y={40} width={160} height={46} rx={10} fill={RED} />
+      <path d="M422 64 L452 64 L462 46 L474 82 L486 50 L498 76 L510 58 L520 64 L558 64" strokeWidth={2.8} />
+      <T x={490} y={300} s={22}>겉은 조용</T>
+      <T x={490} y={328} s={22} c="oklch(0.52 0.12 18)">속은 요동</T>
+      <T x={330} y={372} s={22}>다가갈수록 높아지는 벽</T>
+    </Doodle>
+  );
+}
+
+/** 불안 × 회피: 다가갈수록 물러나는 고리 */
+export function ChaseLoopDoodle() {
+  return (
+    <Doodle label="한쪽이 다가가면 다른 쪽이 물러나고, 그러면 더 다가가고, 더 물러나는 고리" caption="친밀함을 원하는 정도가 크게 다른 커플에서 요구–철회가 잦았어요 (Millwood & Waltz, 2008). 고리 자체는 연구를 바탕으로 그린 개념도예요." h={430}>
+      <Cycle cx={320} cy={225} r={150} steps={[["더 가까이", "다가가요"], ["숨이 막혀", "물러나요"], ["버려질까", "더 매달려요"], ["더 멀리", "닫아요"]]} fills={[YELLOW, BLUE, RED, BLUE]} />
+      <path d="M300 222 q20 -26 40 0 q-20 26 -40 0" fill={RED} />
+    </Doodle>
+  );
+}
