@@ -6,7 +6,6 @@ import { use, useEffect, useRef } from "react";
 import { AlertTriangle, Check, Loader2, Lock } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { ContextForm } from "@/components/analyze/context-form";
-import { StatsView } from "@/components/analyze/stats-view";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
@@ -146,12 +145,9 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
       )}
 
       {s.status === "selected" && s.selected && (
-        <div ref={statsRef} className="flex scroll-mt-4 flex-col gap-4 pt-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="font-serif text-[22px]">숫자로 본 두 사람</h2>
-            <p className="text-sm text-muted-foreground">AI 없이 대화 기록만으로 계산했어요. 아직 아무것도 서버로 보내지 않았어요.</p>
-          </div>
-          <StatsView stats={s.selected.stats} />
+        // '숫자로 본 두 사람'은 결과 화면에서 보여 주므로 여기서는 바로 질문으로
+        <div ref={statsRef} className="flex flex-col gap-4 pt-4">
+          <p className="text-sm text-muted-foreground">아직 아무것도 서버로 보내지 않았어요. 아래 질문에 답하면 분석을 시작해요.</p>
           <ContextForm selected={s.selected} participantNames={parsed.participants.map((p) => p.name)} />
         </div>
       )}
