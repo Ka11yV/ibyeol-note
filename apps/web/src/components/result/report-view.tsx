@@ -110,7 +110,7 @@ export function ReportView({ report }: { report: ReportT }) {
   const horsemenKeys = ["criticism", "contempt", "defensiveness", "stonewalling"] as const;
 
   return (
-    <div className="flex flex-col gap-12">
+    <div id="report" className="flex scroll-mt-20 flex-col gap-12">
       <Section title="분석 요약" sub="관찰한 사실을 먼저 정리하고, 그 의미를 관계 심리학 이론으로 해석했어요.">
         <Body className="text-base leading-8">{report.formulation.overview}</Body>
         <div className="flex flex-col gap-2">

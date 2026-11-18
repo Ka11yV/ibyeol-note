@@ -61,7 +61,7 @@ export function NoteSection({ title, sub, children, id, numbered = true }: {
   title: string; sub?: string; children: React.ReactNode; id?: string; numbered?: boolean;
 }) {
   return (
-    <section id={id} className="grid scroll-mt-6 gap-5 border-t border-border pt-8 md:grid-cols-[180px_1fr] md:gap-10">
+    <section id={id} data-toc={title} className="grid scroll-mt-6 gap-5 border-t border-border pt-8 md:grid-cols-[180px_1fr] md:gap-10">
       <header className="flex flex-col gap-2">
         <h2 className={cn(
           "font-serif text-[22px] leading-snug",

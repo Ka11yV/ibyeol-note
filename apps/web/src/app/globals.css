@@ -213,3 +213,8 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 @media (min-width: 640px) { .paper { --margin-x: 44px; } }
+
+/* 목차로 이동할 때 위 고정 헤더(52px)에 제목이 가리지 않게 */
+[data-toc], #ch-locked, #report { scroll-margin-top: 72px; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

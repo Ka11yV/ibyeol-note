@@ -80,11 +80,15 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
         <ol className="flex flex-col gap-2.5">
           {toc.map((t, i) => {
             const open = !locked || i < 2;
+            // 1·2장은 그 장으로, 잠긴 장은 잠긴 장 목록(결제 안내)으로, 결제 뒤 3장부터는 상세 리포트로
+            const target = i < 2 ? `#ch-${i + 1}` : locked ? "#ch-locked" : "#report";
             return (
-              <li key={i} className="grid grid-cols-[32px_1fr_16px] items-start gap-x-2 text-[15px] leading-6">
-                <span className="font-serif tabular-nums text-muted-foreground">{i + 1}장</span>
-                <span className={open ? "" : "text-secondary-foreground"}>{t}</span>
-                {!open && <Lock className="mt-1 size-3.5 text-muted-foreground" strokeWidth={1.5} aria-label="잠김" />}
+              <li key={i}>
+                <a href={target} className="grid grid-cols-[32px_1fr_16px] items-start gap-x-2 rounded-lg py-0.5 text-[15px] leading-6 transition-colors hover:text-primary">
+                  <span className="font-serif tabular-nums text-muted-foreground">{i + 1}장</span>
+                  <span className={cn("underline-offset-4 hover:underline", !open && "text-secondary-foreground")}>{t}</span>
+                  {!open ? <Lock className="mt-1 size-3.5 text-muted-foreground" strokeWidth={1.5} aria-label="잠김" /> : <span />}
+                </a>
               </li>
             );
           })}
@@ -92,7 +96,7 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
       </nav>
 
       {/* 1장: 통째로 */}
-      <article className="flex flex-col gap-5">
+      <article id="ch-1" data-toc={`1장 · ${p.cycleName}`} className="flex flex-col gap-5">
         <ChapterHead n={1} title={p.cycleName} free={locked} />
         <p className="text-[16px] leading-8">{p.cycle.intro}</p>
         <ol className="flex flex-col gap-5 border-l border-foreground/15 pl-4">
@@ -113,7 +117,7 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
       </article>
 
       {/* 2장: 해석은 통째로, 끝 문장에서 끊김 */}
-      <article className="paper relative flex flex-col gap-5 rounded-[4px] py-7 pl-[calc(var(--margin-x)+14px)] pr-5 sm:pr-6">
+      <article id="ch-2" data-toc={`2장 · ${chapterTwoTitle(p)}`} className="paper relative flex flex-col gap-5 rounded-[4px] py-7 pl-[calc(var(--margin-x)+14px)] pr-5 sm:pr-6">
         <span className="tape" aria-hidden />
         <ChapterHead n={2} title={chapterTwoTitle(p)} free={false} />
         {p.quote && <Quote q={p.quote} />}
@@ -145,7 +149,7 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
       {locked && (
         <>
           {/* 잠긴 장: 질문과 그 장에서 다시 읽을 대화의 날짜만 */}
-          <ol className="flex flex-col gap-4">
+          <ol id="ch-locked" data-toc={`3~${toc.length}장 · 이어서 읽기`} className="flex flex-col gap-4">
             {p.hooks.map((h, i) => {
               const dates = p.hookDates?.[i] ?? [];
               return (

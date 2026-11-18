@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ReadDepth, TrackOnMount } from "@/components/track-on-mount";
+import { PageToc } from "@/components/result/page-toc";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -85,6 +86,7 @@ export default async function ResultPage({ params, searchParams }: {
 
       {view.status === "ready" && view.summary && (
         <article className="flex flex-col gap-12 pt-2 [counter-reset:note]">
+          <div className={COL}><PageToc /></div>
           {/* 결제 직후: 상세 분석 진행을 맨 위에 */}
           {view.reportState === "running" && (
             <div className={COL}>

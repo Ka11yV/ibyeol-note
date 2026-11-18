@@ -6,6 +6,7 @@ import { NoteSection } from "@/components/notes/pen";
 import { PageShell } from "@/components/page-shell";
 import { Disclaimer } from "@/components/result/disclaimer";
 import { ReportView } from "@/components/result/report-view";
+import { PageToc } from "@/components/result/page-toc";
 import { SummaryView } from "@/components/result/summary-view";
 import { buttonVariants } from "@/components/ui/button";
 import type { ReportT, StoredSummaryT } from "@/lib/analysis/schema";
@@ -32,6 +33,7 @@ export default function SamplePage() {
   return (
     <PageShell wide>
       <article className="flex flex-col gap-12 pt-2 [counter-reset:note]">
+        <div className={COL}><PageToc /></div>
         <div className={`flex flex-col gap-12 ${COL}`}>
           <section className="flex flex-col gap-3 rounded-2xl bg-muted/70 p-5 sm:p-6">
             <span className="font-serif text-sm text-primary">예시 리포트</span>
