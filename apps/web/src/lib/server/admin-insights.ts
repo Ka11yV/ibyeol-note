@@ -132,6 +132,7 @@ function sessionsBy(evs: Ev[]) {
     const s = sids.get(e.sid) ?? { device: e.device, source: e.source ?? "꼬리표 없음", steps: new Set<string>(), first: t };
     s.steps.add(e.step === "read_depth" ? `read_${e.detail}` : e.step);
     if (e.step === "method_next") s.steps.add(`method_${e.detail}`);
+    if (e.step === "tour_step") s.steps.add(`tour_${e.detail}`);
     if (e.step === "submit" && e.detail) s.steps.add(`submit_${e.detail}`);
     if (e.source && s.source === "꼬리표 없음") s.source = e.source;
     s.first = Math.min(s.first, t);
@@ -144,6 +145,8 @@ function sessionsBy(evs: Ev[]) {
 export const JOURNEY: { key: string; label: string; any?: string[] }[] = [
   { key: "visit", label: "사이트 방문" },
   { key: "analyze_view", label: "분석 시작 화면" },
+  { key: "tour_3", label: "예시 리포트 3장까지 봄" },
+  { key: "tour_through", label: "예시 다 보고 / 건너뛰고 다음", any: ["tour_done", "tour_skip"] },
   { key: "method_next", label: "방법 고르고 다음" },
   { key: "file_or_email", label: "파일·메일 화면", any: ["upload_view", "email_view"] },
   { key: "parse_ok", label: "대화 읽기 성공" },

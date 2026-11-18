@@ -5,6 +5,9 @@
 export const EVENT_STEPS = [
   "visit",            // 탭의 첫 페이지 (detail: 들어온 곳 home·analyze·tarot·guide·sample·result·other)
   "analyze_view",     // 대화 가져오기 화면
+  "tour_step",        // 파일을 받기 전 예시 리포트 넘겨 보기 (detail: 1·2·3장)
+  "tour_done",        // 예시를 끝까지 보고 '내 대화로' 누름
+  "tour_skip",        // 예시를 건너뜀 (detail: 몇 장에서)
   "method_next",      // 방법 고르고 다음 (detail: upload·email)
   "upload_view",      // 파일 올리기 화면
   "email_view",       // 메일 보내기 화면

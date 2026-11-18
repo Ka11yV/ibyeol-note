@@ -9,17 +9,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { localAnalysis, useLocalAnalysis } from "@/lib/local-analysis";
+import { UploadGuide } from "@/components/analyze/email-guide";
 import { cn } from "@/lib/utils";
 
-// 아이폰 카톡 내보내기 두 가지 (2026-11 실제 화면 확인):
-//  - '텍스트 메시지만 보내기': 바로 메일 작성으로 이어짐 → 메일 방식에 맞음
-//  - '모든 메시지 도큐먼트로 저장하기': 사진·동영상까지 든 큰 zip이 휴대폰에 저장됨 → 이 화면에서 올림.
-//    zip은 조각으로 읽고 대화 글만 꺼내므로(readExportBlob) 수백 MB여도 괜찮다.
-const IOS_STEPS = [
-  "카톡 대화방 오른쪽 위 ☰ 메뉴 → 톱니바퀴(설정) → 대화 내용 내보내기",
-  "'모든 메시지 도큐먼트로 저장하기'를 눌러요. 사진·동영상이 같이 담겨 파일이 커도 괜찮아요. 대화 글만 읽어요",
-  "위의 '파일 선택하기'를 누르고, 파일 앱에 저장된 KakaoTalk zip 파일을 통째로 골라요. 압축이 풀린 폴더라면 안의 .txt 파일을 모두 골라요",
-];
 
 export default function UploadPage() {
   const router = useRouter();
@@ -95,19 +87,7 @@ export default function UploadPage() {
         </Alert>
       )}
 
-      <section className="flex flex-col gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
-        <h2 className="text-[15px] font-medium">아이폰에서 내보내는 방법</h2>
-        <ol className="flex flex-col gap-2 text-sm text-secondary-foreground">
-          {IOS_STEPS.map((t, i) => (
-            <li key={t} className="flex gap-3">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-medium text-muted-foreground tabular-nums ring-1 ring-foreground/20">
-                {i + 1}
-              </span>
-              <span>{t}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <UploadGuide />
 
       <section className="flex flex-col gap-2 rounded-xl bg-card p-5 ring-1 ring-border">
         <h2 className="text-[15px] font-medium">PC·Mac 카톡에서 내보냈다면</h2>

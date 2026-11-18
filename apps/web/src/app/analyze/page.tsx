@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { FileText, Mail } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { PrivacyPoints } from "@/components/analyze/privacy-points";
+import { SampleTour } from "@/components/analyze/sample-tour";
 import { RecentList } from "@/components/result/recent-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,19 @@ const INBOX_ENABLED = process.env.NEXT_PUBLIC_INBOX_ENABLED === "true";
 export default function AnalyzePage() {
   const router = useRouter();
   const { consented, resume } = useLocalAnalysis();
+  // 처음 온 사람에게는 파일을 받기 전에 예시 리포트부터 (이 탭에서 이미 봤거나, 결제 후 다시 올리는 경우는 건너뜀)
+  const [tour, setTour] = useState<boolean | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    let seen = false;
+    try { seen = sessionStorage.getItem("ib:tour") === "1"; } catch { /* 저장소 차단 */ }
+    setTour(!(seen || consented || q.get("resume") || q.get("tour") === "0"));
+  }, [consented]);
+  const endTour = () => {
+    try { sessionStorage.setItem("ib:tour", "1"); } catch { /* 무시 */ }
+    setTour(false);
+    window.scrollTo({ top: 0 });
+  };
 
   // /analyze?resume={id}&t={token}: 결제 후 이 기기에 대화가 없어 파일을 다시 올리는 경우
   useEffect(() => { track("analyze_view"); }, []);
@@ -38,6 +52,9 @@ export default function AnalyzePage() {
     { key: "upload", icon: FileText, title: "파일로 올리기", desc: "카톡에서 내보낸 .txt · .csv · .zip 파일을 선택해요.", recommended: true },
     { key: "email", icon: Mail, title: "카톡에서 메일로 보내기", desc: "일회용 주소로 보내요. 휴대폰에서 파일을 찾기 어려울 때 써요.", disabled: !INBOX_ENABLED },
   ];
+
+  if (tour === null) return <PageShell step="1 / 3"><div className="min-h-[60vh]" /></PageShell>;
+  if (tour) return <PageShell step="미리 보기"><SampleTour onDone={endTour} /></PageShell>;
 
   return (
     <PageShell step="1 / 3">

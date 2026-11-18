@@ -22,7 +22,7 @@ const circle = (cx: number, cy: number, r: number) =>
    C ${cx + r * 1.15} ${cy - r * 0.7}, ${cx + r * 1.1} ${cy + r * 0.6}, ${cx + r * 0.45} ${cy + r * 0.98}
    C ${cx - r * 0.25} ${cy + r * 1.2}, ${cx - r * 1.05} ${cy + r * 0.75}, ${cx - r * 0.8} ${cy - r * 0.15}`;
 
-interface Step { src: string; alt: string; title: string; text: string; marks: string[] }
+export interface Step { src: string; alt: string; title: string; text: string; marks: string[] }
 
 const STEPS: Step[] = [
   {
@@ -48,6 +48,40 @@ const STEPS: Step[] = [
 ];
 
 export function EmailGuide() {
+  return <ShotGuide steps={STEPS} label="카톡에서 메일로 보내는 방법" title="보내는 방법"
+    note="안드로이드도 순서는 같아요. 메뉴 위치는 버전에 따라 조금 다를 수 있어요." />;
+}
+
+/** 아이폰 카톡에서 '도큐먼트로 저장'한 대화를 파일로 올리는 방법 (사진은 public/guide/upload-step*, 이름은 흐리게) */
+const UPLOAD_STEPS: Step[] = [
+  {
+    src: "/guide/upload-step1.webp", alt: "카톡 대화방 화면, 오른쪽 위 ☰ 메뉴에 표시",
+    title: "대화방에서 ☰ 메뉴", text: "분석할 대화방에 들어가 오른쪽 위 ☰ 메뉴를 눌러요.",
+    marks: [circle(538, 124, 40)],
+  },
+  {
+    src: "/guide/upload-step2.webp", alt: "대화방 메뉴 화면, 오른쪽 위 톱니바퀴(설정)에 표시",
+    title: "톱니바퀴(설정)", text: "오른쪽 위 톱니바퀴를 눌러 채팅방 설정으로 가요.",
+    marks: [circle(542, 124, 44)],
+  },
+  {
+    src: "/guide/upload-step3.webp", alt: "채팅방 설정 화면, 대화 내용 내보내기에 밑줄",
+    title: "대화 내용 내보내기", text: "맨 아래 '대화 내용 내보내기'를 눌러요.",
+    marks: [underline(22, 220, 1060)],
+  },
+  {
+    src: "/guide/upload-step4.webp", alt: "대화 내용 내보내기 화면, 모든 메시지 도큐먼트로 저장하기에 밑줄",
+    title: "모든 메시지 도큐먼트로 저장하기", text: "zip 파일이 휴대폰 '파일' 앱에 저장돼요. 사진·동영상이 같이 담겨도 대화 글만 읽어요.",
+    marks: [underline(22, 362, 452)],
+  },
+];
+
+export function UploadGuide() {
+  return <ShotGuide steps={UPLOAD_STEPS} label="카톡 대화를 파일로 저장하는 방법" title="저장하는 방법 (아이폰)"
+    note="저장한 다음 위의 '파일 선택하기'를 눌러 '파일' 앱의 KakaoTalk zip 파일을 통째로 골라요. 압축이 풀린 폴더라면 안의 .txt 파일을 모두 골라요." />;
+}
+
+function ShotGuide({ steps: STEPS, label, title, note }: { steps: Step[]; label: string; title: string; note: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -66,9 +100,9 @@ export function EmailGuide() {
   };
 
   return (
-    <section className="flex flex-col gap-4" aria-roledescription="carousel" aria-label="카톡에서 메일로 보내는 방법">
+    <section className="flex flex-col gap-4" aria-roledescription="carousel" aria-label={label}>
       <div className="flex items-baseline justify-between">
-        <h2 className="font-serif text-[22px]">보내는 방법</h2>
+        <h2 className="font-serif text-[22px]">{title}</h2>
         <span className="text-sm tabular-nums text-muted-foreground">{index + 1} / {STEPS.length}</span>
       </div>
 
@@ -117,7 +151,7 @@ export function EmailGuide() {
             className={cn("h-1.5 rounded-full transition-all", i === index ? "w-5 bg-primary/80" : "w-1.5 bg-foreground/15")} />
         ))}
       </div>
-      <p className="text-xs leading-5 text-muted-foreground">안드로이드도 순서는 같아요. 메뉴 위치는 버전에 따라 조금 다를 수 있어요.</p>
+      <p className="text-xs leading-5 text-muted-foreground">{note}</p>
     </section>
   );
 }
