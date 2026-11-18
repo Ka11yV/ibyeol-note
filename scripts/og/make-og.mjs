@@ -76,10 +76,11 @@ await save("sample.png", textPage({ kicker: "상세 리포트 예시", title: "�
 const c1 = await card(2, -9), c2 = await card(10, 0), c3 = await card(18, 9);
 await save("tarot.png", frame(`
   <text x="84" y="112" font-family="Apple SD Gothic Neo" font-size="30" fill="${ROSE}">이별 타로</text>
-  <text x="84" y="236" font-family="AppleMyungjo" font-size="76" fill="${INK}">카드 세 장에</text>
-  <text x="84" y="330" font-family="AppleMyungjo" font-size="76" fill="${INK}">물어볼까요</text>
-  <path d="M84 360 C 200 350, 330 366, 470 354" fill="none" stroke="${ROSE}" stroke-width="4" stroke-linecap="round"/>
-  <text x="84" y="420" font-family="Apple SD Gothic Neo" font-size="30" fill="${MUTED}">그 사람의 마음은? 우리 다시 이어질까?</text>
+  <text x="84" y="206" font-family="AppleMyungjo" font-size="68" fill="${INK}">그 사람과</text>
+  <text x="84" y="290" font-family="AppleMyungjo" font-size="68" fill="${INK}">재회할 수</text>
+  <text x="84" y="374" font-family="AppleMyungjo" font-size="68" fill="${INK}">있을까요?</text>
+  <path d="M84 402 C 180 394, 300 408, 410 398" fill="none" stroke="${ROSE}" stroke-width="4" stroke-linecap="round"/>
+  <text x="84" y="460" font-family="Apple SD Gothic Neo" font-size="28" fill="${MUTED}">카드 세 장으로 보는 그 사람의 마음</text>
 `), [
   { input: c1, left: 530, top: 70 }, { input: c3, left: 820, top: 70 }, { input: c2, left: 672, top: 40 },
 ]);

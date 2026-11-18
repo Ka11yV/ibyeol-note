@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const MENU: { href: string; label: string; sub: string }[] = [
   { href: "/analyze", label: "대화 분석", sub: "카톡 대화로 두 사람의 고리를 읽어요" },
   { href: "/sample", label: "리포트 예시", sub: "지어낸 대화로 만든 전체 리포트" },
-  { href: "/tarot", label: "이별 타로", sub: "카드 세 장에 물어봐요" },
+  { href: "/tarot", label: "이별 타로", sub: "그 사람과 재회할 수 있을까요?" },
   { href: "/guide", label: "심리 노트", sub: "연애와 이별을 심리학으로 읽어요" },
 ];
 

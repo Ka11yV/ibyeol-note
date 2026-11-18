@@ -7,7 +7,7 @@ import { RecentTarotList } from "@/components/tarot/recent-tarot";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/tarot" },
-  openGraph: { type: "website", siteName: "이별노트", locale: "ko_KR", title: "이별 타로 — 카드 세 장에 물어볼까요", description: "그 사람의 마음, 우리 다시 이어질까. 지나온 흐름과 지금, 앞으로를 카드로 읽어요.", images: [{ url: "/og/tarot.png", width: 1200, height: 630 }] },
+  openGraph: { type: "website", siteName: "이별노트", locale: "ko_KR", title: "이별 타로 — 그 사람과 재회할 수 있을까요?", description: "그 사람의 마음, 우리 다시 이어질까. 지나온 흐름과 지금, 앞으로를 카드로 읽어요.", images: [{ url: "/og/tarot.png", width: 1200, height: 630 }] },
   title: "이별 타로 — 이별노트",
   description: "그 사람의 마음, 우리 다시 이어질까. 카드 세 장으로 지나온 흐름과 지금, 앞으로를 읽어요.",
 };
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function TarotPage() {
   return (
     <AppShell tabs className="gap-10">
-        <SectionHead as="h1" kicker="이별 타로" title="카드 세 장에 물어볼까요" sub="지나온 흐름, 지금, 앞으로. 카드와 기본 뜻은 무료로 볼 수 있어요." />
+        <SectionHead as="h1" kicker="이별 타로" title="그 사람과 재회할 수 있을까요?" sub="지나온 흐름, 지금, 앞으로. 카드와 기본 뜻은 무료로 볼 수 있어요." />
         <TrackOnMount step="tarot_view" />
         <TarotAsk />
         <RecentTarotList />

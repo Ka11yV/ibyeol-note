@@ -107,7 +107,7 @@ function BannerTarot() {
       </div>
       <div className="flex flex-col gap-2">
         <span className="font-hand text-[20px] leading-none text-primary">이별 타로</span>
-        <p className="font-serif text-[30px] font-bold leading-[1.3] tracking-[-0.01em]">카드 세 장에<br />물어볼까요</p>
+        <p className="font-serif text-[30px] font-bold leading-[1.3] tracking-[-0.01em]">그 사람과 재회할 수<br />있을까요?</p>
         <p className="text-[14px] leading-6 text-secondary-foreground">그 사람의 마음, 우리 다시 이어질까</p>
       </div>
     </Link>
