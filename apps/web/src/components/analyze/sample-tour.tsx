@@ -39,7 +39,7 @@ function Line({ who, text, note }: { who: Who; text: string; note?: string }) {
 
 function Paper({ children }: { children: React.ReactNode }) {
   return (
-    <div className="paper relative flex flex-col gap-4 rounded-[4px] py-6 pl-[calc(var(--margin-x)+14px)] pr-5">
+    <div className="paper relative flex flex-col gap-3 rounded-[4px] py-5 pl-[calc(var(--margin-x)+12px)] pr-4">
       <span className="tape" aria-hidden />
       <span className="text-xs text-muted-foreground">예시 · 지어낸 대화로 만든 리포트</span>
       {children}
@@ -165,7 +165,7 @@ export function SampleTour({ onDone, start = 0 }: { onDone: () => void; start?: 
   const finish = (how: "done" | "skip") => { track(how === "done" ? "tour_done" : "tour_skip", String(i + 1)); onDone(); };
 
   return (
-    <div ref={top} className="flex scroll-mt-28 flex-col gap-5"
+    <div ref={top} className="flex flex-col gap-4 pb-[calc(84px+env(safe-area-inset-bottom))]"
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         if (touch.current === null) return;
@@ -173,21 +173,18 @@ export function SampleTour({ onDone, start = 0 }: { onDone: () => void; start?: 
         touch.current = null;
         if (Math.abs(dx) > 60) go(i + (dx < 0 ? 1 : -1));
       }}>
-      <div className="flex flex-col gap-1 pt-2">
-        <span className="text-sm text-muted-foreground">파일을 올리기 전에, 무엇을 받게 되는지 먼저 보여 드릴게요</span>
-        <h1 className="font-serif text-[26px] leading-snug">이별노트는 이렇게 읽어 드려요</h1>
-      </div>
-
-      {/* 진행 표시 */}
-      <div className="flex items-center gap-2" aria-label={`${SLIDES.length}장 중 ${i + 1}장`}>
+      <h1 className="sr-only">이별노트는 이렇게 읽어 드려요</h1>
+      {/* 진행 표시 + 짧은 안내 (위쪽을 작게 써서 예시가 바로 보이게) */}
+      <div className="flex items-center gap-2 pt-1" aria-label={`${SLIDES.length}장 중 ${i + 1}장`}>
         {SLIDES.map((_, n) => (
           <button key={n} type="button" onClick={() => go(n)} aria-label={`${n + 1}장 보기`}
             className={cn("h-1.5 flex-1 rounded-full transition-colors", n <= i ? "bg-primary" : "bg-muted")} />
         ))}
         <span className="pl-1 text-xs tabular-nums text-muted-foreground">{i + 1} / {SLIDES.length}</span>
       </div>
+      {i === 0 && <p className="-mt-1 text-[13px] text-muted-foreground">파일을 올리기 전에, 받게 될 리포트를 예시로 먼저 보여 드릴게요</p>}
 
-      <section key={i} className="flex animate-in fade-in slide-in-from-right-4 flex-col gap-4 duration-300" aria-live="polite">
+      <section key={i} className="flex animate-in fade-in slide-in-from-right-4 flex-col gap-3 duration-300" aria-live="polite">
         <div className="flex items-baseline gap-2">
           <span className="font-hand text-[22px] leading-none text-primary">{s.chapter}</span>
           <h2 className="text-[19px] font-semibold">{s.title}</h2>
@@ -196,7 +193,7 @@ export function SampleTour({ onDone, start = 0 }: { onDone: () => void; start?: 
         <div className="flex flex-col gap-3 text-[15px] leading-7 text-secondary-foreground">{s.explain}</div>
       </section>
 
-      <div className="flex items-center gap-3 pt-1">
+      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[448px] items-center gap-3 border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:mx-0 md:max-w-none md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
         {i > 0 && (
           <button type="button" onClick={() => go(i - 1)}
             className="flex h-12 items-center gap-1 rounded-full px-4 text-[15px] text-secondary-foreground ring-1 ring-border hover:bg-muted">

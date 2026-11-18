@@ -13,7 +13,7 @@ const ITEMS = [
 ];
 
 /** 결과·결제·업로드처럼 화면 아래에 자기 버튼이 있는 흐름에서는 탭바를 숨긴다 */
-const HIDE = [/^\/analyze\/.+/, /^\/r\//, /^\/checkout/, /^\/tarot\/r\//, /^\/owner/];
+const HIDE = [/^\/analyze/, /^\/r\//, /^\/checkout/, /^\/tarot\/r\//, /^\/owner/];
 
 export function BottomNav() {
   const pathname = usePathname();
