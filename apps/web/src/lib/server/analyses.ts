@@ -1,4 +1,5 @@
 import "server-only";
+import { stripMsgIds } from "../strip-msg-ids";
 import type { ChatStats } from "@reconnect/analyzer";
 import { AnalysisFailedError, generateAnalysis, generateSummary, SUMMARY_MODEL_DEFAULT } from "../analysis/generate";
 import { serverCaller } from "./llm-usage";
@@ -180,11 +181,12 @@ export async function getAnalysisView(id: string, token: string | null): Promise
     isPaid: data.is_paid,
     safetyFlag: data.safety_flag,
     stats: data.stats,
-    summary: v.summary,
-    report: v.report,
+    // 문장 속 메시지 번호(m117 등)는 사용자에게 뜻이 없어 지운다 (근거 칸의 번호는 그대로)
+    summary: stripMsgIds(v.summary),
+    report: stripMsgIds(v.report),
     dimensions: v.dimensions,
     reuniteMode: v.reuniteMode,
-    preview: v.preview,
+    preview: stripMsgIds(v.preview),
     goal: v.goal,
     createdAt: data.created_at,
     expiresAt: data.expires_at,

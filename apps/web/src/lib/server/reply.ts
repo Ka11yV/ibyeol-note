@@ -1,4 +1,5 @@
 import "server-only";
+import { stripMsgIds } from "../strip-msg-ids";
 import { AnalysisFailedError } from "../analysis/generate";
 import { serverCaller } from "./llm-usage";
 import { generateReply, type ReplyResult } from "../analysis/reply";
@@ -81,7 +82,7 @@ export async function spendReplyHelp(id: string, token: string | null, req: Repl
     const model = process.env.OPENAI_REPLY_MODEL || process.env.OPENAI_MODEL || undefined;
     const result = await generateReply(row.report, row.summary, req, serverCaller(), model);
     console.info("[reply] done", { id, attempts: result.meta.attempts, failures: result.meta.failures });
-    return { ok: true, result, allowance: computeAllowance(paid, await usedCount(id)) };
+    return { ok: true, result: stripMsgIds(result), allowance: computeAllowance(paid, await usedCount(id)) };
   } catch (e) {
     await release();
     console.error("[reply] failed", { id, reason: e instanceof AnalysisFailedError ? e.message : (e as Error)?.name });
