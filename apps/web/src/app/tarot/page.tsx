@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function TarotPage() {
   return (
     <AppShell tabs className="gap-10">
-        <SectionHead as="h1" kicker="이별 타로" title="그 사람과 재회할 수 있을까요?" sub="카드는 보안용 암호 난수로 섞고, 답은 정해진 계산식으로 정해요. 사람도 AI도 결과를 고르지 않아요." />
+        <SectionHead as="h1" kicker="이별 타로" title="그 사람과 재회할 수 있을까요?" sub="상담에서 그림으로 속마음을 꺼내듯, 카드에 비친 그 사람의 마음을 연애 심리학(애착 이론)으로 읽어 드려요." />
         <TrackOnMount step="tarot_view" />
         <TarotAsk />
         <RecentTarotList />
