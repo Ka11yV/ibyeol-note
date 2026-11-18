@@ -8,8 +8,8 @@
 import { scrollToTopOf } from "@/lib/scroll";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, FileText, ShieldCheck } from "lucide-react";
-import { PenCircle, PenMark, PenNote, PenUnderline } from "@/components/notes/pen";
+import { ArrowDown, ChevronLeft, ChevronRight, FileText, Lock, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
+import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
 import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +35,11 @@ function Line({ who, text, note }: { who: Who; text: string; note?: string }) {
       {note && <PenNote flip={mine}>{note}</PenNote>}
     </div>
   );
+}
+
+/** 가린 자리 표시 ([이름] 등) */
+function Tag({ children }: { children: React.ReactNode }) {
+  return <span className="rounded bg-primary/10 px-1 font-medium text-primary">{children}</span>;
 }
 
 function Paper({ children }: { children: React.ReactNode }) {
@@ -123,26 +128,50 @@ const SLIDES: { chapter: string; title: string; visual: React.ReactNode; explain
     ),
   },
   {
-    chapter: "3장",
-    title: "다음 걸음",
+    chapter: "약속",
+    title: "대화는 이렇게 지켜요",
     visual: (
-      <Paper>
-        <p className="font-serif text-[16px] leading-7">다시 연락한다면 사과보다 <PenMark>그때 삼킨 마음을 먼저</PenMark> 말하는 게 좋아요. 상대는 무엇이 문제였는지 끝내 몰랐을 가능성이 커요.</p>
-        <div className="flex flex-col items-end gap-1">
-          <span className="text-xs text-muted-foreground">첫 메시지 초안</span>
-          <p className="rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[15px] leading-6">
-            그때 계속 괜찮다고 했는데, 사실 많이 서운했어. 말 안 하고 혼자 쌓아 둔 건 나도 잘못이었던 것 같아.
+      <div className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-border">
+        {/* ① 내 휴대폰 안에서 */}
+        <div className="flex items-start gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10"><Smartphone className="size-[18px] text-primary" strokeWidth={1.75} aria-hidden /></span>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[15px] font-semibold">내 휴대폰 안에서 읽어요</span>
+            <span className="text-[13px] leading-5 text-muted-foreground">카톡 파일은 서버로 올라가지 않아요. 이 화면 안에서 열고 정리해요.</span>
+          </div>
+        </div>
+        {/* ② 이름·연락처 가리기: 실제와 같은 모양 */}
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/60 p-3">
+          <span className="text-xs text-muted-foreground">보내기 전에 이름·연락처를 먼저 가려요</span>
+          <p className="w-fit rounded-lg rounded-tl-sm bg-bubble-partner px-3 py-2 text-[14px] leading-6 text-muted-foreground line-through decoration-foreground/30">
+            지훈아 내일 010-1234-5678로 전화해
+          </p>
+          <ArrowDown className="ml-4 size-4 text-primary" strokeWidth={2} aria-hidden />
+          <p className="w-fit rounded-lg rounded-tl-sm bg-bubble-partner px-3 py-2 text-[14px] leading-6">
+            <Tag>[이름]</Tag>아 내일 <Tag>[전화번호]</Tag>로 전화해
           </p>
         </div>
-        <PenNote block>답이 없어도 이어서 보내지 않기. 재촉은 상대를 더 물러서게 해요.</PenNote>
-      </Paper>
+        {/* ③ 서버로 가는 것 / 남지 않는 것 */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col gap-1.5 rounded-xl p-3 ring-1 ring-border">
+            <Lock className="size-4 text-primary" strokeWidth={1.75} aria-hidden />
+            <span className="text-[13px] font-semibold">분석에 쓰는 것</span>
+            <span className="text-[12px] leading-5 text-muted-foreground">통계와 가린 대화 몇 장면만. AI 학습에는 쓰지 않아요</span>
+          </div>
+          <div className="flex flex-col gap-1.5 rounded-xl p-3 ring-1 ring-border">
+            <Trash2 className="size-4 text-primary" strokeWidth={1.75} aria-hidden />
+            <span className="text-[13px] font-semibold">남기지 않는 것</span>
+            <span className="text-[12px] leading-5 text-muted-foreground">대화 원문은 어디에도 저장하지 않아요. 결과는 90일 뒤 지워져요</span>
+          </div>
+        </div>
+      </div>
     ),
     explain: (
       <>
-        <p>지금 연락해도 괜찮은지, 괜찮다면 어떤 말로 시작할지 두 사람의 패턴에 맞춰 적어요. 다시 만나지 않기로 했다면, 다음 연애에서 같은 고리가 시작될 때 알아차리는 법을 적어요.</p>
+        <p>헤어진 사람과의 대화는 가장 사적인 기록이에요. 그래서 이별노트는 <b className="font-semibold">원문을 받지 않는 방식</b>으로 만들었어요.</p>
         <p className="flex gap-2 rounded-xl bg-muted/70 p-3 text-[14px] leading-6">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
-          <span>대화는 <b className="font-semibold">이 기기 안에서</b> 읽고, 이름·연락처는 먼저 가려요. 원문은 서버에 저장하지 않고, 결과도 언제든 지울 수 있어요.</span>
+          <span>결과 화면의 <b className="font-semibold">&lsquo;지금 삭제&rsquo;</b> 버튼으로 언제든 바로 지울 수 있어요. 결과는 링크를 가진 사람만 열 수 있어요.</span>
         </p>
       </>
     ),
