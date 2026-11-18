@@ -21,6 +21,7 @@ import { StatusPoller } from "@/components/result/status-poller";
 import { SummaryView } from "@/components/result/summary-view";
 import { buttonVariants } from "@/components/ui/button";
 import { getAnalysisView } from "@/lib/server/analyses";
+import { getShownReviews } from "@/lib/server/reviews";
 import { trackFunnel } from "@/lib/server/funnel";
 import { PRICE_LABEL } from "@/lib/price";
 import { StickyCta } from "@/components/result/sticky-cta";
@@ -113,7 +114,7 @@ export default async function ResultPage({ params, searchParams }: {
             <SummaryView summary={view.summary} dimensions={view.dimensions} />
             {/* 결제 안내는 핵심 발견 바로 다음 */}
             {view.reportState === "locked" && (view.preview?.cycle
-              ? <NoteChapters id={view.id} token={t} preview={view.preview} goal={view.goal} locked />
+              ? <NoteChapters id={view.id} token={t} preview={view.preview} goal={view.goal} locked reviews={await getShownReviews("report")} />
               : <Paywall id={view.id} token={t} teaser={view.summary.teaser} goal={view.goal} preview={view.preview} />)}
             {/* 결제 후: 결제 전에 읽던 1·2장을 끝까지, 리포트가 이어 쓴 문장과 함께 */}
             {view.reportState !== "locked" && view.preview?.cycle && (

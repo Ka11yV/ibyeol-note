@@ -5,6 +5,8 @@ import { db } from "./supabase";
 import { getTarot } from "./tarot";
 import { reviewQuality } from "../review-quality";
 import { couponForReview } from "./review-coupon";
+import { unstable_cache } from "next/cache";
+import { freeTargets } from "./admin";
 
 export const ReviewSchema = z.object({
   kind: z.enum(["report", "tarot"]),
@@ -48,3 +50,22 @@ export async function saveReview(r: ReviewInput): Promise<SaveReviewResult> {
   if (error) throw new Error(`review insert failed: ${error.code}`);
   return { result: "saved", coupon };
 }
+
+/* ---------------- 사이트에 띄우는 후기 ---------------- */
+
+export interface ShownReview { comment: string; rating: number; tester: boolean; coupon: boolean }
+
+/**
+ * 어드민에서 고른(featured) + 공개 동의한 + 글이 있는 후기. 문장은 받은 그대로(기기에서 개인정보만 가린 것) 보여 준다.
+ * tester: 무료 쿠폰으로 받은 결과의 후기, coupon: 후기를 쓰고 쿠폰을 받은 후기 → 화면에 대가를 밝힌다 (추천·보증 심사지침).
+ * 0020 실행 전이거나 오류면 빈 목록. 10분 캐시, 어드민에서 바꾸면 바로 갱신(tag "reviews").
+ */
+export const getShownReviews = unstable_cache(async (kind: "report" | "tarot"): Promise<ShownReview[]> => {
+  const { data, error } = await db().from("reviews").select("target_id, rating, comment, coupon_issued")
+    .eq("kind", kind).eq("featured", true).eq("allow_public", true).not("comment", "is", null)
+    .order("created_at", { ascending: false }).limit(6);
+  if (error || !data) return [];
+  const rows = data.filter((r) => typeof r.comment === "string" && r.comment.trim().length >= 5);
+  const free = await freeTargets(rows.map((r) => ({ kind, id: r.target_id as string })));
+  return rows.map((r) => ({ comment: (r.comment as string).trim(), rating: r.rating as number, tester: free.has(r.target_id as string), coupon: !!r.coupon_issued }));
+}, ["shown-reviews"], { revalidate: 600, tags: ["reviews"] });

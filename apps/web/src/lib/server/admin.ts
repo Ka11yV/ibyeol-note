@@ -175,17 +175,47 @@ export async function setOrderTest(id: string, test: boolean): Promise<boolean> 
 }
 
 export interface AdminReview {
-  kind: "report" | "tarot"; rating: number; comment: string | null; allowPublic: boolean; coupon: boolean | null; createdAt: string;
+  id: string; kind: "report" | "tarot"; rating: number; comment: string | null; allowPublic: boolean; coupon: boolean | null; createdAt: string;
+  /** 사이트에 띄움 (0020 실행 전에는 null) */
+  featured: boolean | null;
+  /** 무료 쿠폰(0원 결제)으로 받은 결과의 후기 = 체험단 후기 */
+  tester: boolean;
 }
 
 export async function getReviews(limit = 200): Promise<AdminReview[]> {
-  let res = await db().from("reviews").select("kind, rating, comment, allow_public, coupon_issued, created_at")
+  let res = await db().from("reviews").select("id, kind, target_id, rating, comment, allow_public, coupon_issued, featured, created_at")
     .order("created_at", { ascending: false }).limit(limit);
-  if (res.error) res = await db().from("reviews").select("kind, rating, comment, allow_public, created_at")
+  if (res.error) res = await db().from("reviews").select("id, kind, target_id, rating, comment, allow_public, coupon_issued, created_at")
     .order("created_at", { ascending: false }).limit(limit) as typeof res;
-  return (res.data ?? []).map((r) => ({
+  const rows = (res.data ?? []) as Record<string, unknown>[];
+  const testers = await freeTargets(rows.map((r) => ({ kind: r.kind as string, id: r.target_id as string })));
+  return rows.map((r) => ({
+    id: r.id as string,
     kind: r.kind as "report" | "tarot", rating: r.rating as number, comment: (r.comment as string | null) ?? null,
-    allowPublic: !!r.allow_public, coupon: "coupon_issued" in r ? !!(r as { coupon_issued?: boolean }).coupon_issued : null,
+    allowPublic: !!r.allow_public, coupon: "coupon_issued" in r ? !!r.coupon_issued : null,
+    featured: "featured" in r ? !!r.featured : null,
+    tester: testers.has(r.target_id as string),
     createdAt: r.created_at as string,
   }));
+}
+
+/** 0원(무료 쿠폰)으로 결제된 결과 번호들 — 그 결과의 후기는 '체험단 후기'로 밝힌다 */
+export async function freeTargets(targets: { kind: string; id: string }[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const reportIds = targets.filter((t) => t.kind === "report").map((t) => t.id);
+  const tarotIds = targets.filter((t) => t.kind === "tarot").map((t) => t.id);
+  for (const [col, ids] of [["analysis_id", reportIds], ["tarot_reading_id", tarotIds]] as const) {
+    if (!ids.length) continue;
+    const { data } = await db().from("orders").select(`${col}, paid_amount`).in(col, ids).eq("status", "paid").eq("paid_amount", 0);
+    for (const o of (data ?? []) as Record<string, unknown>[]) if (o[col]) out.add(o[col] as string);
+  }
+  return out;
+}
+
+/** 어드민에서 후기를 사이트에 띄우거나 내린다. 공개 동의한 후기만 띄울 수 있다 */
+export async function setReviewFeatured(id: string, featured: boolean): Promise<boolean> {
+  let q = db().from("reviews").update({ featured }).eq("id", id);
+  if (featured) q = q.eq("allow_public", true);
+  const { error } = await q;
+  return !error;
 }

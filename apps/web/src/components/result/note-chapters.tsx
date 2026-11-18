@@ -3,6 +3,8 @@ import { Lock } from "lucide-react";
 import { PenUnderline } from "@/components/notes/pen";
 import { buttonVariants } from "@/components/ui/button";
 import type { Goal, PreviewT } from "@/lib/analysis/schema";
+import type { ShownReview } from "@/lib/server/reviews";
+import { ReviewQuotes } from "@/components/reviews/review-quotes";
 import { PRICE_LABEL } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { PaywallSeen } from "./paywall-seen";
@@ -58,8 +60,9 @@ function ChapterHead({ n, title, free }: { n: number; title: string; free?: bool
   );
 }
 
-export function NoteChapters({ id, token, preview: p, goal, locked, continuation }: {
+export function NoteChapters({ id, token, preview: p, goal, locked, continuation, reviews = [] }: {
   id: string; token: string; preview: PreviewT; goal: Goal | null; locked: boolean; continuation?: string | null;
+  reviews?: ShownReview[];
 }) {
   if (!p.cycle) return null;
   const href = `/checkout/${id}?t=${encodeURIComponent(token)}`;
@@ -176,6 +179,8 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
             <span className="font-hand text-[22px] leading-7 text-primary">+</span>
             <span>그 사람에게서 연락이 오면, 이 분석을 바탕으로 어떻게 답할지 봐 드려요. <b className="font-medium">답장 도우미 30일 동안 3번</b> 포함.</span>
           </p>
+
+          <ReviewQuotes reviews={reviews} title="먼저 읽어 본 사람들" />
 
           <div className="flex flex-col gap-2">
             <Link href={href} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 rounded-full text-base" })}>

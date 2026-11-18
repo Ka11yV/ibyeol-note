@@ -14,6 +14,8 @@ import { TarotCard } from "@/components/tarot/tarot-card";
 import { GUIDE_POSTS, postBySlug } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
+import { ReviewQuotes } from "@/components/reviews/review-quotes";
+import { getShownReviews } from "@/lib/server/reviews";
 
 type Who = "나" | "상대";
 
@@ -198,6 +200,7 @@ function MoreLink({ href, children }: { href: string; children: React.ReactNode 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
   const posts = GUIDE_POSTS.slice(0, 4);
+  const reviews = await getShownReviews("report");
   return (
     <AppShell tabs padded={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -293,6 +296,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             1장은 무료로 끝까지 읽고, 나머지 장은 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
           </p>
         </div>
+        {/* 후기: 3개 이상 모였을 때만 (1~2개를 크게 띄우면 오히려 썰렁해 보인다) */}
+        {reviews.length >= 3 && <ReviewQuotes reviews={reviews} title="리포트를 받아 본 사람들" className="md:grid md:grid-cols-1" />}
       </section>
 
       <Band />

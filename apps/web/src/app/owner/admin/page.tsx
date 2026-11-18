@@ -5,13 +5,13 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { Download } from "lucide-react";
 import { AppShell } from "@/components/app/app-shell";
 import { ProfitChart, RateLine, RevenueChart, SourcesChart, TrendChart } from "@/components/admin/charts";
 import { Card, Funnel, HBars, Heatmap, Kpi, MiniTable, pct, SegmentFunnel, signCls, signedWon, won } from "@/components/admin/blocks";
 import { isOwnerRequest, OWNER_COOKIE } from "@/lib/server/owner";
-import { getOrders, getReviews, setOrderTest } from "@/lib/server/admin";
+import { getOrders, getReviews, setOrderTest, setReviewFeatured } from "@/lib/server/admin";
 import { DEVICE_LABEL, getBehavior, getFunnels, getOverview, getParseDiagnostics, getQuality, getSources, parsePeriod, type Period } from "@/lib/server/admin-insights";
 import { cn } from "@/lib/utils";
 
@@ -359,6 +359,16 @@ async function OrdersTab({ q }: { q: Q }) {
 }
 
 /* ---------------- 탭: 후기 ---------------- */
+async function toggleFeatured(formData: FormData) {
+  "use server";
+  if (!isOwnerRequest((await cookies()).get(OWNER_COOKIE)?.value)) return;
+  const id = String(formData.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await setReviewFeatured(id, formData.get("on") === "1");
+  revalidateTag("reviews");
+  revalidatePath("/owner/admin");
+}
+
 async function ReviewsTab({ q }: { q: Q }) {
   const all = await getReviews();
   const f = q.f ?? "all";
@@ -379,12 +389,26 @@ async function ReviewsTab({ q }: { q: Q }) {
             <div className="flex gap-2 text-xs">
               <span className={cn("rounded-full px-2 py-0.5", r.allowPublic ? "bg-[oklch(0.94_0.05_150)] text-[oklch(0.4_0.1_150)]" : "bg-muted text-muted-foreground")}>{r.allowPublic ? "공개 동의" : "비공개"}</span>
               {r.coupon && <span className="rounded-full bg-[oklch(0.95_0.03_20)] px-2 py-0.5 text-primary">쿠폰 지급</span>}
+              {r.tester && <span className="rounded-full bg-[oklch(0.95_0.04_80)] px-2 py-0.5 text-[oklch(0.45_0.1_70)]">체험단(무료 쿠폰)</span>}
+              {r.featured && <span className="rounded-full bg-foreground px-2 py-0.5 text-background">사이트에 띄움</span>}
             </div>
+            {r.featured === null ? null : r.allowPublic && r.comment ? (
+              <form action={toggleFeatured}>
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="on" value={r.featured ? "0" : "1"} />
+                <button type="submit" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                  {r.featured ? "사이트에서 내리기" : "사이트에 띄우기"}
+                </button>
+              </form>
+            ) : <span className="text-xs text-muted-foreground">{r.comment ? "공개 동의를 안 해서 띄울 수 없어요" : "글이 없어서 띄울 수 없어요"}</span>}
           </li>
         ))}
         {!list.length && <li className="py-4 text-sm text-muted-foreground">해당하는 후기가 없어요</li>}
       </ul>
-      <p className="text-xs text-muted-foreground">쿠폰을 받은 후기를 홍보에 쓸 때는 ‘후기 작성 시 쿠폰 지급’ 사실을 함께 밝혀야 해요.</p>
+      <p className="text-xs text-muted-foreground">
+        띄운 후기는 결과 화면(잠긴 장 위)과 결제 화면에 나오고, 3개 이상이면 홈에도 나와요. 체험단·쿠폰 후기에는 그 사실이 자동으로 함께 표시돼요.
+        {all.some((r) => r.featured === null) && " (사이트에 띄우려면 0020_review_featured.sql을 먼저 실행해 주세요)"}
+      </p>
     </Card>
   );
 }

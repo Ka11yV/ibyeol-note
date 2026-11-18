@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
+import { ReviewQuotes } from "@/components/reviews/review-quotes";
+import { getShownReviews } from "@/lib/server/reviews";
 import { PageShell } from "@/components/page-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleProductId } from "@/lib/payments/groble";
@@ -43,6 +45,7 @@ export default async function CheckoutPage({ params, searchParams }: {
   return (
     <PageShell>
       <CheckoutClient id={id} token={t} productId={productId} />
+      <ReviewQuotes reviews={await getShownReviews("report")} title="먼저 읽어 본 사람들" max={2} className="mt-8" />
     </PageShell>
   );
 }
