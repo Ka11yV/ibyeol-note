@@ -182,17 +182,14 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
 
           <ReviewQuotes reviews={reviews} title="먼저 읽어 본 사람들" />
 
-          <div className="flex flex-col gap-2">
-            <Link href={href} className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 rounded-full text-base" })}>
+          {/* 마지막 결정 자리: 버튼 하나 + 한 줄 (예시·보관 안내는 줄이고, 보관 안내는 결제 화면에) */}
+          <div className="flex flex-col gap-3">
+            <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
               이어서 읽기 · {PRICE_LABEL}
             </Link>
-            <Link href="/sample" target="_blank" className="py-1 text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              상세 리포트 예시 먼저 보기
-            </Link>
-            <p className="text-center text-sm leading-6 text-muted-foreground">
-              결제가 확인되면 바로 이어서 써요. 1~2분이면 완성되고, 분석이 실패하면 전액 환불돼요.
-              <br />
-              분석에 쓸 가린 대화는 결제할 때까지 이 기기에만 24시간 보관돼요.
+            <p className="text-center text-sm text-muted-foreground">
+              1~2분이면 완성돼요 · 실패하면 전액 환불 ·{" "}
+              <Link href="/sample" target="_blank" className="underline underline-offset-4 hover:text-foreground">예시 보기</Link>
             </p>
           </div>
         </>

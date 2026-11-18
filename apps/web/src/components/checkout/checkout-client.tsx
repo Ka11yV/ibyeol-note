@@ -81,6 +81,8 @@ export function CheckoutClient({ id, token, productId }: { id: string; token: st
         상세 리포트는 결제 즉시 만들어지는 디지털 콘텐츠라, 리포트를 받은 뒤에는 청약철회가 제한돼요.
         리포트를 받기 전이거나 분석이 실패하면 전액 환불돼요.
         <br />
+        분석에 쓸 가린 대화는 결제할 때까지 이 기기에만 24시간 보관돼요.
+        <br />
         결제하면 <Link href="/terms" target="_blank" className="underline underline-offset-4">이용약관</Link>과{" "}
         <Link href="/refund" target="_blank" className="underline underline-offset-4">환불 정책</Link>에 동의하는 것으로 봐요.
       </p>
