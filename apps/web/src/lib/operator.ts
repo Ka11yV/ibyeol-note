@@ -7,7 +7,7 @@ export const OPERATOR = {
   /** 판매자 이름. 개인이면 본인 이름, 사업자등록 후에는 상호 (필수) */
   name: "김규민" as string | null,
   /** 문의·환불·개인정보 요청을 받을 이메일 (필수) */
-  email: "kally.intech@gmail.com" as string | null,
+  email: "contact@ibyeolnote.com" as string | null,
   /** 주소 (사업자 등록·통신판매업 신고 후 필수. 그 전 개인 판매자는 중개자(그로블)가 결제창의 판매자 정보로 제공 → 비우면 표시하지 않음) */
   address: null as string | null,
   /** 전화번호 (선택) */
