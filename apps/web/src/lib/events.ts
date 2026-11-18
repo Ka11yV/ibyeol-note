@@ -26,6 +26,8 @@ export const EVENT_STEPS = [
   "submit_fail",      // 분석 요청 실패 (detail: limit·busy·error)
   "free_view",        // 무료 1장 화면이 열림 (결제 전)
   "read_depth",       // 무료 부분을 어디까지 읽었나 (detail: 25·50·75·100)
+  "note_page",        // 결제 전 노트를 넘겨 본 장 (detail: 1 = 1장, 2 = 2장 끊김, 3 = 잠긴 장 + 결제)
+  "continue_click",   // '이어서 읽기' 누름 (detail: p2·p3 = 몇 번째 장에서)
   "analysis_failed",  // 분석 실패 화면
   "checkout_view",    // 리포트 결제 페이지
   "tarot_view",       // 타로 첫 화면

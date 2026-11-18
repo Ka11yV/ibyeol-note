@@ -8,6 +8,10 @@ import { ReviewQuotes } from "@/components/reviews/review-quotes";
 import { PRICE_LABEL } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { PaywallSeen } from "./paywall-seen";
+import { NoteStepper } from "./note-stepper";
+
+/** 결제 전 노트를 한 장씩 넘겨 보여 줄지 (2026-11-18 도입, 숫자가 나쁘면 false로 되돌린다) */
+const STEPPED = true;
 
 /**
  * 노트의 앞 장들. 결제 전에는 1장을 통째로, 2장을 이야기가 바뀌는 문장에서 끊어 보여 주고 바로 아래에 '이어서 읽기'를 둔다.
@@ -73,10 +77,8 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
     LAST_CHAPTER[goal ?? "default"],
   ];
 
-  return (
-    <section id="paywall" className="flex scroll-mt-6 flex-col gap-10">
-      {locked && <PaywallSeen id={id} token={token} />}
-
+  const tocNav = (
+    <>
       {/* 목차: 어디까지 읽게 되는지 먼저 보여 준다 */}
       <nav aria-label="이 노트의 차례" className="flex flex-col gap-3 rounded-2xl bg-card p-5 ring-1 ring-border">
         <span className="text-xs text-muted-foreground">두 사람의 대화로 쓴 노트 · 차례</span>
@@ -98,6 +100,10 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
         </ol>
       </nav>
 
+    </>
+  );
+  const ch1 = (
+    <>
       {/* 1장: 통째로 */}
       <article id="ch-1" data-toc={`1장 · ${p.cycleName}`} className="flex flex-col gap-5">
         <ChapterHead n={1} title={p.cycleName} free={locked} />
@@ -119,6 +125,10 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
         <p className="text-[16px] leading-8">{p.cycle.meaning}</p>
       </article>
 
+    </>
+  );
+  const ch2 = (
+    <>
       {/* 2장: 해석은 통째로, 끝 문장에서 끊김 */}
       <article id="ch-2" data-toc={`2장 · ${chapterTwoTitle(p)}`} className="paper relative flex flex-col gap-5 rounded-[4px] py-7 pl-[calc(var(--margin-x)+14px)] pr-5 sm:pr-6">
         <span className="tape" aria-hidden />
@@ -149,8 +159,10 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
         )}
       </article>
 
-      {locked && (
-        <>
+    </>
+  );
+  const lockedPart = (
+    <>
           {/* 잠긴 장: 질문과 그 장에서 다시 읽을 대화의 날짜만 */}
           <ol id="ch-locked" data-toc={`3~${toc.length}장 · 이어서 읽기`} className="flex flex-col gap-4">
             {p.hooks.map((h, i) => {
@@ -182,8 +194,39 @@ export function NoteChapters({ id, token, preview: p, goal, locked, continuation
 
           <ReviewQuotes reviews={reviews} title="먼저 읽어 본 사람들" />
 
-        </>
-      )}
+    </>
+  );
+
+  // 결제 전: 한 장씩 넘겨 읽기 (1장 → 2장 끊김 → 잠긴 장 + 결제). 되돌리려면 STEPPED = false
+  if (locked && STEPPED) {
+    return (
+      <section id="paywall" className="flex scroll-mt-6 flex-col gap-10">
+        <PaywallSeen id={id} token={token} />
+        <NoteStepper
+          nextLabels={[`다음 · 2장 ${chapterTwoTitle(p)}`, `남은 ${toc.length - 2}개 장 미리 보기`]}
+          pages={[
+            <>{tocNav}{ch1}</>,
+            ch2,
+            <>
+              <p className="font-serif text-[22px] leading-snug">2장의 나머지와 3~{toc.length}장에서 이어져요</p>
+              {lockedPart}
+              <Link href={href} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>
+                이어서 읽기 · {PRICE_LABEL}
+              </Link>
+            </>,
+          ]}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <section id="paywall" className="flex scroll-mt-6 flex-col gap-10">
+      {locked && <PaywallSeen id={id} token={token} />}
+      {tocNav}
+      {ch1}
+      {ch2}
+      {locked && lockedPart}
     </section>
   );
 }

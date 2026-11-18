@@ -134,6 +134,7 @@ function sessionsBy(evs: Ev[]) {
     s.steps.add(e.step === "read_depth" ? `read_${e.detail}` : e.step);
     if (e.step === "method_next") s.steps.add(`method_${e.detail}`);
     if (e.step === "tour_step") s.steps.add(`tour_${e.detail}`);
+    if (e.step === "note_page") s.steps.add(`note_${e.detail}`);
     if (e.step === "submit" && e.detail) s.steps.add(`submit_${e.detail}`);
     if (e.source && s.source === "꼬리표 없음") s.source = e.source;
     s.first = Math.min(s.first, t);
@@ -154,7 +155,9 @@ export const JOURNEY: { key: string; label: string; any?: string[] }[] = [
   { key: "me_selected", label: "'나' 고름" },
   { key: "submit", label: "분석 요청" },
   { key: "free_view", label: "무료 1장 봄" },
-  { key: "read_75", label: "무료 1장 75% 읽음" },
+  { key: "note_2", label: "넘겨서 2장까지 봄" },
+  { key: "note_3", label: "잠긴 장 목록까지 봄" },
+  { key: "continue_click", label: "'이어서 읽기' 누름" },
   { key: "checkout_view", label: "결제 페이지" },
 ];
 /** 방법별: 파일 올리기 / 메일로 보내기 */
