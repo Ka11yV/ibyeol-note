@@ -5,6 +5,7 @@
  * '무엇을 받게 되는지'와 '대화를 어떻게 다루는지'를 먼저 알고 나서 파일을 올리게 해, 첫 단계의 거부감을 줄인다.
  * 모든 대화·수치는 지어낸 예시다.
  */
+import { scrollToTopOf } from "@/lib/scroll";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, FileText, ShieldCheck } from "lucide-react";
@@ -159,7 +160,7 @@ export function SampleTour({ onDone, start = 0 }: { onDone: () => void; start?: 
 
   const go = (n: number) => {
     setI(Math.max(0, Math.min(SLIDES.length - 1, n)));
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToTopOf();   // 미리 보기가 화면 맨 위에서 시작하므로 페이지 맨 위로
   };
   const finish = (how: "done" | "skip") => { track(how === "done" ? "tour_done" : "tour_skip", String(i + 1)); onDone(); };
 

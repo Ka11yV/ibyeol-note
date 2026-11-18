@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollToTopOf } from "@/lib/scroll";
 import { track } from "@/lib/track";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -113,6 +114,11 @@ export default function EmailPage() {
       setPhase("failed");
     }
   }
+
+  // 실패·만료 안내나 '가져오는 중'으로 바뀌면 맨 위로 (아래 가이드를 보던 자리에 머물지 않게)
+  useEffect(() => {
+    if (phase === "failed" || phase === "expired" || phase === "taking" || phase === "unavailable" || phase === "limited") scrollToTopOf();
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== "waiting") return;

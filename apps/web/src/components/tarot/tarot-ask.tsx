@@ -1,8 +1,9 @@
 "use client";
 
+import { scrollToTopOf } from "@/lib/scroll";
 import { track } from "@/lib/track";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { detectSelfHarm, maskText } from "@reconnect/analyzer";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,10 @@ export function TarotAsk() {
   const [kind, setKind] = useState<TarotKind | null>(null);
   const [question, setQuestion] = useState("");
   const [situation, setSituation] = useState<TarotSituation | null>(null);
-  const [stage, setStage] = useState<"ask" | "pick">("ask");
+  const [stage, setStageRaw] = useState<"ask" | "pick">("ask");
+  const root = useRef<HTMLDivElement>(null);
+  // 단계가 바뀌면 그 단계의 첫머리로 (아래 버튼을 누른 자리에 머물면 카드가 화면 위로 밀려 안 보인다)
+  const setStage = (s: "ask" | "pick") => { setStageRaw(s); scrollToTopOf(root.current); };
   const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +88,7 @@ export function TarotAsk() {
 
   if (stage === "ask") {
     return (
-      <div className="flex flex-col gap-8">
+      <div ref={root} className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
           <h2 className="font-serif text-[22px]">무엇이 궁금한가요</h2>
           <Chips options={TAROT_KINDS} labels={KIND_LABEL} value={kind} onChange={setKind} label="질문" />
@@ -127,7 +131,7 @@ export function TarotAsk() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div ref={root} className="flex flex-col items-center gap-6">
       <div className="flex flex-col items-center gap-1 text-center">
         <p className="font-hand text-[26px] leading-none text-primary">마음속으로 질문을 떠올리며</p>
         <h2 className="font-serif text-[22px]">카드 세 장을 골라 주세요</h2>

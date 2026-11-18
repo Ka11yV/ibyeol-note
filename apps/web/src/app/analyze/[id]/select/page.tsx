@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollToTopOf } from "@/lib/scroll";
 import Link from "next/link";
 import { use, useEffect, useRef } from "react";
 import { AlertTriangle, Check, Loader2, Lock } from "lucide-react";
@@ -18,7 +19,7 @@ export default function SelectPage({ params }: { params: Promise<{ id: string }>
   const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (s.status === "selected") statsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (s.status === "selected") scrollToTopOf(statsRef.current);
   }, [s.status]);
 
   // 원문을 어디에도 저장하지 않으므로, 새로고침하거나 다른 ID로 오면 다시 올려야 한다
