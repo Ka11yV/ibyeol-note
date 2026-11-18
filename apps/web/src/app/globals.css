@@ -218,3 +218,14 @@
 [data-toc], #ch-locked, #report { scroll-margin-top: 72px; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 문장 중간의 손그림 밑줄: 줄이 바뀌어도 줄마다 그 글자 아래에 그린다 (box-decoration-break: clone) */
+.pen-mark {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'><path d='M2 5 C 22 2.5, 38 6.5, 60 4.2 S 98 3, 118 5.5' fill='none' stroke='%23a3434d' stroke-width='2.2' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-size: 100% 0.42em;
+  background-position: 0 100%;
+  padding-bottom: 0.28em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

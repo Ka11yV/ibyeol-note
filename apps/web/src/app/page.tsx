@@ -9,7 +9,7 @@ import { AppShell, Band, SectionHead } from "@/components/app/app-shell";
 import { BannerCarousel } from "@/components/home/banner-carousel";
 import { PRIVACY_POINTS } from "@/components/analyze/privacy-points";
 import { AttachmentMap } from "@/components/result/attachment-map";
-import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
+import { PenCircle, PenMark, PenNote, PenUnderline } from "@/components/notes/pen";
 import { TarotCard } from "@/components/tarot/tarot-card";
 import { GUIDE_POSTS, postBySlug } from "@/lib/guide";
 import { cn } from "@/lib/utils";
@@ -121,7 +121,7 @@ function BannerGuide() {
       <div className="paper ml-auto w-[240px] rotate-[1.5deg] rounded-[3px] py-4 pl-[calc(var(--margin-x)+12px)] pr-4" aria-hidden>
         <p className="font-hand text-[19px] leading-8 text-foreground/80">괜찮아 보이는 것과</p>
         <p className="font-hand text-[19px] leading-8 text-foreground/80">
-          <span className="relative">괜찮은 것<PenUnderline /></span>은 달라요
+          <PenMark>괜찮은 것</PenMark>은 달라요
         </p>
       </div>
       <div className="flex flex-col gap-2">

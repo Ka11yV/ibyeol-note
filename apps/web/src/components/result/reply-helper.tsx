@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Loader2 } from "lucide-react";
 import { detectSelfHarm, maskText } from "@reconnect/analyzer";
-import { PenUnderline } from "@/components/notes/pen";
+import { PenMark } from "@/components/notes/pen";
 import { Button } from "@/components/ui/button";
 import type { ReplyHelpOutputT } from "@/lib/analysis/schema";
 import { cn } from "@/lib/utils";
@@ -175,7 +175,7 @@ function ReplyResultView({ result, copied, onCopy }: { result: Result; copied: n
       <div className="paper relative flex flex-col gap-2 rounded-[4px] py-6 pl-[calc(var(--margin-x)+16px)] pr-5">
         <span className="tape" aria-hidden />
         <p className="font-hand text-[26px] leading-9 text-primary">
-          <span className="relative">{STANCE[result.stance]}<PenUnderline /></span>
+          <PenMark>{STANCE[result.stance]}</PenMark>
         </p>
         <p className="text-[15px] leading-7 text-secondary-foreground">{result.stanceReason}</p>
         <p className="text-[15px] leading-7 text-secondary-foreground">{result.timing}</p>

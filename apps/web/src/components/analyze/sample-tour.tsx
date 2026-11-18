@@ -9,7 +9,7 @@ import { scrollToTopOf } from "@/lib/scroll";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, FileText, ShieldCheck } from "lucide-react";
-import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
+import { PenCircle, PenMark, PenNote, PenUnderline } from "@/components/notes/pen";
 import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +127,7 @@ const SLIDES: { chapter: string; title: string; visual: React.ReactNode; explain
     title: "다음 걸음",
     visual: (
       <Paper>
-        <p className="font-serif text-[16px] leading-7">다시 연락한다면 사과보다 <span className="relative">그때 삼킨 마음을 먼저<PenUnderline /></span> 말하는 게 좋아요. 상대는 무엇이 문제였는지 끝내 몰랐을 가능성이 커요.</p>
+        <p className="font-serif text-[16px] leading-7">다시 연락한다면 사과보다 <PenMark>그때 삼킨 마음을 먼저</PenMark> 말하는 게 좋아요. 상대는 무엇이 문제였는지 끝내 몰랐을 가능성이 커요.</p>
         <div className="flex flex-col items-end gap-1">
           <span className="text-xs text-muted-foreground">첫 메시지 초안</span>
           <p className="rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[15px] leading-6">

@@ -15,6 +15,11 @@ export function PenUnderline({ className }: { className?: string }) {
   );
 }
 
+/** 문장 중간에 긋는 손그림 밑줄. 두 줄로 넘어가도 줄마다 정확히 그려진다 (PenUnderline 은 말풍선처럼 한 덩어리 아래에만) */
+export function PenMark({ children }: { children: React.ReactNode }) {
+  return <span className="pen-mark">{children}</span>;
+}
+
 /** 메모를 대상 쪽으로 잇는 짧은 곡선 화살표. 기본은 왼쪽을 가리키고, flip이면 오른쪽 */
 export function PenArrow({ flip, up, className }: { flip?: boolean; up?: boolean; className?: string }) {
   return (
