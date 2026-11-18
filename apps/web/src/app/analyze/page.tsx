@@ -33,8 +33,9 @@ export default function AnalyzePage() {
     // ?step=2 처럼 특정 장부터 열 수 있다 (안내 링크용). 주소로 들어오면 이미 봤어도 보여 준다
     const step = Number(q.get("step"));
     if (step >= 1 && step <= 3) { setTourStart(step - 1); setTour(true); return; }
-    setTour(!(seen || consented || q.get("resume") || q.get("tour") === "0"));
-  }, [consented]);
+    // 이 탭에서 미리 보기를 실제로 본 적이 있을 때만 건너뛴다 (동의만 해 둔 탭에서도 처음이면 보여 준다)
+    setTour(!(seen || q.get("resume") || q.get("tour") === "0"));
+  }, []);
   const endTour = () => {
     try { sessionStorage.setItem("ib:tour", "1"); } catch { /* 무시 */ }
     setTour(false);
