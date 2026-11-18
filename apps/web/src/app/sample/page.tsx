@@ -20,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 /** 데스크톱에서 노트 여백(180 + 간격 40)만큼 들여 본문 칸에 맞춘다 (결과 화면과 같음) */
-const COL = "md:pl-[220px]";
+/** 본문 열 (컴퓨터에서는 왼쪽 목차 200px + 간격 48px 옆) — 바깥 요소를 본문과 줄 맞춤 */
+const COL = "md:ml-[248px]";
 
 /**
  * 예시 리포트. 지어낸 대화(scripts/sample-chat)를 실제 분석 파이프라인에 돌린 결과를 그대로 보여 준다 (pnpm build:sample).
@@ -32,9 +33,11 @@ export default function SamplePage() {
 
   return (
     <PageShell wide>
-      <article className="flex flex-col gap-12 pt-2 [counter-reset:note]">
-        <div className={COL}><PageToc /></div>
-        <div className={`flex flex-col gap-12 ${COL}`}>
+      <div className="md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+      <aside className="hidden md:block"><div className="sticky top-24"><PageToc variant="side" /></div></aside>
+      <article className="flex min-w-0 flex-col gap-12 pt-2 [counter-reset:note]">
+        <div className="md:hidden"><PageToc /></div>
+        <div className={`flex flex-col gap-12 `}>
           <section className="flex flex-col gap-3 rounded-2xl bg-muted/70 p-5 sm:p-6">
             <span className="font-serif text-sm text-primary">예시 리포트</span>
             <h1 className="font-serif text-[26px] leading-snug">지어낸 두 사람의 대화로 만든 상세 리포트예요</h1>
@@ -56,7 +59,7 @@ export default function SamplePage() {
           <StatsView stats={stats} />
         </NoteSection>
 
-        <div className={`flex flex-col gap-6 ${COL}`}>
+        <div className={`flex flex-col gap-6 `}>
           <Disclaimer position="bottom" />
           <div className="flex flex-col items-start gap-3 rounded-2xl bg-muted/70 p-6">
             <p className="font-serif text-2xl leading-snug">내 대화로도 이렇게 적어 볼까요</p>
@@ -67,6 +70,7 @@ export default function SamplePage() {
           </div>
         </div>
       </article>
+      </div>
     </PageShell>
   );
 }

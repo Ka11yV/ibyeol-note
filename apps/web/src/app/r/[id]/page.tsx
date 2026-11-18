@@ -37,7 +37,8 @@ export const metadata: Metadata = {
 };
 
 /** 데스크톱에서 노트 여백(180 + 간격 40)만큼 들여 본문 칸에 맞춘다 */
-const COL = "md:pl-[220px]";
+/** 본문 열 (컴퓨터에서는 왼쪽 목차 200px + 간격 48px 옆) — 바깥 요소를 본문과 줄 맞춤 */
+const COL = "md:ml-[248px]";
 
 export default async function ResultPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; again?: string }>;
@@ -85,11 +86,13 @@ export default async function ResultPage({ params, searchParams }: {
       )}
 
       {view.status === "ready" && view.summary && (
-        <article className="flex flex-col gap-12 pt-2 [counter-reset:note]">
-          <div className={COL}><PageToc /></div>
+        <div className="md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+        <aside className="hidden md:block"><div className="sticky top-24"><PageToc variant="side" /></div></aside>
+        <article className="flex min-w-0 flex-col gap-12 pt-2 [counter-reset:note]">
+          <div className="md:hidden"><PageToc /></div>
           {/* 결제 직후: 상세 분석 진행을 맨 위에 */}
           {view.reportState === "running" && (
-            <div className={COL}>
+            <div>
               <section className="rounded-2xl bg-muted/70 px-5 py-6">
                 <h2 className="sr-only">상세 분석 중</h2>
                 <ReadingMessages phase="report" />
@@ -98,13 +101,13 @@ export default async function ResultPage({ params, searchParams }: {
             </div>
           )}
           {(view.reportState === "waiting" || view.reportState === "failed") && (
-            <div className={COL}>
+            <div>
               <ReportStarter id={view.id} token={t} state={view.reportState} />
             </div>
           )}
           {view.reportState === "ready" && <PendingPayloadCleanup id={view.id} />}
 
-          <div id="free-part" className={`flex flex-col gap-12 ${COL}`}>
+          <div id="free-part" className={`flex flex-col gap-12 `}>
             {view.reportState === "locked" && <ReadDepth />}
             <Disclaimer position="top" />
             <SummaryView summary={view.summary} dimensions={view.dimensions} />
@@ -122,9 +125,9 @@ export default async function ResultPage({ params, searchParams }: {
 
           {view.report && <ReportView report={view.report} />}
           {view.report && replyAllowance && (
-            <div className={COL}><ReplyHelper id={view.id} token={t} initial={replyAllowance} /></div>
+            <div><ReplyHelper id={view.id} token={t} initial={replyAllowance} /></div>
           )}
-          {view.report && view.isPaid && <div className={COL}><ReviewPrompt kind="report" id={view.id} token={t} couponUntil={couponOffer()?.untilLabel ?? null} /></div>}
+          {view.report && view.isPaid && <div><ReviewPrompt kind="report" id={view.id} token={t} couponUntil={couponOffer()?.untilLabel ?? null} /></div>}
           {/* 휴대폰: 결제 안내를 지나 내려가면 아래에 버튼 고정. 위기 신호가 있는 대화에서는 결제를 재촉하지 않는다 */}
           {view.reportState === "locked" && !view.safetyFlag && (
             <StickyCta href={`/checkout/${view.id}?t=${encodeURIComponent(t)}`} label={`${PRICE_LABEL} · 이어서 읽기`} />
@@ -136,8 +139,9 @@ export default async function ResultPage({ params, searchParams }: {
             </NoteSection>
           )}
 
-          <div className={COL}><Disclaimer position="bottom" /></div>
+          <div><Disclaimer position="bottom" /></div>
         </article>
+        </div>
       )}
 
       {view.status !== "analyzing" && view.status !== "pending" && (

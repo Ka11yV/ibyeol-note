@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * 리포트 어디서든 여는 목차: 화면 위쪽에 고정된 버튼. 페이지 안의 [data-toc] 칸을 모아 바로 가는 링크로 보여 주고,
  * 지금 읽는 칸을 표시한다. 칸이 3개 미만이면(분석 중 화면 등) 보이지 않는다.
  */
-export function PageToc() {
+export function PageToc({ variant = "top" }: { variant?: "top" | "side" }) {
   const [items, setItems] = useState<{ id: string; label: string }[]>([]);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
@@ -34,6 +34,26 @@ export function PageToc() {
 
   if (items.length < 3) return null;
   const now = items.find((x) => x.id === current);
+
+  // 컴퓨터: 왼쪽에 늘 펼쳐 둔 목록 (스크롤해도 따라온다)
+  if (variant === "side") {
+    return (
+      <nav aria-label="리포트 목차" className="flex max-h-[calc(100dvh-120px)] flex-col gap-2 overflow-y-auto pr-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><List className="size-3.5" strokeWidth={1.75} aria-hidden />목차</span>
+        <ol className="flex flex-col border-l border-border">
+          {items.map((x) => (
+            <li key={x.id}>
+              <a href={`#${x.id}`} aria-current={x.id === current ? "location" : undefined}
+                className={cn("-ml-px block border-l-2 py-1.5 pl-3 text-[13px] leading-5 transition-colors hover:text-foreground",
+                  x.id === current ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground")}>
+                {x.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  }
 
   return (
     <div className="sticky top-[60px] z-30 -mx-1 md:top-[72px]">
