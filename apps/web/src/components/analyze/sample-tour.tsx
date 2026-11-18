@@ -8,25 +8,31 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, FileText, ShieldCheck } from "lucide-react";
-import { AttachmentMap } from "@/components/result/attachment-map";
 import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
 import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
+/*
+ * 예시 커플 (메인 화면 예시와 겹치지 않게 다른 사람들): 상대는 약속을 자주 미루고,
+ * 나는 서운함을 '응', '괜찮아'로 삼키다가 세 번째에 한꺼번에 터진다.
+ */
 type Who = "나" | "상대";
-const CHAT: { who: Who; text: string; note?: string }[] = [
-  { who: "상대", text: "오늘도 하루 종일 연락 없었네", note: "확인을 구하는 말" },
-  { who: "상대", text: "나만 기다리는 것 같아" },
-  { who: "나", text: "일이 많았어 미안" },
-  { who: "나", text: "나중에 얘기하자", note: "대화를 미룸" },
-];
-const LOOP = ["연락이 뜸해짐", "상대가 마음을 확인하려 함", "내가 대화를 미룸", "서운함이 쌓임"];
 
 function Bubble({ who, text, marked }: { who: Who; text: string; marked?: boolean }) {
   return (
     <p className={cn("relative w-fit rounded-lg px-3 py-2 text-[15px] leading-6", who === "나" ? "bg-bubble-me" : "bg-bubble-partner")}>
       {text}{marked && <PenUnderline />}
     </p>
+  );
+}
+
+function Line({ who, text, note }: { who: Who; text: string; note?: string }) {
+  const mine = who === "나";
+  return (
+    <div className={cn("flex max-w-full items-center gap-2", mine ? "flex-row-reverse self-end" : "self-start")}>
+      <Bubble who={who} text={text} marked={!!note} />
+      {note && <PenNote flip={mine}>{note}</PenNote>}
+    </div>
   );
 }
 
@@ -40,39 +46,52 @@ function Paper({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** 같은 장면이 언제 되풀이됐는지 (날짜 · 상대의 말 → 나의 답) */
+const REPEATS = [
+  { date: "1월 13일", them: "이번 주말 일이 생겼어", me: "응", tone: "삼킴" },
+  { date: "3월 2일", them: "미안 또 미뤄야 할 듯", me: "괜찮아", tone: "삼킴" },
+  { date: "4월 27일", them: "다음 주에 보자", me: "그래 넌 늘 바쁘잖아", tone: "터짐" },
+];
+
+/** 겉으로 한 말과 그 아래 있던 마음 */
+const BENEATH = [
+  { who: "나" as Who, said: "응", felt: "또 미뤄졌네. 서운하다고 하면 귀찮아할까 봐 말 못 하겠어" },
+  { who: "상대" as Who, said: "화났어?", felt: "뭘 잘못했는지 모르겠어. 물어보는 것 말고는 방법을 모르겠어" },
+  { who: "나" as Who, said: "아니 괜찮아", felt: "알아서 알아 주길 바라. 내가 말해야만 아는 거면 의미 없어" },
+];
+
 const SLIDES: { chapter: string; title: string; visual: React.ReactNode; explain: React.ReactNode }[] = [
   {
     chapter: "1장 · 무료",
-    title: "두 사람이 되풀이한 고리",
+    title: "같은 장면이 되풀이된 날들",
     visual: (
       <Paper>
         <div className="flex flex-col gap-1.5">
-          {CHAT.map((m, i) => {
-            const mine = m.who === "나";
-            return (
-              <div key={i} className={cn("flex max-w-full items-center gap-2", mine ? "flex-row-reverse self-end" : "self-start", i === 2 && "mt-2")}>
-                <Bubble who={m.who} text={m.text} marked={!!m.note} />
-                {m.note && <PenNote flip={mine}>{m.note}</PenNote>}
-              </div>
-            );
-          })}
+          <Line who="상대" text="미안 이번 주말도 일이 생겼어" />
+          <Line who="나" text="응" note="서운함을 단답으로" />
+          <Line who="상대" text="화났어?" />
+          <Line who="나" text="아니 괜찮아" note="괜찮지 않은 '괜찮아'" />
         </div>
-        <ol className="flex flex-col gap-1.5 pt-1">
-          {LOOP.map((s, i) => (
-            <li key={s} className="flex items-center gap-2 text-[14px]">
-              <span className="w-4 text-right font-serif tabular-nums text-muted-foreground">{i + 1}</span>{s}
+        <ol className="flex flex-col gap-2 border-t border-dashed border-foreground/15 pt-3">
+          {REPEATS.map((r) => (
+            <li key={r.date} className="grid grid-cols-[60px_1fr] items-baseline gap-2 text-[14px]">
+              <span className="font-serif tabular-nums text-muted-foreground">{r.date}</span>
+              <span>
+                약속 미뤄짐 → <b className={cn("font-semibold", r.tone === "터짐" && "text-primary")}>“{r.me}”</b>
+                <span className="ml-1 font-hand text-[18px] leading-none text-primary">{r.tone}</span>
+              </span>
             </li>
           ))}
         </ol>
         <p className="font-hand text-[24px] leading-7 text-primary">
-          3월부터 같은 장면이 <span className="relative mx-1.5 inline-block">11번<PenCircle /></span> 반복됐어요
+          두 번 삼킨 서운함이 <span className="relative mx-1.5 inline-block">세 번째<PenCircle /></span>에 한꺼번에 터졌어요
         </p>
       </Paper>
     ),
     explain: (
       <>
-        <p>싸움의 주제는 매번 달라도, 누가 먼저 다가가고 누가 물러서는지의 <b className="font-semibold">순서</b>는 대화에 그대로 반복돼 있어요.</p>
-        <p>대화 전체에서 그 고리를 찾아 실제 말풍선에 밑줄을 긋고 메모를 달아요. <b className="font-semibold">1장은 무료로 끝까지</b> 읽을 수 있어요.</p>
+        <p>헤어질 때의 싸움만 보면 갑자기 터진 것 같지만, 대화 전체를 보면 <b className="font-semibold">같은 장면이 몇 번이고 반복</b>된 경우가 많아요.</p>
+        <p>언제, 어떤 말 다음에, 누가 어떻게 반응했는지 날짜와 실제 말풍선으로 짚어 드려요. <b className="font-semibold">1장은 무료로 끝까지</b> 읽을 수 있어요.</p>
       </>
     ),
   },
@@ -81,16 +100,24 @@ const SLIDES: { chapter: string; title: string; visual: React.ReactNode; explain
     title: "그 말 아래 있던 마음",
     visual: (
       <Paper>
-        <div className="mx-auto w-full max-w-[280px]">
-          <AttachmentMap compact me={{ anxiety: 0.36, avoidance: 0.71 }} partner={{ anxiety: 0.79, avoidance: 0.3 }} />
+        <ul className="flex flex-col gap-4">
+          {BENEATH.map((b, i) => (
+            <li key={i} className="flex flex-col gap-1.5">
+              <div className={cn("flex", b.who === "나" ? "justify-end" : "justify-start")}><Bubble who={b.who} text={b.said} /></div>
+              <PenNote block flip={b.who === "나"}>{b.felt}</PenNote>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2 pt-1 text-[13px]">
+          <span className="rounded-full bg-bubble-me px-3 py-1">나 · 불안 신호: 서운함을 숨기고 알아채 주길 기다림</span>
+          <span className="rounded-full bg-bubble-partner px-3 py-1">상대 · 회피 신호: 감정 대화를 피하고 확인만 반복</span>
         </div>
-        <PenNote block>상대는 연락이 끊기면 버려질까 불안해지고, 나는 가까워질수록 숨이 막혀 한 발 물러섰어요.</PenNote>
       </Paper>
     ),
     explain: (
       <>
-        <p>연애 심리학의 <b className="font-semibold">애착 이론</b>으로 두 사람을 봐요. 버림받을까 걱정하는 마음(불안)과 가까워지면 불편한 마음(회피), 두 축 위에서 각자 어디쯤 서 있는지 짚어요.</p>
-        <p>누가 나빴는지가 아니라, 서로 다른 방식으로 사랑을 확인하려다 엇갈린 지점을 보여 줘요. 진단이 아니라 대화에서 보이는 경향이에요.</p>
+        <p>겉으로 한 말과 그 아래 있던 마음은 자주 달라요. 연애 심리학의 <b className="font-semibold">애착 이론</b>으로, 두 사람이 사랑을 확인하려던 방식이 어떻게 엇갈렸는지 읽어요.</p>
+        <p>누가 나빴는지가 아니라 서로의 마음이 왜 닿지 않았는지를 보여 줘요. 진단이 아니라 대화에서 보이는 경향이에요.</p>
       </>
     ),
   },
@@ -99,18 +126,19 @@ const SLIDES: { chapter: string; title: string; visual: React.ReactNode; explain
     title: "다음 걸음",
     visual: (
       <Paper>
-        <p className="font-serif text-[16px] leading-7">지금은 연락보다 <span className="relative">2주쯤 거리를 두는 쪽<PenUnderline /></span>이 나아요. 상대가 불안할 때 몰아서 대화하면 같은 고리가 다시 시작되기 쉬워요.</p>
+        <p className="font-serif text-[16px] leading-7">다시 연락한다면 사과보다 <span className="relative">그때 삼킨 마음을 먼저<PenUnderline /></span> 말하는 게 좋아요. 상대는 무엇이 문제였는지 끝내 몰랐을 가능성이 커요.</p>
         <div className="flex flex-col items-end gap-1">
           <span className="text-xs text-muted-foreground">첫 메시지 초안</span>
           <p className="rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[15px] leading-6">
-            잘 지내? 지난번엔 내가 얘기를 자꾸 미뤘던 것 같아. 그때 하고 싶었던 말, 이제라도 듣고 싶어.
+            그때 계속 괜찮다고 했는데, 사실 많이 서운했어. 말 안 하고 혼자 쌓아 둔 건 나도 잘못이었던 것 같아.
           </p>
         </div>
+        <PenNote block>답이 없어도 이어서 보내지 않기. 재촉은 상대를 더 물러서게 해요.</PenNote>
       </Paper>
     ),
     explain: (
       <>
-        <p>지금 연락해도 괜찮은지, 괜찮다면 언제 어떤 말로 시작할지 상대의 성향에 맞춰 적어요. 다시 만나지 않기로 했다면, 다음 연애에서 같은 고리를 알아보는 법을 적어요.</p>
+        <p>지금 연락해도 괜찮은지, 괜찮다면 어떤 말로 시작할지 두 사람의 패턴에 맞춰 적어요. 다시 만나지 않기로 했다면, 다음 연애에서 같은 고리가 시작될 때 알아차리는 법을 적어요.</p>
         <p className="flex gap-2 rounded-xl bg-muted/70 p-3 text-[14px] leading-6">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
           <span>대화는 <b className="font-semibold">이 기기 안에서</b> 읽고, 이름·연락처는 먼저 가려요. 원문은 서버에 저장하지 않고, 결과도 언제든 지울 수 있어요.</span>
@@ -120,8 +148,8 @@ const SLIDES: { chapter: string; title: string; visual: React.ReactNode; explain
   },
 ];
 
-export function SampleTour({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
+export function SampleTour({ onDone, start = 0 }: { onDone: () => void; start?: number }) {
+  const [i, setI] = useState(() => Math.max(0, Math.min(SLIDES.length - 1, start)));
   const touch = useRef<number | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const last = i === SLIDES.length - 1;

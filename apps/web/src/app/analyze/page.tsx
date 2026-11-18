@@ -25,10 +25,14 @@ export default function AnalyzePage() {
   const { consented, resume } = useLocalAnalysis();
   // 처음 온 사람에게는 파일을 받기 전에 예시 리포트부터 (이 탭에서 이미 봤거나, 결제 후 다시 올리는 경우는 건너뜀)
   const [tour, setTour] = useState<boolean | null>(null);
+  const [tourStart, setTourStart] = useState(0);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     let seen = false;
     try { seen = sessionStorage.getItem("ib:tour") === "1"; } catch { /* 저장소 차단 */ }
+    // ?step=2 처럼 특정 장부터 열 수 있다 (안내 링크용). 주소로 들어오면 이미 봤어도 보여 준다
+    const step = Number(q.get("step"));
+    if (step >= 1 && step <= 3) { setTourStart(step - 1); setTour(true); return; }
     setTour(!(seen || consented || q.get("resume") || q.get("tour") === "0"));
   }, [consented]);
   const endTour = () => {
@@ -54,7 +58,7 @@ export default function AnalyzePage() {
   ];
 
   if (tour === null) return <PageShell step="1 / 3"><div className="min-h-[60vh]" /></PageShell>;
-  if (tour) return <PageShell step="미리 보기"><SampleTour onDone={endTour} /></PageShell>;
+  if (tour) return <PageShell step="미리 보기"><SampleTour onDone={endTour} start={tourStart} /></PageShell>;
 
   return (
     <PageShell step="1 / 3">
