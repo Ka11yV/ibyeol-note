@@ -6,11 +6,11 @@
 import type { ShownReview } from "@/lib/server/reviews";
 import { cn } from "@/lib/utils";
 
-const disclose = (r: ShownReview, product: string) =>
-  [r.tester && `체험단 후기 · ${product}를 무료로 받고 썼어요`, r.coupon && "후기를 쓰고 쿠폰을 받았어요"].filter(Boolean).join(" · ");
+// 대가 표시는 짧게 하나만: 무료로 받았으면 "체험단 후기", 후기 쿠폰만 받았으면 "쿠폰 지급 후기"
+const disclose = (r: ShownReview) => (r.tester ? "체험단 후기" : r.coupon ? "쿠폰 지급 후기" : "");
 
-export function ReviewQuotes({ reviews, title, product = "리포트", max = 3, className }: {
-  reviews: ShownReview[]; title: string; product?: string; max?: number; className?: string;
+export function ReviewQuotes({ reviews, title, max = 3, className }: {
+  reviews: ShownReview[]; title: string; max?: number; className?: string;
 }) {
   const list = reviews.slice(0, max);
   if (!list.length) return null;
@@ -19,7 +19,7 @@ export function ReviewQuotes({ reviews, title, product = "리포트", max = 3, c
       <h2 className="font-hand text-[24px] leading-none text-primary">{title}</h2>
       <ul className="flex flex-col gap-3">
         {list.map((r, i) => {
-          const note = disclose(r, product);
+          const note = disclose(r);
           return (
             <li key={i} className="flex flex-col gap-2 rounded-xl bg-card p-4 ring-1 ring-border">
               <span className="text-[13px] tracking-wide text-primary" aria-label={`별점 ${r.rating}점`}>
