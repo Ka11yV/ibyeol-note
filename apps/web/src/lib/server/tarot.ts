@@ -20,6 +20,15 @@ import { isUuid, newAccessToken, verifyToken } from "./token";
  * 직접 쓴 질문은 깊은 풀이를 만든 즉시 지운다.
  */
 export const TAROT_PER_IP_PER_DAY = 10;
+/**
+ * 타로는 무료 미끼: 다섯 장·깊은 풀이·이어서 묻기를 결제 없이 연다 (매출은 대화 분석 리포트에서).
+ * 비용을 줄이려고 무료 풀이는 작은 모델로 만든다. TAROT_FREE=false 로 되돌리면 예전처럼 결제 뒤에 연다.
+ */
+export const TAROT_FREE = process.env.TAROT_FREE !== "false";
+const unlocked = (r: { is_paid: boolean }) => r.is_paid || TAROT_FREE;
+const tarotModel = (paid: boolean) => paid
+  ? process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL
+  : process.env.OPENAI_SUMMARY_MODEL || SUMMARY_MODEL_DEFAULT;
 const GENERATING_STUCK_MS = 5 * 60_000;
 
 /** 78장에서 겹치지 않게 5장(앞 3장 무료, 뒤 2장은 결제 후 공개), 각 장은 1/3 확률로 역방향 */
@@ -71,8 +80,8 @@ async function load(id: string, token: string | null): Promise<Row | null> {
 const toView = (r: Row): TarotView => {
   const all = DrawnCardsSchema.parse(r.cards);
   return {
-  id: r.id, kind: r.kind, situation: r.situation, cards: r.is_paid ? all : all.slice(0, 3), extraCount: all.length - 3,
-  isPaid: r.is_paid, status: r.status, deep: r.is_paid ? r.ai_reading : null, safetyFlag: r.safety_flag,
+  id: r.id, kind: r.kind, situation: r.situation, cards: unlocked(r) ? all : all.slice(0, 3), extraCount: unlocked(r) ? 0 : all.length - 3,
+  isPaid: r.is_paid, status: r.status, deep: unlocked(r) ? r.ai_reading : null, safetyFlag: r.safety_flag,
   hasQuestion: !!r.question, createdAt: r.created_at,
   context: ctxOf(r),
   verdict: r.safety_flag ? null : (({ score: _s, ...v }) => v)(computeVerdict(all, r.kind, r.situation)),
@@ -163,21 +172,23 @@ export type DeepResult = { ok: true; view: TarotView } | { ok: false; error: "no
 export async function makeDeepReading(id: string, token: string | null): Promise<DeepResult> {
   const r = await load(id, token);
   if (!r) return { ok: false, error: "not_found" };
-  if (!r.is_paid) return { ok: false, error: "not_paid" };
+  if (!unlocked(r)) return { ok: false, error: "not_paid" };
   if (r.status === "ready" && r.ai_reading) return { ok: true, view: toView(r) };
 
   const stale = new Date(Date.now() - GENERATING_STUCK_MS).toISOString();
-  const { data: claimed, error } = await db().from("tarot_readings")
+  let claim = db().from("tarot_readings")
     .update({ status: "generating", generating_since: new Date().toISOString() })
-    .eq("id", id).eq("is_paid", true)
+    .eq("id", id);
+  if (!TAROT_FREE) claim = claim.eq("is_paid", true);
+  const { data: claimed, error } = await claim
     .or(`status.in.(drawn,failed),and(status.eq.generating,generating_since.lt."${stale}")`)
     .select("id");
   if (error) throw new Error(`tarot claim failed: ${error.code}`);
   if (!claimed?.length) return { ok: false, error: "busy" };
 
   try {
-    // 깊은 풀이는 상세 리포트와 같은 큰 모델 (작은 모델은 풀이가 얕았다)
-    const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL;
+    // 결제한 풀이는 상세 리포트와 같은 큰 모델, 무료 풀이는 작은 모델
+    const model = tarotModel(r.is_paid);
     const preview = await readPreview(id);
     const { output, meta } = await generateTarotDeep(
       { kind: r.kind, situation: r.situation, question: r.question, cards: DrawnCardsSchema.parse(r.cards), context: ctxOf(r), preview },
@@ -209,7 +220,7 @@ export type FollowupResult =
 export async function askFollowup(id: string, token: string | null, question: string, clientSafetyFlag: boolean): Promise<FollowupResult> {
   const r = await load(id, token);
   if (!r) return { ok: false, error: "not_found" };
-  if (!r.is_paid || !r.ai_reading) return { ok: false, error: "not_ready" };
+  if (!unlocked(r) || !r.ai_reading) return { ok: false, error: "not_ready" };
   const deep = r.ai_reading;
   const prev = deep.followups ?? [];
   if (prev.length >= FOLLOWUP_LIMIT) return { ok: false, error: "done" };
@@ -223,7 +234,7 @@ export async function askFollowup(id: string, token: string | null, question: st
   const safety = clientSafetyFlag || detectSelfHarm([question]);
 
   try {
-    const model = process.env.OPENAI_TAROT_MODEL || process.env.OPENAI_MODEL || DEFAULT_MODEL;
+    const model = tarotModel(r.is_paid);
     const { output, meta } = await generateTarotFollowup({
       kind: r.kind, situation: r.situation, cards, readingSummary,
       previous: prev.map((p) => ({ question: p.question, card: p.card, answer: p.answer })),

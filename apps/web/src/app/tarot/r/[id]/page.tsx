@@ -1,4 +1,4 @@
-/** 타로 결과: 세 장 + 무료 뜻 + (결제 시) 깊은 풀이 */
+/** 타로 결과: 다섯 장 + 뜻 + 깊은 풀이·이어서 묻기 (무료 미끼, TAROT_FREE) */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,7 +11,7 @@ import { TarotFollowups } from "@/components/tarot/tarot-followups";
 import { ReviewPrompt } from "@/components/review-prompt";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
-import { getTarot } from "@/lib/server/tarot";
+import { getTarot, TAROT_FREE } from "@/lib/server/tarot";
 import { CONTEXT_OPTIONS, CONTEXT_QUESTION, isDeepV2, KIND_LABEL, SITUATION_LABEL } from "@/lib/tarot/spread";
 
 const DEFAULT_SUGGESTIONS = (blocked: boolean) => blocked
@@ -69,7 +69,7 @@ export default async function TarotResultPage({ params, searchParams }: {
             <ReviewPrompt kind="tarot" id={v.id} token={t} />
           </>
         )
-          : v.isPaid ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} verdict={v.verdict} />
+          : v.isPaid || TAROT_FREE ? <TarotDeepLoader id={v.id} token={t} initialFailed={v.status === "failed"} verdict={v.verdict} />
           : <TarotDeepPaywall id={v.id} token={t} priceLabel={price()} available={!!readGrobleTarotProductId()} blocked={blocked} extraCount={v.extraCount} verdict={v.verdict} />}
 
         <section className="-mx-5 flex flex-col gap-4 border-t-8 border-band px-5 pt-8">

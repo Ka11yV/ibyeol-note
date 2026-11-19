@@ -141,7 +141,7 @@ export function TarotDeepLoader({ id, token, initialFailed, verdict }: { id: str
   if (failed || attempt === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl bg-muted/70 p-6 text-center">
-        <p className="text-[15px] leading-7">풀이를 만들지 못했어요. 결제는 그대로 남아 있으니 다시 시도해 주세요.</p>
+        <p className="text-[15px] leading-7">풀이를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>
         <Button className="rounded-full" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }}>다시 시도</Button>
       </div>
     );
