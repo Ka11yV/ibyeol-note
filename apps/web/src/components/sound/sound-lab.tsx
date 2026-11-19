@@ -180,9 +180,6 @@ export function SoundLab() {
 
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
-      <p className="text-xs leading-5 text-muted-foreground">
-        시험판이에요. 이 곡이 그 사람의 마음을 바꾸지는 않아요. 오늘 밤 내 마음을 가라앉히기 위한 곡이에요.
-      </p>
     </div>
   );
 }
