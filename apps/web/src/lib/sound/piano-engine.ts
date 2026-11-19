@@ -28,40 +28,50 @@ interface Chord { bass: number; voice: number[] }
 interface MoodSpec {
   label: string; bpm: number; barsPerChord: number; beatHz: number; carrier: number;
   progressions: Chord[][];
-  arp: "flow" | "broken" | "sparse";
+  arp: "flow" | "ostinato" | "sparse";
+  scale: number[];            // 멜로디가 쓰는 음 (음이름 0~11)
+  melRange: [number, number]; // 멜로디 음역
   melodyChance: number; brightness: number; reverb: number;
+  rubato: number;             // 템포 흔들림 (0 = 일정)
+  vel: number;                // 전체 세기
 }
+const ch = (bass: number, ...voice: number[]): Chord => ({ bass, voice });
 
-// 다장조 안의 화음 (MIDI: C4 = 60). 발라드·뉴에이지에서 아련하게 들리는 진행만.
-const F = (o = 0): Chord => ({ bass: 41 + o, voice: [57, 60, 64, 69] });        // Fmaj7 느낌 (F A C E)
-const G = (o = 0): Chord => ({ bass: 43 + o, voice: [59, 62, 67, 71] });        // G (G B D)
-const Em = (o = 0): Chord => ({ bass: 40 + o, voice: [55, 59, 62, 67] });       // Em7
-const Am = (o = 0): Chord => ({ bass: 45 + o, voice: [57, 60, 64, 72] });       // Am
-const C = (o = 0): Chord => ({ bass: 36 + o, voice: [55, 60, 64, 67] });        // C(add9 느낌은 멜로디로)
-const Dm = (o = 0): Chord => ({ bass: 38 + o, voice: [57, 60, 62, 65] });       // Dm7
-const CE = (): Chord => ({ bass: 40, voice: [55, 60, 64, 67] });                // C/E
-
+// 세 분위기를 조성·음역·리듬·템포 흔들림부터 다르게 (MIDI: C4 = 60)
 const SPEC: Record<Mood, MoodSpec> = {
+  // 그리움: 가단조, 높은 음역에서 흐르는 아르페지오와 노래하는 멜로디, 프레이즈 끝에서 느려짐
   longing: {
-    label: "그리움", bpm: 66, barsPerChord: 1, beatHz: 6, carrier: 196,
-    progressions: [[F(), G(), Em(), Am()], [Am(), F(), C(), G()], [F(), G(), CE(), Am()]],
-    arp: "flow", melodyChance: 0.6, brightness: 0.55, reverb: 0.5,
+    label: "그리움", bpm: 64, barsPerChord: 1, beatHz: 6, carrier: 196,
+    progressions: [
+      [ch(45, 64, 69, 72, 76), ch(41, 65, 69, 72, 77), ch(48, 64, 67, 72, 76), ch(43, 62, 67, 71, 74)],   // Am F C G
+      [ch(45, 64, 69, 72, 76), ch(40, 64, 67, 71, 76), ch(41, 65, 69, 72, 77), ch(43, 62, 67, 71, 74)],   // Am Em F G
+      [ch(41, 65, 69, 72, 77), ch(43, 62, 67, 71, 74), ch(45, 64, 69, 72, 76), ch(45, 64, 69, 72, 76)],   // F G Am Am
+    ],
+    arp: "flow", scale: [9, 11, 0, 2, 4, 5, 7], melRange: [76, 91], melodyChance: 0.75,
+    brightness: 0.6, reverb: 0.5, rubato: 0.08, vel: 1,
   },
+  // 불안한 밤: 사장조, 낮고 따뜻한 음역, 매 마디 같은 음형을 되풀이해 마음이 가라앉게
   calm: {
-    label: "불안한 밤", bpm: 58, barsPerChord: 2, beatHz: 8, carrier: 200,
-    progressions: [[C(), Am(), F(), G()], [F(), C(), Dm(), G()], [C(), Em(), F(), C()]],
-    arp: "broken", melodyChance: 0.45, brightness: 0.5, reverb: 0.45,
+    label: "불안한 밤", bpm: 56, barsPerChord: 2, beatHz: 8, carrier: 200,
+    progressions: [
+      [ch(43, 50, 55, 59, 62), ch(40, 52, 55, 59, 64), ch(36, 52, 55, 60, 64), ch(38, 50, 54, 57, 62)],   // G Em C D
+      [ch(43, 50, 55, 59, 62), ch(38, 50, 54, 57, 62), ch(40, 52, 55, 59, 64), ch(36, 52, 55, 60, 64)],   // G D Em C
+    ],
+    arp: "ostinato", scale: [7, 9, 11, 0, 2, 4, 6], melRange: [67, 79], melodyChance: 0.35,
+    brightness: 0.45, reverb: 0.4, rubato: 0.02, vel: 0.95,
   },
+  // 잠 못 드는 밤: 바장조 위 높고 여린 음을 띄엄띄엄, 화음 하나를 길게, 멀리서 울리게
   sleep: {
-    label: "잠 못 드는 밤", bpm: 50, barsPerChord: 2, beatHz: 3, carrier: 174,
-    progressions: [[F(), CE(), Dm(), C()], [Am(), F(), C(), G()]],
-    arp: "sparse", melodyChance: 0.3, brightness: 0.4, reverb: 0.6,
+    label: "잠 못 드는 밤", bpm: 44, barsPerChord: 2, beatHz: 3, carrier: 174,
+    progressions: [
+      [ch(41, 69, 72, 76, 79), ch(41, 69, 72, 76, 81), ch(38, 69, 72, 74, 77), ch(46, 69, 74, 77, 81)],   // Fmaj7 Fmaj9 Dm9 Bbmaj7
+      [ch(46, 70, 74, 77, 81), ch(41, 69, 72, 76, 79), ch(38, 69, 72, 74, 77), ch(41, 69, 72, 76, 79)],
+    ],
+    arp: "sparse", scale: [5, 7, 9, 10, 0, 2, 4], melRange: [79, 91], melodyChance: 0.25,
+    brightness: 0.3, reverb: 0.75, rubato: 0.1, vel: 0.75,
   },
 };
 export const MOOD_LABEL: Record<Mood, string> = { longing: SPEC.longing.label, calm: SPEC.calm.label, sleep: SPEC.sleep.label };
-
-const SCALE = [0, 2, 4, 5, 7, 9, 11];   // 다장조
-const inScale = (m: number) => SCALE.includes(((m % 12) + 12) % 12);
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -70,48 +80,59 @@ function rng(seed: number) {
 
 interface NoteEv { t: number; midi: number; vel: number; dur: number }
 
-/** 곡 악보 만들기: 왼손 베이스 + 아르페지오 + 가끔 높은 멜로디 */
+/** 곡 악보 만들기: 왼손 베이스 + 분위기별 오른손 + 가끔 높은 멜로디. 마디마다 템포가 조금씩 흔들린다 */
 export function compose(mood: Mood, seed: number, seconds: number): { notes: NoteEv[]; length: number } {
   const s = SPEC[mood], r = rng(seed);
-  const beat = 60 / s.bpm, bar = beat * 4;
+  const beat0 = 60 / s.bpm, bar0 = beat0 * 4;
   const prog = s.progressions[Math.floor(r() * s.progressions.length)];
   const cycle = prog.length * s.barsPerChord;
-  const bars = Math.max(cycle, Math.round(seconds / bar / cycle) * cycle);
+  const bars = Math.max(cycle, Math.round(seconds / bar0 / cycle) * cycle);
   const notes: NoteEv[] = [];
   const hum = () => (r() - 0.5) * 0.024;
-  let mel = 76; // E5에서 시작
+  const inScale = (m: number) => s.scale.includes(((m % 12) + 12) % 12);
+  let mel = Math.round((s.melRange[0] + s.melRange[1]) / 2);
+  const push = (t: number, midi: number, vel: number, dur: number) => notes.push({ t, midi, vel: vel * s.vel, dur });
 
+  let t0 = 0;
   for (let b = 0; b < bars; b++) {
-    const ch = prog[Math.floor(b / s.barsPerChord) % prog.length];
-    const t0 = b * bar;
-    const intro = b < 1 ? 0.75 : 1;      // 첫 마디는 조금 여리게
-    // 베이스: 낮은 옥타브 + (가끔) 5도
-    notes.push({ t: t0 + hum(), midi: ch.bass, vel: 0.42 * intro, dur: bar * 1.1 });
-    if (s.arp !== "sparse" && r() < 0.5) notes.push({ t: t0 + beat * 2 + hum(), midi: ch.bass + 7, vel: 0.28, dur: bar * 0.6 });
+    // 루바토: 마디마다 조금씩, 4마디 프레이즈 끝에서 더 느리게
+    const stretch = 1 + s.rubato * (Math.sin(b * 1.7 + seed) * 0.5 + (b % 4 === 3 ? 1 : 0));
+    const beat = beat0 * stretch, bar = beat * 4;
+    const c = prog[Math.floor(b / s.barsPerChord) % prog.length];
+    const first = b % s.barsPerChord === 0;
+    const soft = b < 1 ? 0.75 : 1;
+    const v = c.voice;
 
-    // 아르페지오
-    const v = ch.voice;
     if (s.arp === "flow") {
-      const pat = [0, 1, 2, 3, 2, 1, 2, 3].map((k, i) => (i === 3 && r() < 0.4 ? v[k] + 12 : v[k]));
-      pat.forEach((m, i) => notes.push({ t: t0 + i * beat / 2 + hum(), midi: m, vel: (0.26 + r() * 0.08) * intro, dur: beat * 1.6 }));
-    } else if (s.arp === "broken") {
-      [0, 2, 1, 3, 0, 2, 1, 3].forEach((k, i) => notes.push({ t: t0 + i * beat / 2 + hum(), midi: v[k], vel: (0.22 + r() * 0.06) * intro, dur: beat * 2 }));
+      push(t0 + hum(), c.bass, 0.42 * soft, bar * 1.1);
+      if (r() < 0.5) push(t0 + beat * 2 + hum(), c.bass + 12, 0.26, bar * 0.6);
+      const pat = [0, 1, 2, 3, 2, 1, 2, 3];
+      pat.forEach((k, i) => push(t0 + (i * beat) / 2 + hum(), i === 3 && r() < 0.35 ? v[k] + 12 : v[k], (0.24 + r() * 0.08) * soft, beat * 1.6));
+    } else if (s.arp === "ostinato") {
+      if (first) push(t0 + hum(), c.bass, 0.4 * soft, bar * s.barsPerChord);
+      // 매 마디 같은 모양 (도-솔-미-솔 …): 예측 가능해서 마음이 가라앉는다
+      [0, 2, 1, 2, 0, 2, 1, 3].forEach((k, i) => push(t0 + (i * beat) / 2 + hum(), v[k], (i % 2 ? 0.17 : 0.22) * soft, beat * 1.4));
     } else {
-      [0, 2].forEach((k, i) => notes.push({ t: t0 + i * beat * 2 + hum(), midi: v[k + (r() < 0.5 ? 1 : 0)], vel: 0.22 * intro, dur: bar }));
+      if (first) push(t0 + hum(), c.bass, 0.3 * soft, bar * s.barsPerChord * 1.2);
+      // 한 마디에 두세 음만, 박에 매이지 않게
+      const n = 2 + (r() < 0.35 ? 1 : 0);
+      const slots = [0, 1, 1.5, 2, 3, 3.5].sort(() => r() - 0.5).slice(0, n).sort((x, y) => x - y);
+      for (const at of slots) push(t0 + at * beat + hum(), v[Math.floor(r() * v.length)], 0.15 + r() * 0.07, bar * 1.5);
     }
 
-    // 멜로디: 박 1·3에서 가끔, 화음 음을 좋아하며 한 걸음씩 움직인다
-    for (const at of [0, 2]) {
+    // 멜로디: 화음 음을 좋아하며 한 걸음씩 움직인다
+    for (const at of s.arp === "sparse" ? [2] : [0, 2]) {
       if (b === 0 || r() > s.melodyChance) continue;
       const cands: number[] = [];
-      for (let m = mel - 4; m <= mel + 4; m++) if (inScale(m) && m >= 69 && m <= 86) cands.push(m);
-      const chordPcs = ch.voice.map((x) => x % 12);
-      const weighted = cands.flatMap((m) => (chordPcs.includes(m % 12) ? [m, m, m] : [m]));
+      for (let m = mel - 4; m <= mel + 4; m++) if (inScale(m) && m >= s.melRange[0] && m <= s.melRange[1]) cands.push(m);
+      const pcs = c.voice.map((x) => x % 12);
+      const weighted = cands.flatMap((m) => (pcs.includes(m % 12) ? [m, m, m] : [m]));
       mel = weighted[Math.floor(r() * weighted.length)] ?? mel;
-      notes.push({ t: t0 + at * beat + 0.02 + hum(), midi: mel, vel: 0.36 + r() * 0.1, dur: beat * (at === 0 ? 2.5 : 1.8) });
+      push(t0 + at * beat + 0.02 + hum(), mel, (s.arp === "sparse" ? 0.2 : 0.36) + r() * 0.1, beat * (at === 0 ? 2.5 : 1.8));
     }
+    t0 += bar;
   }
-  return { notes, length: bars * bar };
+  return { notes, length: t0 };
 }
 
 /* ───────── 피아노 샘플 ───────── */

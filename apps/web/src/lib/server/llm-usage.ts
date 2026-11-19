@@ -44,7 +44,7 @@ function record(u: Usage) {
 export const serverCaller = () => createOpenAICaller({ onUsage: record });
 
 /** 호출 종류 → 기능·무료/유료 */
-export const LLM_KIND: Record<string, { feature: "report" | "tarot"; paid: boolean; label: string }> = {
+export const LLM_KIND: Record<string, { feature: "report" | "tarot" | "sound"; paid: boolean; label: string }> = {
   relationship_coding: { feature: "report", paid: false, label: "분석: 행동 코딩(무료 1장)" },
   relationship_summary: { feature: "report", paid: false, label: "분석: 무료 1장" },
   relationship_repair: { feature: "report", paid: false, label: "분석: 형식 고치기" },
@@ -53,4 +53,5 @@ export const LLM_KIND: Record<string, { feature: "report" | "tarot"; paid: boole
   tarot_preview: { feature: "tarot", paid: false, label: "타로: 무료 풀이" },
   tarot_deep: { feature: "tarot", paid: true, label: "타로: 깊은 풀이" },
   tarot_followup: { feature: "tarot", paid: true, label: "타로: 이어서 묻기" },
+  sound_story: { feature: "sound", paid: false, label: "재회 주파수: 사연 읽기" },
 };

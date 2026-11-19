@@ -33,7 +33,7 @@ export type Effort = "low" | "medium" | "high";
 
 export interface ModelRequest {
   system: string;
-  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair" | "relationship_summary" | "reply_help" | "tarot_deep" | "tarot_followup" | "tarot_preview";
+  schemaName: "relationship_coding" | "relationship_analysis" | "relationship_repair" | "relationship_summary" | "reply_help" | "tarot_deep" | "tarot_followup" | "tarot_preview" | "sound_story";
   schema: z.ZodType;
   turns: ModelTurn[];
   effort: Effort;
