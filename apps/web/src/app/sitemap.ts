@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/guide", 0.9),
     ...GUIDE_POSTS.map((p) => page(`/guide/${p.slug}`, 0.8, p.published)),
     page("/tarot", 0.8),
+    page("/sound", 0.7),
     page("/sample", 0.6),
     page("/privacy", 0.2), page("/terms", 0.2), page("/refund", 0.2),
   ];
