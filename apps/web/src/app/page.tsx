@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
 import { ReviewQuotes } from "@/components/reviews/review-quotes";
 import { getShownReviews } from "@/lib/server/reviews";
+import { PRICE_LABEL } from "@/lib/price";
 
 type Who = "나" | "상대";
 
@@ -293,7 +294,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <div className="flex flex-col gap-3">
           <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
           <p className="text-[14px] leading-6 text-muted-foreground">
-            1장은 무료로 끝까지 읽고, 나머지 장은 9,900원이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
+            1장은 무료로 끝까지 읽고, 나머지 장은 {PRICE_LABEL}이에요. 다시 만날 수 있다고 약속하지는 않아요. 지금 할 수 있는 가장 나은 걸음을 솔직하게 적어요.
           </p>
         </div>
         {/* 후기: 3개 이상 모였을 때만 (1~2개를 크게 띄우면 오히려 썰렁해 보인다) */}
