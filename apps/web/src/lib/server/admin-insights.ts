@@ -160,6 +160,18 @@ export const JOURNEY: { key: string; label: string; any?: string[] }[] = [
   { key: "continue_click", label: "'이어서 읽기' 누름" },
   { key: "checkout_view", label: "결제 페이지" },
 ];
+/** 타로(무료 미끼) → 대화 분석: 같은 탭에서 이어진 단계 */
+export const TAROT_BRIDGE = [
+  { key: "tarot_view", label: "타로 첫 화면" },
+  { key: "tarot_draw", label: "카드 뽑음" },
+  { key: "tarot_result_view", label: "타로 결과 봄" },
+  { key: "tarot_to_analyze", label: "'내 대화로 알아보기' 누름" },
+  { key: "analyze_view", label: "분석 시작 화면" },
+  { key: "file_or_email", label: "파일·메일 화면", any: ["upload_view", "email_view"] },
+  { key: "submit", label: "분석 요청" },
+  { key: "free_view", label: "무료 1장 봄" },
+  { key: "checkout_view", label: "결제 페이지" },
+];
 /** 방법별: 파일 올리기 / 메일로 보내기 */
 export const UPLOAD_JOURNEY = [
   { key: "method_upload", label: "파일 올리기 고름" },
@@ -304,6 +316,7 @@ export interface FunnelData {
   journey: Step[];
   journeyPaid: number;
   upload: Step[];
+  tarotBridge: Step[];
   email: Step[];
   mailFails: { reason: string; n: number }[];
   inboxExpired: number;
@@ -349,6 +362,7 @@ export async function getFunnels(p: Period, includeTests = false): Promise<Funne
     journey: journeyCounts(sessions, JOURNEY),
     journeyPaid: [...paidA].length,
     upload: journeyCounts(sessions, UPLOAD_JOURNEY, (s) => s.steps.has("method_upload")),
+    tarotBridge: journeyCounts(sessions, TAROT_BRIDGE, (s) => s.steps.has("tarot_view") || s.steps.has("tarot_result_view")),
     email: journeyCounts(sessions, EMAIL_JOURNEY, (s) => s.steps.has("method_email")),
     mailFails: [...count("mail_failed")].map(([k, n]) => ({ reason: MAIL_FAIL[k] ?? k, n })).sort((a, b) => b.n - a.n),
     inboxExpired: new Set(ev.filter((e) => e.step === "inbox_expired").map((e) => e.sid)).size,

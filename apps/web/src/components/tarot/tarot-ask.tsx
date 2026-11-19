@@ -77,7 +77,7 @@ export function TarotAsk() {
         <span className="font-hand text-[24px] leading-none text-primary">오늘의 카드는 이미 펼쳤어요</span>
         <p className="text-[15px] leading-7 text-secondary-foreground">타로는 하루에 한 번 볼 수 있어요. 같은 질문을 여러 번 뽑으면 카드의 말이 흐려져요. 자정이 지나면 다시 뽑을 수 있어요.</p>
         <Link href={tarotPath(today.id, today.token)} className={buttonVariants({ size: "lg", className: "h-12 rounded-full text-base" })}>오늘 본 타로 다시 보기</Link>
-        <Link href="/analyze" className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <Link href="/analyze" onClick={() => track("tarot_to_analyze", "today")} className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           그 사람의 진짜 마음은 대화에 있어요 · 내 대화로 알아보기
         </Link>
       </div>

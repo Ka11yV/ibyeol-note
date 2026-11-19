@@ -34,6 +34,8 @@ export const EVENT_STEPS = [
   "tarot_draw",       // 카드 뽑음 (detail: 질문 종류)
   "tarot_paywall",    // 타로 결제 안내
   "tarot_pay_click",  // 타로 결제 버튼
+  "tarot_result_view", // 타로 결과 화면을 엶
+  "tarot_to_analyze",  // 타로에서 '내 대화로 알아보기' 누름 (detail: result = 결과 아래, today = 오늘 이미 본 화면)
 ] as const;
 export type EventStep = (typeof EVENT_STEPS)[number];
 

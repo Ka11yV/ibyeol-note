@@ -12,6 +12,8 @@ import { ReviewPrompt } from "@/components/review-prompt";
 import { buttonVariants } from "@/components/ui/button";
 import { readGrobleTarotProductId } from "@/lib/payments/groble";
 import { getTarot, TAROT_FREE } from "@/lib/server/tarot";
+import { TrackedLink } from "@/components/tracked-link";
+import { TrackOnMount } from "@/components/track-on-mount";
 import { CONTEXT_OPTIONS, CONTEXT_QUESTION, isDeepV2, KIND_LABEL, SITUATION_LABEL } from "@/lib/tarot/spread";
 
 const DEFAULT_SUGGESTIONS = (blocked: boolean) => blocked
@@ -40,6 +42,7 @@ export default async function TarotResultPage({ params, searchParams }: {
 
   return (
     <AppShell className="gap-10">
+        <TrackOnMount step="tarot_result_view" />
         {v.safetyFlag && <SafetyBanner />}
         <div className="flex flex-col gap-2">
           <span className="text-sm text-muted-foreground">{SITUATION_LABEL[v.situation]}</span>
@@ -78,7 +81,7 @@ export default async function TarotResultPage({ params, searchParams }: {
             카톡 대화를 올리면 두 사람이 어디서 자꾸 엇갈렸는지, 그 사람의 애착 성향은 어떤지 실제 말풍선으로 보여 드려요.
             대화는 이 기기 안에서 읽고 서버에 저장하지 않아요.
           </p>
-          <Link href="/analyze" className={buttonVariants({ size: "lg", className: "h-12 w-full rounded-xl text-base" })}>내 대화로 알아보기</Link>
+          <TrackedLink href="/analyze" step="tarot_to_analyze" detail="result" className={buttonVariants({ size: "lg", className: "h-12 w-full rounded-xl text-base" })}>내 대화로 알아보기</TrackedLink>
         </section>
         <p className="text-xs leading-5 text-muted-foreground">
           타로는 재미로 보는 콘텐츠예요. 앞일을 약속하지 않아요. 카드 그림은 파멜라 콜먼 스미스의 1909년 원본(퍼블릭 도메인)이에요.

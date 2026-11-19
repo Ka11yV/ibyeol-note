@@ -144,6 +144,9 @@ async function FunnelTab({ p, tests }: { p: Period; tests: boolean }) {
           <SegmentFunnel segments={f.byDevice} />
         </Card>
       </div>
+      <Card title="타로 → 대화 분석 (타로는 무료 미끼)" sub="타로를 본 탭이 분석·결제까지 이어졌는지. 같은 탭 기준이라 다른 탭이나 다음 날 돌아온 사람은 빠져요">
+        <Funnel steps={f.tarotBridge} />
+      </Card>
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="방법별: 파일 올리기" sub="'파일로 올리기'를 고른 탭 기준">
           <Funnel steps={f.upload} />
