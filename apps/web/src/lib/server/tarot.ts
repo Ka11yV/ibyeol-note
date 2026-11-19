@@ -1,5 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
+import { DECK_SIZE } from "../tarot/deck";
 import { detectSelfHarm } from "@reconnect/analyzer";
 import { AnalysisFailedError } from "../analysis/generate";
 import { DEFAULT_MODEL } from "../analysis/openai-client";
@@ -21,9 +22,9 @@ import { isUuid, newAccessToken, verifyToken } from "./token";
 export const TAROT_PER_IP_PER_DAY = 10;
 const GENERATING_STUCK_MS = 5 * 60_000;
 
-/** 22장에서 겹치지 않게 5장(앞 3장 무료, 뒤 2장은 결제 후 공개), 각 장은 1/3 확률로 역방향 */
+/** 78장에서 겹치지 않게 5장(앞 3장 무료, 뒤 2장은 결제 후 공개), 각 장은 1/3 확률로 역방향 */
 export function drawCards(rand: (max: number) => number = randomInt, count = 5): DrawnCard[] {
-  const deck = Array.from({ length: 22 }, (_, i) => i);
+  const deck = Array.from({ length: DECK_SIZE }, (_, i) => i);
   const out: DrawnCard[] = [];
   for (let i = 0; i < count; i++) {
     const [n] = deck.splice(rand(deck.length), 1);
@@ -196,7 +197,7 @@ export async function makeDeepReading(id: string, token: string | null): Promise
 
 /** 덱에 남은 카드에서 보충 카드 한 장 (펼친 카드·앞선 보충 카드는 빼고) */
 export function drawClarifier(used: number[], rand: (max: number) => number = randomInt): DrawnCard {
-  const left = Array.from({ length: 22 }, (_, i) => i).filter((n) => !used.includes(n));
+  const left = Array.from({ length: DECK_SIZE }, (_, i) => i).filter((n) => !used.includes(n));
   return { n: left[rand(left.length)], reversed: rand(3) === 0 };
 }
 

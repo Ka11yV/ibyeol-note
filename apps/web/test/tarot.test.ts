@@ -31,6 +31,20 @@ const deep = (over: Partial<TarotDeepT> = {}): TarotDeepT => ({
 const ok = (o: unknown) => ({ ok: true as const, text: JSON.stringify(o) });
 
 describe("타로", () => {
+  it("덱은 78장이고, 마이너 56장도 모두 뜻·판정 성향·그림이 있다", async () => {
+    const { CARDS, DECK_SIZE } = await import("../src/lib/tarot/deck");
+    const { leanOf } = await import("../src/lib/tarot/verdict");
+    const { existsSync } = await import("node:fs");
+    expect(DECK_SIZE).toBe(78);
+    CARDS.forEach((c, i) => {
+      expect(c.n).toBe(i);
+      for (const r of [c.upright, c.reversed]) expect(r.general && r.love && r.reunion).toBeTruthy();
+      for (const reversed of [false, true]) expect(["yes", "wait", "no"]).toContain(leanOf({ n: i, reversed }));
+      const file = i < 22 ? `major-${String(i).padStart(2, "0")}` : `minor-${i}`;
+      expect(existsSync(`${__dirname}/../public/tarot/${file}.webp`)).toBe(true);
+    });
+  });
+
   it("카드 22장 모두 뜻이 있다", () => {
     expect(MAJOR_CARDS).toHaveLength(22);
     for (const c of MAJOR_CARDS) for (const r of [c.upright, c.reversed]) expect(r.general && r.love && r.reunion).toBeTruthy();
@@ -113,8 +127,8 @@ import { findFollowupIssues, generateTarotFollowup } from "../src/lib/tarot/deep
 describe("이어서 묻기", () => {
   const fu = (over = {}) => ({ cardNote: "달 아래 두 탑이 서 있어요.", answer: "카드는 아직 마음이 흐릿하다고 말해요.", nextQuestions: ["a?", "b?"], closing: null, ...over });
   it("보충 카드는 이미 펼친 카드와 겹치지 않는다", () => {
-    const used = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-    for (let k = 0; k < 20; k++) expect(drawClarifier(used).n).toBe(21);
+    const used = Array.from({ length: 78 }, (_, i) => i).filter((n) => n !== 40);
+    for (let k = 0; k < 20; k++) expect(drawClarifier(used).n).toBe(40);
   });
   it("마지막 답에는 마무리가 있어야 한다", () => {
     expect(findFollowupIssues(fu(), "broke_up", true)).toContain("missing_closing");

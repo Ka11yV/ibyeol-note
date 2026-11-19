@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { detectSelfHarm, maskText } from "@reconnect/analyzer";
 import { Button } from "@/components/ui/button";
 import { SafetyBanner } from "@/components/result/safety-banner";
-import { MAJOR_CARDS } from "@/lib/tarot/cards";
+import { CARDS } from "@/lib/tarot/deck";
 import { FOLLOWUP_LIMIT, type TarotFollowup } from "@/lib/tarot/spread";
 import { TarotCard } from "./tarot-card";
 
@@ -50,7 +50,7 @@ export function TarotFollowups({ id, token, initial, suggestions, blocked }: {
   return (
     <section className="flex flex-col gap-6" aria-live="polite">
       {items.map((f, i) => {
-        const c = MAJOR_CARDS[f.card.n];
+        const c = CARDS[f.card.n];
         return (
           <div key={i} className="flex flex-col gap-4">
             <p className="ml-auto max-w-[85%] rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[15px] leading-6">{f.question}</p>

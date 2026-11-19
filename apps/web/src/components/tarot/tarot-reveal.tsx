@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MAJOR_CARDS } from "@/lib/tarot/cards";
+import { CARDS } from "@/lib/tarot/deck";
 import { ALL_POSITIONS, freeMeaning, type DrawnCard, type TarotKind, type TarotSituation } from "@/lib/tarot/spread";
 import { cn } from "@/lib/utils";
 import { TarotBack, TarotCard } from "./tarot-card";
@@ -70,7 +70,7 @@ export function TarotReveal({ id, cards, kind, situation }: {
 
       <ol className={cn("flex flex-col gap-6 transition-opacity duration-500", allOpen ? "opacity-100" : "opacity-0")} aria-live="polite">
         {cards.map((c, i) => {
-          const card = MAJOR_CARDS[c.n];
+          const card = CARDS[c.n];
           return (
             <li key={i} className="flex flex-col gap-1.5 border-t border-border pt-5">
               <span className="text-xs text-muted-foreground">{ALL_POSITIONS[i]}</span>

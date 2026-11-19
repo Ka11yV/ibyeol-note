@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, History } from "lucide-react";
 import { tarotPath } from "@/lib/recent-path";
 import { loadRecentTarot, removeRecentTarot, saveRecentTarot, type RecentTarot } from "@/lib/recent-tarot";
-import { MAJOR_CARDS } from "@/lib/tarot/cards";
+import { CARDS } from "@/lib/tarot/deck";
 
 /** 결과 화면에서: 이 타로를 이 기기 목록에 남긴다 */
 export function RememberTarot(item: RecentTarot) {
@@ -41,7 +41,7 @@ export function RecentTarotList() {
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-[15px]">{r.question}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {r.cards.map((n) => MAJOR_CARDS[n]?.name).filter(Boolean).join(" · ")} ·{" "}
+                  {r.cards.map((n) => CARDS[n]?.name).filter(Boolean).join(" · ")} ·{" "}
                   {new Date(r.createdAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}
                 </span>
               </span>

@@ -9,14 +9,15 @@ import { detectSelfHarm, maskText } from "@reconnect/analyzer";
 import { Button } from "@/components/ui/button";
 import { tarotPath } from "@/lib/recent-path";
 import {
-  CONTEXT_OPTIONS, CONTEXT_QUESTION, KIND_LABEL, SITUATION_LABEL, TAROT_KINDS, TAROT_SITUATIONS,
+  ALL_POSITIONS, CONTEXT_OPTIONS, CONTEXT_QUESTION, KIND_LABEL, SITUATION_LABEL, TAROT_KINDS, TAROT_SITUATIONS,
   type TarotContext, type TarotKind, type TarotSituation,
 } from "@/lib/tarot/spread";
 import { cn } from "@/lib/utils";
-import { TarotBack } from "./tarot-card";
+import { DeckPicker } from "./deck-picker";
+import { DECK_SIZE } from "@/lib/tarot/deck";
 
 /**
- * 타로 시작: 질문 고르기 → 상황 고르기 → 펼친 카드 22장 중 3장 고르기.
+ * 타로 시작: 질문 고르기 → 상황 고르기 → 섞어서 펼친 78장 중 3장 고르기 (좌우로 넘기며).
  * 사용자가 고른 자리는 마음을 담는 의식이고, 실제 카드는 서버가 무작위로 정한다(다시 뽑아 원하는 카드를 고르지 못하게).
  */
 function Chips<T extends string>({ options, labels, value, onChange, label, small }: {
@@ -138,24 +139,8 @@ export function TarotAsk() {
         <p className="text-sm tabular-nums text-muted-foreground">{picked.length} / {PICK}</p>
       </div>
 
-      {/* 부채꼴로 펼친 카드 22장 */}
-      <div className="relative h-[250px] w-full max-w-[560px] select-none sm:h-[300px]" role="group" aria-label="펼친 카드">
-        {Array.from({ length: 22 }, (_, i) => {
-          const t = i / 21 - 0.5;                 // -0.5 ~ 0.5
-          const order = picked.indexOf(i);
-          const chosen = order >= 0;
-          return (
-            <button key={i} type="button" onClick={() => toggle(i)} aria-pressed={chosen} aria-label={`${i + 1}번째 카드${chosen ? `, ${order + 1}번째로 고름` : ""}`}
-              className="absolute bottom-[56px] left-1/2 w-[17%] max-w-[84px] origin-[50%_300%] transition-transform duration-300 ease-out focus-visible:outline-none sm:bottom-[70px]"
-              style={{ transform: `translateX(-50%) rotate(${t * 54}deg) translateY(${chosen ? -24 : 0}px)`, zIndex: i }}>
-              <span className={cn("block rounded-[10px] shadow-[-2px_2px_6px_-2px_oklch(0.25_0.012_50/30%)] transition-shadow", chosen && "shadow-[0_0_0_3px_var(--background),0_0_0_5px_var(--primary)]")}>
-                <TarotBack />
-              </span>
-              {chosen && <span className="absolute -top-7 left-1/2 -translate-x-1/2 font-hand text-[22px] text-primary">{order + 1}</span>}
-            </button>
-          );
-        })}
-      </div>
+      {/* 섞고 → 78장을 펼치고 → 좌우로 넘기며 고르기 */}
+      <DeckPicker count={DECK_SIZE} pick={PICK} picked={picked} onToggle={toggle} labels={ALL_POSITIONS} disabled={busy} />
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex w-full max-w-sm flex-col gap-2">

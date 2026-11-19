@@ -3,7 +3,8 @@
  * 브라우저와 서버가 함께 쓴다.
  */
 import { z } from "zod";
-import { MAJOR_CARDS, type Reading } from "./cards";
+import type { Reading } from "./cards";
+import { CARDS } from "./deck";
 
 export const TAROT_KINDS = ["their_heart", "reunion", "for_me", "custom"] as const;
 export const TAROT_SITUATIONS = ["broke_up", "no_contact", "blocked", "dating"] as const;
@@ -33,11 +34,11 @@ export const ALL_POSITIONS = [...POSITIONS, ...EXTRA_POSITIONS] as const;
 export interface DrawnCard { n: number; reversed: boolean }
 
 /** 예전 기록은 3장, 지금은 5장(앞 3장 무료, 뒤 2장은 결제 후) */
-export const DrawnCardsSchema = z.array(z.object({ n: z.number().int().min(0).max(21), reversed: z.boolean() })).min(3).max(5);
+export const DrawnCardsSchema = z.array(z.object({ n: z.number().int().min(0).max(77), reversed: z.boolean() })).min(3).max(5);
 
 /** 무료로 보여 줄 뜻: 질문 종류에 맞는 해석 (차단 상황의 재회 질문은 재회 해석 대신 연애 해석) */
 export function freeMeaning(card: DrawnCard, kind: TarotKind, situation: TarotSituation): string {
-  const c = MAJOR_CARDS[card.n];
+  const c = CARDS[card.n];
   const r: Reading = card.reversed ? c.reversed : c.upright;
   if (kind === "for_me") return r.general;
   if (kind === "reunion" && situation !== "blocked") return r.reunion;

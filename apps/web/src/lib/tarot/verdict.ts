@@ -8,6 +8,7 @@
  * 확률·날짜는 만들지 않는다. 판정은 '재미로 보는 카드의 답'이다.
  */
 import type { DrawnCard, TarotKind, TarotSituation } from "./spread";
+import { MINOR_FAST, MINOR_LEAN } from "./minor-cards";
 
 export type Lean = "yes" | "wait" | "no";
 export type VerdictKey = Lean | "blocked";
@@ -40,7 +41,7 @@ export const LEAN: Record<number, [Lean, Lean]> = {
 };
 
 /** 정방향일 때 '앞으로' 자리의 속도 (역방향은 멈춤) */
-const FAST = new Set([0, 1, 7, 10, 16, 19, 20]);
+const FAST = new Set([0, 1, 7, 10, 16, 19, 20, ...MINOR_FAST]);
 
 const WEIGHT = [0.5, 1, 2, 1.5] as const;
 const VALUE: Record<Lean, number> = { yes: 1, wait: 0, no: -1 };
@@ -63,7 +64,7 @@ export interface TarotVerdict {
   score: number;
 }
 
-export const leanOf = (d: DrawnCard): Lean => LEAN[d.n][d.reversed ? 1 : 0];
+export const leanOf = (d: DrawnCard): Lean => (LEAN[d.n] ?? MINOR_LEAN[d.n])[d.reversed ? 1 : 0];
 
 export function verdictScore(cards: DrawnCard[]): number {
   let s = 0;

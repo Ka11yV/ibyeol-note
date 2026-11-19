@@ -1,19 +1,19 @@
 /**
  * 이별노트 타로 카드 한 장.
- * 그림: 파멜라 콜먼 스미스의 1909년 원본 메이저 아르카나(퍼블릭 도메인, 1910년 무렵 인쇄본 스캔 — Wikimedia Commons)를
+ * 그림: 파멜라 콜먼 스미스의 1909년 원본 78장(메이저 22 + 마이너 56, 퍼블릭 도메인, 1910년 무렵 인쇄본 스캔 — Wikimedia Commons)를
  * 채도를 낮춘 빈티지 색과 따뜻한 종이색으로 다시 입혔다(scripts/tarot/convert-rws.mjs). 영어 제목 띠는 잘라 내고 한글 이름을 단다.
  * 주의: 'Rider-Waite'는 상표라 서비스·광고에 그 이름을 쓰지 않는다.
  * reversed면 그림만 뒤집는다(이름은 바로 읽히게 둔다).
  */
 import { cn } from "@/lib/utils";
-import { MAJOR_CARDS } from "@/lib/tarot/cards";
+import { CARDS } from "@/lib/tarot/deck";
 
-export const tarotImage = (n: number) => `/tarot/major-${String(n).padStart(2, "0")}.webp`;
+export const tarotImage = (n: number) => (n < 22 ? `/tarot/major-${String(n).padStart(2, "0")}.webp` : `/tarot/minor-${n}.webp`);
 
 export function TarotCard({ n, reversed = false, className, eager = false }: {
   n: number; reversed?: boolean; className?: string; eager?: boolean;
 }) {
-  const card = MAJOR_CARDS[n];
+  const card = CARDS[n];
   return (
     <figure className={cn(
       "flex flex-col gap-[4%] rounded-[10px] bg-[oklch(0.985_0.012_82)] p-[5%] pb-[4%] ring-1 ring-foreground/10",

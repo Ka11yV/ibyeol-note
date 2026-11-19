@@ -5,7 +5,7 @@
 import { buildTarotFollowupInput, buildTarotInput, buildTarotPreviewInput, TAROT_FOLLOWUP_SYSTEM_PROMPT, TAROT_PREVIEW_SYSTEM_PROMPT, TAROT_SYSTEM_PROMPT } from "../../prompts/tarot";
 import { AnalysisFailedError, parseJson, type CallModel, type ModelTurn } from "../analysis/generate";
 import { hasGarbledOrJargon, scanBannedTexts } from "../analysis/validate";
-import { MAJOR_CARDS } from "./cards";
+import { CARDS } from "./deck";
 import { computeVerdict, hedgeCount, statesVerdictFirst, type TarotVerdict } from "./verdict";
 import { TarotDeepOutput, TarotFollowupOutput, TarotPreviewOutput, type TarotPreviewT, type DrawnCard, type TarotDeepT, type TarotFollowupOut, type TarotContext, type TarotKind, type TarotSituation } from "./spread";
 
@@ -110,7 +110,7 @@ export function findPreviewIssues(o: TarotPreviewT, situation: TarotSituation, h
   if (texts.some(hasGarbledOrJargon)) issues.push("garbled_text");
   // 한 글자 이름(별·달·해)은 일반 낱말과 겹쳐 검사하지 않는다
   const leaked = hidden.some((d) => {
-    const c = MAJOR_CARDS[d.n];
+    const c = CARDS[d.n];
     return (c.name.length >= 2 && o.hook.includes(c.name)) || o.hook.toLowerCase().includes(c.nameEn.toLowerCase());
   });
   if (leaked || /역방향|정방향/.test(o.hook)) issues.push("hidden_card_leak");

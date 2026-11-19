@@ -3,7 +3,7 @@
  * 재미로 보는 콘텐츠다. 판정(<verdict>)은 카드로 서버가 정하고, AI는 그 판정을 분명하게 말하고 이유·조건·단계로 풀어 준다.
  * 확률·날짜·장담은 하지 않는다. 차단·위험 상황에서는 다가가라고 하지 않는다.
  */
-import { MAJOR_CARDS } from "../lib/tarot/cards";
+import { CARDS } from "../lib/tarot/deck";
 import { leanOf, verdictForPrompt, type TarotVerdict } from "../lib/tarot/verdict";
 import { ALL_POSITIONS, contextLines, KIND_LABEL, SITUATION_LABEL, type TarotContext, type DrawnCard, type TarotKind, type TarotPreviewT, type TarotSituation } from "../lib/tarot/spread";
 
@@ -76,7 +76,7 @@ export const TAROT_SYSTEM_PROMPT = `당신은 오래 연애 상담을 해 온, �
 
 export function buildTarotInput(args: { kind: TarotKind; situation: TarotSituation; question: string | null; cards: DrawnCard[]; verdict: TarotVerdict; context?: TarotContext | null; preview?: TarotPreviewT | null }): string {
   const cards = args.cards.map((d, i) => {
-    const c = MAJOR_CARDS[d.n];
+    const c = CARDS[d.n];
     const r = d.reversed ? c.reversed : c.upright;
     return `${ALL_POSITIONS[i]}: ${c.name}(${c.nameEn}) ${d.reversed ? "역방향" : "정방향"} — 키워드 ${c.keywords.join(", ")}
   일반: ${r.general}
@@ -145,8 +145,8 @@ export function buildTarotFollowupInput(args: {
   readingSummary: string; previous: { question: string; card: DrawnCard; answer: string }[];
   question: string; clarifier: DrawnCard; isLast: boolean; verdict: TarotVerdict; context?: TarotContext | null;
 }): string {
-  const name = (d: DrawnCard) => `${MAJOR_CARDS[d.n].name}(${MAJOR_CARDS[d.n].nameEn}) ${d.reversed ? "역방향" : "정방향"}`;
-  const c = MAJOR_CARDS[args.clarifier.n];
+  const name = (d: DrawnCard) => `${CARDS[d.n].name}(${CARDS[d.n].nameEn}) ${d.reversed ? "역방향" : "정방향"}`;
+  const c = CARDS[args.clarifier.n];
   const r = args.clarifier.reversed ? c.reversed : c.upright;
   return `<situation>
 ${SITUATION_LABEL[args.situation]}
@@ -229,7 +229,7 @@ export const TAROT_PREVIEW_SYSTEM_PROMPT = `당신은 따뜻하고 깊이 있는
 
 export function buildTarotPreviewInput(args: { kind: TarotKind; situation: TarotSituation; question: string | null; cards: DrawnCard[]; verdict: TarotVerdict; context?: TarotContext | null }): string {
   const cards = args.cards.map((d, i) => {
-    const c = MAJOR_CARDS[d.n];
+    const c = CARDS[d.n];
     const r = d.reversed ? c.reversed : c.upright;
     return `${ALL_POSITIONS[i]}${i >= 3 ? " (엎어 둠 — 이름을 말하지 않음)" : ""}: ${c.name}(${c.nameEn}) ${d.reversed ? "역방향" : "정방향"} — 키워드 ${c.keywords.join(", ")}
   연애: ${r.love}
