@@ -2,8 +2,8 @@
  * 카드의 답(판정)과 속도. AI가 아니라 뽑힌 카드로 계산한다 → 같은 카드면 같은 답, 듣기 좋은 쪽으로 치우치지 않는다.
  *
  * - 카드마다 전통적인 예/아직/아니오 성향(정방향·역방향)을 두고, 자리마다 무게를 달리해 더한다.
- *   지나온 흐름 0.5 · 지금 1 · 앞으로 2 · 그 사람의 마음 1.5 · 우리 사이를 막는 것(아니오 카드일 때만 감점)
- * - 속도는 '앞으로' 카드로: 움직임이 큰 카드는 빠르게, 머무는 카드는 천천히, 역방향이면 아직 멈춰 있음.
+ *   나의 현재 0.5 · 상대의 현재 1.5 · 재회를 방해하는 것(아직·아니오일 때만 감점) · 해결책 1 · 우리의 미래 2
+ * - 속도는 '우리의 미래' 카드로: 움직임이 큰 카드는 빠르게, 머무는 카드는 천천히, 역방향이면 아직 멈춰 있음.
  * - 차단당한 상황은 카드와 상관없이 '내 마음을 돌볼 때' (상대의 분명한 뜻이 카드보다 먼저). 속도도 보여 주지 않는다.
  * 확률·날짜는 만들지 않는다. 판정은 '재미로 보는 카드의 답'이다.
  */
@@ -40,10 +40,12 @@ export const LEAN: Record<number, [Lean, Lean]> = {
   21: ["yes", "wait"],  // 세계
 };
 
-/** 정방향일 때 '앞으로' 자리의 속도 (역방향은 멈춤) */
+/** 정방향일 때 '우리의 미래' 자리의 속도 (역방향은 멈춤) */
 const FAST = new Set([0, 1, 7, 10, 16, 19, 20, ...MINOR_FAST]);
 
-const WEIGHT = [0.5, 1, 2, 1.5] as const;
+/** 자리별 무게 (2번 자리 = 재회를 방해하는 것은 감점만) */
+const WEIGHT = [0.5, 1.5, 0, 1, 2] as const;
+const OBSTACLE_AT = 2;
 const VALUE: Record<Lean, number> = { yes: 1, wait: 0, no: -1 };
 const OBSTACLE: Record<Lean, number> = { yes: 0, wait: -0.5, no: -1 };
 
@@ -69,8 +71,8 @@ export const leanOf = (d: DrawnCard): Lean => (LEAN[d.n] ?? MINOR_LEAN[d.n])[d.r
 export function verdictScore(cards: DrawnCard[]): number {
   let s = 0;
   cards.forEach((d, i) => {
-    if (i < 4) s += WEIGHT[i] * VALUE[leanOf(d)];
-    else if (i === 4) s += OBSTACLE[leanOf(d)];
+    if (i === OBSTACLE_AT) s += OBSTACLE[leanOf(d)];
+    else if (i < WEIGHT.length) s += WEIGHT[i] * VALUE[leanOf(d)];
   });
   return Math.round(s * 10) / 10;
 }
@@ -79,7 +81,7 @@ export function computeVerdict(cards: DrawnCard[], kind: TarotKind, situation: T
   const score = verdictScore(cards);
   if (situation === "blocked") return { key: "blocked", label: BLOCKED_LABEL, tempo: null, score };
   const key: Lean = score >= 1.5 ? "yes" : score <= -1.5 ? "no" : "wait";
-  const future = cards[2];
+  const future = cards[4] ?? cards[cards.length - 1];
   const tempoKey: TempoKey | null = key === "no" || !future ? null : future.reversed ? "stalled" : FAST.has(future.n) ? "fast" : "slow";
   return { key, label: VERDICT_LABEL[kind][key], tempo: tempoKey ? { key: tempoKey, label: TEMPO_LABEL[tempoKey] } : null, score };
 }

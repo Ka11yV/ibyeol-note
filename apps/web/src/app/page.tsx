@@ -316,9 +316,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <div className="w-[68px] rotate-6"><TarotCard n={20} /></div>
           </div>
           <div className="flex flex-col gap-1 p-5">
-            <span className="text-[13px] text-primary">지나온 흐름 · 지금 · 앞으로</span>
+            <span className="text-[13px] text-primary">나 · 그 사람 · 방해하는 것 · 해결책 · 미래</span>
             <span className="text-[18px] font-semibold leading-snug">우리, 다시 이어질 수 있을까</span>
-            <span className="text-sm leading-6 text-muted-foreground">카드와 기본 뜻은 무료예요. 재미로 보는 콘텐츠예요.</span>
+            <span className="text-sm leading-6 text-muted-foreground">78장에서 다섯 장, 풀이까지 무료예요. 재미로 보는 콘텐츠예요.</span>
           </div>
         </Link>
         <div className="grid grid-cols-2 gap-3 md:gap-5 md:[&>a>div:first-child]:h-[176px]">

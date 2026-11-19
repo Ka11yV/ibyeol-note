@@ -2,7 +2,7 @@
 /**
  * 카드 고르기: 섞기 → 78장이 활처럼 펼쳐짐 → 좌우로 넘기며 마음이 가는 카드를 고른다.
  * - 펼친 줄은 손가락으로 밀거나 마우스로 끌어서 넘긴다 (놓으면 잠깐 미끄러짐). 가로로 스크롤되고, 화면 가운데에서 멀어질수록 카드가 기울고 내려가 부채꼴처럼 보인다 (스크롤마다 직접 계산, 다시 그리기 없음).
- * - 고른 카드는 위로 떠오르고 번호가 붙으며, 위의 자리(지나온 흐름·지금·앞으로)로 날아간다.
+ * - 고른 카드는 위로 떠오르고 번호가 붙으며, 위의 자리(나의 현재·상대의 현재·방해하는 것·해결책·우리의 미래)로 날아간다.
  * - 고른 자리는 마음을 담는 의식이고, 실제 카드는 서버가 무작위로 정한다 (tarot-ask 참고).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -123,10 +123,10 @@ export function DeckPicker({ count, pick, picked, onToggle, labels, disabled }: 
   return (
     <div className="flex w-full flex-col items-center gap-5">
       {/* 고른 카드가 놓일 자리 */}
-      <ol className="grid w-full max-w-[360px] grid-cols-3 gap-4">
+      <ol className={cn("grid w-full gap-2", pick >= 5 ? "max-w-[440px] grid-cols-5" : "max-w-[360px] grid-cols-3 gap-4")}>
         {labels.slice(0, pick).map((l, k) => (
           <li key={l} className="flex flex-col items-center gap-1.5">
-            <span className="font-hand text-[18px] leading-none text-primary">{l}</span>
+            <span className="flex h-8 items-end text-center font-hand text-[15px] leading-[1.05] text-primary sm:text-[17px]">{l}</span>
             <div className={cn("relative aspect-[200/340] w-full max-w-[84px] rounded-[10px]",
               picked[k] === undefined ? "border border-dashed border-primary/40 bg-card/50" : "")}>
               {picked[k] !== undefined && (

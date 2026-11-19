@@ -14,9 +14,9 @@ const deep = (over: Partial<TarotDeepT> = {}): TarotDeepT => ({
   headline: "상처 뒤에 희망이 보이는 흐름이에요.",
   overview: "무너진 자리에서 혼자의 시간을 지나 희망을 보는 흐름이에요.",
   cards: [
-    { position: "지나온 흐름", symbol: "번개가 탑의 왕관을 떨어뜨려요.", reading: "탑은 갑작스러운 무너짐을 말해요." },
-    { position: "지금", symbol: "은둔자는 등불 하나만 들고 있어요.", reading: "은둔자는 혼자만의 시간을 말해요." },
-    { position: "앞으로", symbol: "별 아래 물을 붓는 사람이 있어요.", reading: "별은 회복과 희망을 말해요." },
+    { position: "나의 현재", symbol: "번개가 탑의 왕관을 떨어뜨려요.", reading: "탑은 갑작스러운 무너짐을 말해요." },
+    { position: "상대의 현재", symbol: "은둔자는 등불 하나만 들고 있어요.", reading: "은둔자는 혼자만의 시간을 말해요." },
+    { position: "재회를 방해하는 것", symbol: "별 아래 물을 붓는 사람이 있어요.", reading: "별은 회복과 희망을 말해요." },
   ],
   interplay: "무너짐 뒤의 고요가 희망으로 이어져요.",
   theirHeart: null,
@@ -61,9 +61,10 @@ describe("타로", () => {
   it("풀이의 카드 수가 뽑은 카드 수와 다르면 다시 쓰게 한다", async () => {
     const five = [{ n: 16, reversed: false }, { n: 9, reversed: true }, { n: 17, reversed: false }, { n: 6, reversed: false }, { n: 15, reversed: true }];
     const call = vi.fn<CallModel>().mockResolvedValueOnce(ok(deep())).mockResolvedValueOnce(ok(deep({
-      cards: [...deep().cards, { position: "그 사람의 마음", symbol: "s", reading: "r" }, { position: "우리 사이를 막는 것", symbol: "s", reading: "r" }],
+      cards: [...deep().cards, { position: "해결책", symbol: "s", reading: "r" }, { position: "우리의 미래", symbol: "s", reading: "r" }],
       theirHeart: "카드는 그 사람도 마음을 정리하는 중이라고 말해요.",
-      answer: "카드의 답은 '열려 있어요'예요. 서두르지 않으면 다시 이야기할 자리가 생겨요.",
+      // 새 자리 무게로 이 다섯 장은 '아직이에요' (나의 현재 탑 −0.5, 상대의 현재 은둔자 역 −1.5, 해결책 연인 +1, 미래 악마 역 0)
+      answer: "카드의 답은 '아직이에요'. 서두르지 않으면 다시 이야기할 자리가 생겨요.",
     })));
     const r = await generateTarotDeep({ kind: "reunion", situation: "no_contact", question: null, cards: five }, call);
     expect(r.meta.failures).toContain("tarot:card_count");
@@ -99,8 +100,8 @@ describe("타로", () => {
   it("프롬프트에 카드 세 장과 자리, 상황이 들어간다", () => {
     const cards = [{ n: 0, reversed: false }, { n: 6, reversed: true }, { n: 21, reversed: false }];
     const input = buildTarotInput({ kind: "reunion", situation: "blocked", question: null, cards, verdict: computeVerdict(cards, "reunion", "blocked") });
-    expect(input).toContain("지나온 흐름: 바보");
-    expect(input).toContain("지금: 연인(The Lovers) 역방향");
+    expect(input).toContain("나의 현재: 바보");
+    expect(input).toContain("상대의 현재: 연인(The Lovers) 역방향");
     expect(input).toContain("차단당했어요");
   });
 
@@ -210,7 +211,7 @@ describe("카드의 답 (판정)", () => {
     const n = { yes: 0, wait: 0, no: 0 } as Record<string, number>;
     for (let i = 0; i < 10000; i++) n[computeVerdict(drawCards(rand), "reunion", "broke_up").key]++;
     for (const k of ["yes", "wait", "no"]) expect(n[k]).toBeGreaterThan(1500);
-    expect(verdictScore([c(19), c(17), c(6)])).toBe(3.5);
+    expect(verdictScore([c(19), c(17), c(6)])).toBe(2);   // 나의 현재 0.5 + 상대의 현재 1.5 + 방해하는 것(예 → 감점 없음)
   });
   it("풀이 첫 문장에 판정이 없으면 다시 쓰게 한다", () => {
     const v = computeVerdict([c(12), c(18), c(2)], "reunion", "broke_up");

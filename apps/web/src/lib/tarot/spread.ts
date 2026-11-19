@@ -1,5 +1,5 @@
 /**
- * 타로 3장 뽑기 — 질문 종류, 상황, 자리 이름, 무료로 보여 줄 카드 뜻 고르기.
+ * 타로 5장 뽑기 — 질문 종류, 상황, 자리 이름, 무료로 보여 줄 카드 뜻 고르기.
  * 브라우저와 서버가 함께 쓴다.
  */
 import { z } from "zod";
@@ -25,15 +25,27 @@ export const SITUATION_LABEL: Record<TarotSituation, string> = {
   dating: "만나는 중이에요",
 };
 
-/** 무료 세 자리: 지나온 흐름 · 지금 · 앞으로 */
-export const POSITIONS = ["지나온 흐름", "지금", "앞으로"] as const;
-/** 결제하면 더 펼치는 두 자리 */
-export const EXTRA_POSITIONS = ["그 사람의 마음", "우리 사이를 막는 것"] as const;
+/**
+ * 다섯 자리 (2026-11-19부터): 나의 현재 · 상대의 현재 · 재회를 방해하는 것 · 해결책 · 우리의 미래.
+ * 앞 세 자리 / 뒤 두 자리로 나눈 이름은 예전 결제 화면 코드가 쓴다 (지금은 다섯 장 모두 무료).
+ */
+export const POSITIONS = ["나의 현재", "상대의 현재", "재회를 방해하는 것"] as const;
+export const EXTRA_POSITIONS = ["해결책", "우리의 미래"] as const;
 export const ALL_POSITIONS = [...POSITIONS, ...EXTRA_POSITIONS] as const;
+/** 자리마다 무엇을 읽는지 (화면 설명·프롬프트) */
+export const POSITION_DESC: Record<(typeof ALL_POSITIONS)[number], string> = {
+  "나의 현재": "내가 이 관계를 바라보는 시선",
+  "상대의 현재": "그 사람이 이 관계를 바라보는 시선",
+  "재회를 방해하는 것": "관계의 문제점, 다시 이어지는 걸 막는 바깥의 일",
+  "해결책": "다시 이어지기 위해 가져야 할 마음가짐과 행동",
+  "우리의 미래": "아무것도 하지 않을 때 마주할 미래",
+};
+/** 카드를 고를 때 위에 놓이는 자리 칸의 짧은 이름 */
+export const POSITION_SHORT = ["나의 현재", "상대의 현재", "방해하는 것", "해결책", "우리의 미래"] as const;
 
 export interface DrawnCard { n: number; reversed: boolean }
 
-/** 예전 기록은 3장, 지금은 5장(앞 3장 무료, 뒤 2장은 결제 후) */
+/** 예전 기록은 3장, 지금은 5장 */
 export const DrawnCardsSchema = z.array(z.object({ n: z.number().int().min(0).max(77), reversed: z.boolean() })).min(3).max(5);
 
 /** 무료로 보여 줄 뜻: 질문 종류에 맞는 해석 (차단 상황의 재회 질문은 재회 해석 대신 연애 해석) */

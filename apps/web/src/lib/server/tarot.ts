@@ -19,7 +19,9 @@ import { isUuid, newAccessToken, verifyToken } from "./token";
  * 타로: 카드는 서버가 뽑는다(다시 뽑아 원하는 카드를 고르지 못하게). 무료로 카드와 뜻, 결제하면 깊은 풀이.
  * 직접 쓴 질문은 깊은 풀이를 만든 즉시 지운다.
  */
-export const TAROT_PER_IP_PER_DAY = 10;
+/** 타로는 하루에 한 번 (한국 시간 자정에 다시 열림). 운영자는 제한 없음 */
+export const TAROT_PER_IP_PER_DAY = 1;
+const kstMidnightIso = () => { const d = new Date(Date.now() + 9 * 3_600_000); d.setUTCHours(0, 0, 0, 0); return new Date(d.getTime() - 9 * 3_600_000).toISOString(); };
 /**
  * 타로는 무료 미끼: 다섯 장·깊은 풀이·이어서 묻기를 결제 없이 연다 (매출은 대화 분석 리포트에서).
  * 비용을 줄이려고 무료 풀이는 작은 모델로 만든다. TAROT_FREE=false 로 되돌리면 예전처럼 결제 뒤에 연다.
@@ -98,7 +100,7 @@ export type CreateTarotResult = { ok: true; id: string; token: string } | { ok: 
 export async function createTarot(req: TarotCreate, ipHash: string, skipLimit = false, refSource: string | null = null): Promise<CreateTarotResult> {
   if (!skipLimit) {
   const { count, error: cErr } = await db().from("tarot_readings").select("id", { count: "exact", head: true })
-    .eq("client_ip_hash", ipHash).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
+    .eq("client_ip_hash", ipHash).gte("created_at", kstMidnightIso());
   if (cErr || count === null) throw new Error(`tarot count failed: ${cErr?.code ?? "null_count"}`);
   if (count >= TAROT_PER_IP_PER_DAY) return { ok: false, error: "rate_limited" };
   }
