@@ -10,6 +10,7 @@ const MENU: { href: string; label: string; sub: string }[] = [
   { href: "/analyze", label: "대화 분석", sub: "카톡 대화로 두 사람의 고리를 읽어요" },
   { href: "/sample", label: "리포트 예시", sub: "지어낸 대화로 만든 전체 리포트" },
   { href: "/tarot", label: "이별 타로", sub: "그 사람과 재회할 수 있을까요?" },
+  { href: "/tests", label: "심리 테스트", sub: "그 사람은 진짜 나를 좋아했을까? 2분 테스트" },
   { href: "/sound", label: "재회 주파수", sub: "오늘 밤 사연에 맞춘 아련한 피아노" },
   { href: "/guide", label: "심리 노트", sub: "연애와 이별을 심리학으로 읽어요" },
 ];
