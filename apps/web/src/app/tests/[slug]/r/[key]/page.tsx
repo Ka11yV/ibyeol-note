@@ -7,6 +7,7 @@ import { TrackedLink } from "@/components/tracked-link";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE_URL } from "@/lib/site";
 import { decodeScores, resultOf, TESTS, testBySlug } from "@/lib/tests/catalog";
+import { MASCOT_ALT, mascotSrc, resultPose } from "@/lib/tests/mascot";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => TESTS.flatMap((t) => t.results.map((r) => ({ slug: t.slug, key: r.key })));
@@ -31,13 +32,20 @@ export default async function TestResultPage({ params, searchParams }: P) {
   const scores = decodeScores(t, s);
   const others = TESTS.filter((x) => x.slug !== t.slug);
   const url = `${SITE_URL}/tests/${t.slug}/r/${r.key}`;
+  const pose = resultPose(t.slug, r.key);
 
   return (
     <AppShell className="gap-8">
       <div className="flex flex-col gap-2 pt-2">
-        <span className="text-sm text-muted-foreground">{t.title}</span>
-        <span className="font-hand text-[24px] leading-none text-primary">결과</span>
-        <h1 className="font-serif text-[30px] leading-snug">{r.label}</h1>
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="text-sm text-muted-foreground">{t.title}</span>
+            <span className="font-hand text-[24px] leading-none text-primary">결과</span>
+            <h1 className="font-serif text-[30px] leading-snug">{r.label}</h1>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 그림 */}
+          <img src={mascotSrc(pose)} alt={MASCOT_ALT[pose]} width={240} height={240} className="w-[104px] shrink-0 object-contain md:w-[128px]" />
+        </div>
         <p className="text-[17px] leading-8">{r.headline}</p>
       </div>
 

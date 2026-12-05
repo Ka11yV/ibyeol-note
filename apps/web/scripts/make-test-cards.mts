@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { TESTS } from "../src/lib/tests/catalog";
+import { resultPose, type Pose } from "../src/lib/tests/mascot";
 
 const root = join(import.meta.dirname, "../../..");
 const require = createRequire(join(root, "node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/"));
@@ -27,10 +28,22 @@ const lines = (arr: string[], x: number, y: number, lh: number, attrs: string) =
 const under = (x: number, y: number, w: number) =>
   `<path d="M${x} ${y} C ${x + w * 0.25} ${y - 8}, ${x + w * 0.6} ${y + 8}, ${x + w} ${y - 2}" fill="none" stroke="${ROSE}" stroke-width="5" stroke-linecap="round"/>`;
 
-async function save(path: string, svg: string) { await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(path); console.log(path.split("/public/")[1]); }
+const MASCOT = join(root, "apps/web/public/mascot");
+/** 그림에 마스코트를 얹어 저장. at = [가운데 x, 아래 y, 높이] */
+async function save(path: string, svg: string, pose?: Pose, at?: [number, number, number]) {
+  const layers = [];
+  if (pose && at) {
+    const [cx, bottom, h] = at;
+    const buf = await sharp(join(MASCOT, `${pose}.webp`)).resize({ height: h }).png().toBuffer();
+    const { width = h } = await sharp(buf).metadata();
+    layers.push({ input: buf, left: Math.round(cx - width / 2), top: bottom - h });
+  }
+  await sharp(Buffer.from(svg)).composite(layers).png({ compressionLevel: 9 }).toFile(path);
+  console.log(path.split("/public/")[1]);
+}
 
 function og(kicker: string, title: string, sub: string) {
-  const W = 1200, H = 630, tl = wrap(title, 14).slice(0, 2), sl = wrap(sub, 36).slice(0, 2);
+  const W = 1200, H = 630, tl = wrap(title, 11).slice(0, 2), sl = wrap(sub, 24).slice(0, 2);
   const ty = 210, lastY = ty + (tl.length - 1) * 86;
   return `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="${BG}"/>
   <rect x="28" y="28" width="${W - 56}" height="${H - 56}" rx="18" fill="none" stroke="${ROSE}" stroke-opacity="0.35" stroke-width="2"/>
@@ -52,7 +65,7 @@ function card(testTitle: string, label: string, headline: string, signs: string[
   return `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="${BG}"/>
   <rect x="40" y="40" width="${W - 80}" height="${H - 80}" rx="28" fill="none" stroke="${ROSE}" stroke-opacity="0.35" stroke-width="3"/>
   <text x="100" y="170" font-family="Apple SD Gothic Neo" font-size="34" fill="${ROSE}">이별노트 심리 테스트</text>
-  ${lines(wrap(testTitle, 22).slice(0, 2), 100, 240, 50, `font-family="Apple SD Gothic Neo" font-size="38" fill="${MUTED}"`)}
+  ${lines(wrap(testTitle, 15).slice(0, 2), 100, 240, 50, `font-family="Apple SD Gothic Neo" font-size="38" fill="${MUTED}"`)}
   <text x="100" y="380" font-family="AppleMyungjo" font-size="40" fill="${ROSE}">나의 결과는</text>
   ${lines(ll, 100, ly, 104, `font-family="AppleMyungjo" font-size="88" fill="${INK}"`)}
   ${under(100, lastL + 36, Math.min(820, ll[ll.length - 1].length * 82))}
@@ -65,9 +78,10 @@ function card(testTitle: string, label: string, headline: string, signs: string[
 }
 
 for (const t of TESTS) {
-  await save(join(OG, `test-${t.slug}.png`), og(`심리 테스트 · ${t.topic}`, t.title, t.sub));
+  await save(join(OG, `test-${t.slug}.png`), og(`심리 테스트 · ${t.topic}`, t.title, t.sub), "basic", [990, 500, 280]);
   for (const r of t.results) {
-    await save(join(OG, `test-${t.slug}-${r.key}.png`), og(t.title, r.label, r.headline));
-    await save(join(SHARE, `test-${t.slug}-${r.key}.png`), card(t.title, r.label, r.headline, r.signs));
+    const pose = resultPose(t.slug, r.key);
+    await save(join(OG, `test-${t.slug}-${r.key}.png`), og(t.title, r.label, r.headline), pose, [990, 500, 280]);
+    await save(join(SHARE, `test-${t.slug}-${r.key}.png`), card(t.title, r.label, r.headline, r.signs), pose, [870, 360, 250]);
   }
 }
