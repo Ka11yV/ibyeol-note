@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell, SectionHead } from "@/components/app/app-shell";
 import { TESTS } from "@/lib/tests/catalog";
+import { TestCover } from "@/components/tests/test-cover";
 
 export const metadata: Metadata = {
   title: "연애 심리 테스트 — 이별노트",
@@ -18,8 +19,7 @@ export default function TestsPage() {
         {TESTS.map((t) => (
           <li key={t.slug}>
             <Link href={`/tests/${t.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-border transition-shadow hover:shadow-[0_10px_30px_-18px_oklch(0.25_0.012_50/40%)]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- 정적 이미지 */}
-              <img src={`/og/test-${t.slug}.png`} alt="" width={1200} height={630} className="aspect-[1200/630] w-full object-cover" />
+              <TestCover slug={t.slug} className="aspect-[4/3] w-full" />
               <div className="flex flex-1 flex-col gap-1 p-5">
                 <span className="text-[13px] text-primary">{t.topic} · {t.minutes}분 · {t.questions.length}문항</span>
                 <span className="text-[18px] font-semibold leading-snug">{t.title}</span>

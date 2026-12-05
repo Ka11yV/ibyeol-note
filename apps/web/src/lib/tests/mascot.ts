@@ -18,3 +18,10 @@ const BY_RESULT: Record<string, Record<string, Pose>> = {
 
 export const resultPose = (slug: string, key: string): Pose => BY_RESULT[slug]?.[key] ?? "basic";
 export const mascotSrc = (p: Pose) => `/mascot/${p}.webp`;
+
+/** 테스트 목록 표지: 글씨 없이 바탕색 + 큰 캐릭터 (테스트마다 다른 색·포즈) */
+export const COVER: Record<string, { pose: Pose; bg: string; dots: string }> = {
+  "did-they-love-me": { pose: "hero", bg: "oklch(0.955 0.028 55)", dots: "oklch(0.86 0.07 20)" },
+  "my-attachment": { pose: "giggle", bg: "oklch(0.95 0.022 240)", dots: "oklch(0.86 0.05 250)" },
+  "relationship-red-flags": { pose: "surprised", bg: "oklch(0.965 0.035 95)", dots: "oklch(0.86 0.08 80)" },
+};

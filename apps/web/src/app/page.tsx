@@ -6,7 +6,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AppShell, Band, SectionHead } from "@/components/app/app-shell";
-import { ThumbAttachment, ThumbFlags, ThumbGuide, ThumbLove, ThumbSound, ThumbTarot } from "@/components/home/content-thumbs";
+import { ThumbGuide, ThumbSound, ThumbTarot } from "@/components/home/content-thumbs";
+import { TestCover } from "@/components/tests/test-cover";
 import { TrackedLink } from "@/components/tracked-link";
 import { TESTS } from "@/lib/tests/catalog";
 import { PRIVACY_POINTS } from "@/components/analyze/privacy-points";
@@ -97,11 +98,6 @@ function ContentTile({ it }: { it: Item }) {
   );
 }
 
-const TEST_THUMB: Record<string, React.ReactNode> = {
-  "did-they-love-me": <ThumbLove />,
-  "my-attachment": <ThumbAttachment />,
-  "relationship-red-flags": <ThumbFlags />,
-};
 
 /* ---------- 고민 고르기 (은하의 '지금 나에게 필요한' 대화 카드) ---------- */
 
@@ -172,7 +168,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const reviews = await getShownReviews("report");
   const items: Item[] = [
     ...TESTS.map((t) => ({
-      href: `/tests/${t.slug}`, thumb: TEST_THUMB[t.slug], kicker: `심리 테스트 · ${t.topic}`, title: t.title,
+      href: `/tests/${t.slug}`, thumb: <TestCover slug={t.slug} className="aspect-square w-full rounded-xl md:aspect-[4/3]" />, kicker: `심리 테스트 · ${t.topic}`, title: t.title,
       meta: `${t.minutes}분 · ${t.questions.length}문항`, detail: t.slug.replaceAll("-", "_"),
     })),
     { href: "/tarot", thumb: <ThumbTarot />, kicker: "이별 타로", title: "우리, 다시 이어질 수 있을까", meta: "78장 중 다섯 장 · 하루 한 번", detail: "tarot" },

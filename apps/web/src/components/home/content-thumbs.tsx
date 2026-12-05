@@ -36,49 +36,6 @@ export function ThumbSound() {
   );
 }
 
-export function ThumbLove() {
-  return (
-    <div className={cn(tile, ROSE, "flex-col items-stretch justify-center gap-2 px-[12%]")} aria-hidden>
-      <p className="w-fit rounded-lg rounded-tl-sm bg-card px-2.5 py-1.5 text-[13px] leading-5">응</p>
-      <p className="w-fit self-end rounded-lg rounded-tr-sm bg-bubble-me px-2.5 py-1.5 text-[13px] leading-5">오늘 뭐 했어? 나는…</p>
-      <span className="absolute right-[10%] top-[6%] font-hand text-[44px] leading-none text-primary">?</span>
-    </div>
-  );
-}
-
-export function ThumbAttachment() {
-  return (
-    <div className={cn(tile, "bg-band")} aria-hidden>
-      <div className="relative size-[66%]">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-foreground/25" />
-        <span className="absolute inset-y-0 left-1/2 w-px bg-foreground/25" />
-        <span className="absolute -top-1 left-1/2 ml-1.5 text-[11px] text-muted-foreground">불안</span>
-        <span className="absolute right-0 top-1/2 mt-1 text-[11px] text-muted-foreground">회피</span>
-        <span className="absolute left-[24%] top-[22%] size-3 rounded-full bg-series-me ring-2 ring-band" />
-        <span className="absolute left-[68%] top-[64%] size-3 rounded-full bg-series-partner ring-2 ring-band" />
-      </div>
-    </div>
-  );
-}
-
-export function ThumbFlags() {
-  const rows = [["비난", 72], ["경멸", 30], ["방어", 88], ["담쌓기", 48]] as const;
-  return (
-    <div className={cn(tile, ROSE)} aria-hidden>
-      <ul className="flex w-[74%] flex-col gap-2.5">
-        {rows.map(([l, v], i) => (
-          <li key={l} className="flex items-center gap-2">
-            <span className="w-10 shrink-0 text-[11px] text-muted-foreground">{l}</span>
-            <span className="h-1.5 flex-1 rounded-full bg-card">
-              <span className={cn("block h-full rounded-full", i === 2 ? "bg-primary" : "bg-foreground/30")} style={{ width: `${v}%` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function ThumbGuide() {
   return (
     <div className={cn(tile, "bg-band")} aria-hidden>
