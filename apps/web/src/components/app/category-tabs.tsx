@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "전체" },
+  { href: "/tests", label: "심리 테스트" },
   { href: "/analyze", label: "대화 분석" },
   { href: "/tarot", label: "이별 타로" },
+  { href: "/sound", label: "재회 주파수" },
   { href: "/guide", label: "심리 노트" },
-  { href: "/sample", label: "리포트 예시" },
 ];
 
 /** 헤더 아래 붙는 카테고리 칩. 고른 칩은 진한 바탕 */

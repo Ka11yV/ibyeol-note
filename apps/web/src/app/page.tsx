@@ -1,17 +1,18 @@
 /**
- * 홈 — 앱형 레이아웃 (한 열, 넘기는 배너 → 고민 고르기 → 구역별 카드).
+ * 홈 — 앱형 레이아웃: 한 줄 소개와 대표 장면 → 무료 콘텐츠 썸네일 목록 → 고민 고르기 → 구역별 설명.
  * 노트 느낌: 줄 노트 종이, 빨간 펜 밑줄과 손글씨 메모, 명조 제목. 강조색은 장밋빛 하나.
  * 대화·수치는 모두 지어낸 예시이며 실제 사용자 대화가 아니다. 재회 확률·보장 문구는 쓰지 않는다.
  */
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AppShell, Band, SectionHead } from "@/components/app/app-shell";
-import { BannerCarousel } from "@/components/home/banner-carousel";
+import { ThumbAttachment, ThumbFlags, ThumbGuide, ThumbLove, ThumbSound, ThumbTarot } from "@/components/home/content-thumbs";
+import { TrackedLink } from "@/components/tracked-link";
+import { TESTS } from "@/lib/tests/catalog";
 import { PRIVACY_POINTS } from "@/components/analyze/privacy-points";
 import { AttachmentMap } from "@/components/result/attachment-map";
-import { PenCircle, PenMark, PenNote, PenUnderline } from "@/components/notes/pen";
-import { TarotCard } from "@/components/tarot/tarot-card";
-import { GUIDE_POSTS, postBySlug } from "@/lib/guide";
+import { PenCircle, PenNote, PenUnderline } from "@/components/notes/pen";
+import { GUIDE_POSTS } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
 import { ReviewQuotes } from "@/components/reviews/review-quotes";
@@ -77,63 +78,30 @@ function AnnotatedChat() {
   );
 }
 
-/* ---------- 첫 화면 배너 3장 ---------- */
+/* ---------- 모든 콘텐츠 (은하처럼 썸네일 목록) ---------- */
 
-function BannerAnalyze() {
+type Item = { href: string; thumb: React.ReactNode; kicker: string; title: string; meta: string; detail: string };
+
+function ContentTile({ it }: { it: Item }) {
   return (
-    <Link href="/analyze" className="paper flex h-[360px] flex-col justify-between overflow-hidden px-5 pb-6 pl-[calc(var(--margin-x)+16px)] pt-8">
-      <div className="flex w-full flex-col gap-1.5 pr-1" aria-hidden>
-        <p className="relative w-fit rounded-lg rounded-tl-sm bg-bubble-partner px-3 py-2 text-[14px] leading-5">
-          나만 기다리는 것 같아<PenUnderline />
-        </p>
-        <p className="w-fit self-end rounded-lg rounded-tr-sm bg-bubble-me px-3 py-2 text-[14px] leading-5">나중에 얘기하자</p>
-        <span className="self-end pt-1 font-hand text-[19px] leading-none text-primary">↑ 대화를 미룸</span>
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="font-hand text-[20px] leading-none text-primary">대화 분석</span>
-        <h1 className="font-serif text-[30px] font-bold leading-[1.3] tracking-[-0.01em]">
-          그 사람은 왜<br />그렇게 말했을까
-        </h1>
-        <p className="text-[14px] leading-6 text-secondary-foreground">남은 카톡으로 그 말 아래 있던 마음을 읽어요</p>
-      </div>
-    </Link>
+    <li>
+      <TrackedLink href={it.href} step="home_card" detail={it.detail} className="group flex flex-col gap-3">
+        <div className="transition-transform duration-200 group-hover:-translate-y-0.5">{it.thumb}</div>
+        <div className="flex flex-col gap-1">
+          <span className="text-[12px] text-primary">{it.kicker}</span>
+          <span className="text-[15px] font-semibold leading-snug group-hover:underline group-hover:underline-offset-4 md:text-[16px]">{it.title}</span>
+          <span className="text-[13px] text-muted-foreground">{it.meta}</span>
+        </div>
+      </TrackedLink>
+    </li>
   );
 }
 
-function BannerTarot() {
-  return (
-    <Link href="/tarot" className="relative flex h-[360px] flex-col justify-end overflow-hidden bg-[oklch(0.94_0.025_20)] px-5 pb-6">
-      <div className="absolute right-4 top-7 flex w-[220px] items-start" aria-hidden>
-        <div className="w-[76px] -rotate-[9deg] translate-y-3"><TarotCard n={6} eager /></div>
-        <div className="z-10 -mx-3 w-[84px]"><TarotCard n={17} eager /></div>
-        <div className="w-[76px] rotate-[9deg] translate-y-3"><TarotCard n={19} eager /></div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="font-hand text-[20px] leading-none text-primary">이별 타로</span>
-        <p className="font-serif text-[30px] font-bold leading-[1.3] tracking-[-0.01em]">그 사람과 재회할 수<br />있을까요?</p>
-        <p className="text-[14px] leading-6 text-secondary-foreground">그 사람의 마음, 우리 다시 이어질까</p>
-      </div>
-    </Link>
-  );
-}
-
-function BannerGuide() {
-  const post = postBySlug("avoidant-after-breakup");
-  return (
-    <Link href="/guide/avoidant-after-breakup" className="flex h-[360px] flex-col justify-between bg-band px-5 pb-6 pt-8">
-      <div className="paper ml-auto w-[240px] rotate-[1.5deg] rounded-[3px] py-4 pl-[calc(var(--margin-x)+12px)] pr-4" aria-hidden>
-        <p className="font-hand text-[19px] leading-8 text-foreground/80">괜찮아 보이는 것과</p>
-        <p className="font-hand text-[19px] leading-8 text-foreground/80">
-          <PenMark>괜찮은 것</PenMark>은 달라요
-        </p>
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="font-hand text-[20px] leading-none text-primary">심리 노트</span>
-        <p className="font-serif text-[28px] font-bold leading-[1.32] tracking-[-0.01em]">{post?.title ?? "회피형은 왜 이별 후 아무렇지 않아 보일까"}</p>
-      </div>
-    </Link>
-  );
-}
+const TEST_THUMB: Record<string, React.ReactNode> = {
+  "did-they-love-me": <ThumbLove />,
+  "my-attachment": <ThumbAttachment />,
+  "relationship-red-flags": <ThumbFlags />,
+};
 
 /* ---------- 고민 고르기 (은하의 '지금 나에게 필요한' 대화 카드) ---------- */
 
@@ -202,6 +170,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const { deleted } = await searchParams;
   const posts = GUIDE_POSTS.slice(0, 4);
   const reviews = await getShownReviews("report");
+  const items: Item[] = [
+    ...TESTS.map((t) => ({
+      href: `/tests/${t.slug}`, thumb: TEST_THUMB[t.slug], kicker: `심리 테스트 · ${t.topic}`, title: t.title,
+      meta: `${t.minutes}분 · ${t.questions.length}문항`, detail: t.slug.replaceAll("-", "_"),
+    })),
+    { href: "/tarot", thumb: <ThumbTarot />, kicker: "이별 타로", title: "우리, 다시 이어질 수 있을까", meta: "78장 중 다섯 장 · 하루 한 번", detail: "tarot" },
+    { href: "/sound", thumb: <ThumbSound />, kicker: "재회 주파수", title: "오늘 밤 사연에 맞춘 피아노", meta: "사연을 적으면 곡을 골라 줘요", detail: "sound" },
+    { href: "/guide", thumb: <ThumbGuide />, kicker: "심리 노트", title: "연애와 이별을 심리학으로", meta: `${GUIDE_POSTS.length}편`, detail: "guide" },
+  ];
   return (
     <AppShell tabs padded={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -211,39 +188,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <p role="status" className="mx-5 mt-4 rounded-lg bg-muted px-4 py-3 text-sm md:mx-auto md:mt-6 md:w-full md:max-w-5xl">분석 결과를 지웠어요.</p>
       )}
 
-      {/* 휴대폰: 넘기는 배너 */}
-      <div className="md:hidden">
-        <BannerCarousel label="이별노트 소개">
-          <BannerAnalyze />
-          <BannerTarot />
-          <BannerGuide />
-        </BannerCarousel>
-      </div>
-
-      {/* 컴퓨터: 왼쪽 글, 오른쪽 밑줄 그은 대화 */}
-      <section className="mx-auto hidden w-full max-w-5xl grid-cols-[1.05fr_1fr] items-center gap-16 px-8 py-20 md:grid lg:min-h-[min(calc(100dvh-64px),720px)]">
-        <div className="flex flex-col gap-6">
-          <span className="font-hand text-[24px] leading-none text-primary">헤어진 카톡, 다시 읽기</span>
-          <h1 className="font-serif text-[56px] font-bold leading-[1.18] tracking-[-0.01em] lg:text-[64px]">그 사람은 왜<br />그렇게 말했을까</h1>
-          <p className="max-w-[28rem] text-[18px] leading-8 text-secondary-foreground">
+      {/* 첫 화면: 한 줄 소개 + 대표 기능(대화 분석) */}
+      <section className="mx-auto grid w-full max-w-5xl gap-6 px-5 pb-10 pt-8 md:grid-cols-[1.05fr_1fr] md:items-center md:gap-16 md:px-8 md:py-16">
+        <div className="flex flex-col gap-4 md:gap-6">
+          <span className="font-hand text-[21px] leading-none text-primary md:text-[24px]">헤어진 카톡, 다시 읽기</span>
+          <h1 className="font-serif text-[32px] font-bold leading-[1.28] tracking-[-0.01em] md:text-[52px] md:leading-[1.2]">그 사람은 왜<br />그렇게 말했을까</h1>
+          <p className="text-[16px] leading-7 text-secondary-foreground md:max-w-[28rem] md:text-[18px] md:leading-8">
             헤어진 뒤 남은 카톡을 올리면, 그 말 아래 있던 마음과 둘이 되풀이한 고리를 심리학으로 읽어 드려요.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="hidden flex-col gap-3 md:flex">
             <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
-            <a href="#notes" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">무엇이 적히는지 보기</a>
+            <p className="text-sm text-muted-foreground">2분이면 돼요 · 대화는 서버에 저장하지 않아요</p>
           </div>
-          <p className="text-sm text-muted-foreground">2분이면 돼요 · 대화는 서버에 저장하지 않아요</p>
         </div>
         <div className="-rotate-[1.2deg]"><AnnotatedChat /></div>
+        <div className="flex flex-col gap-3 md:hidden">
+          <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
+          <p className="text-center text-[13px] text-muted-foreground">2분이면 돼요 · 대화는 서버에 저장하지 않아요</p>
+        </div>
       </section>
 
-      {/* 첫 걸음: 버튼 하나 (휴대폰) */}
-      <section className="flex flex-col gap-3 px-5 pb-10 pt-6 md:hidden">
-        <p className="text-[16px] leading-7 text-secondary-foreground">
-          헤어진 뒤 남은 카톡을 올리면, 그 말 아래 있던 마음과 둘이 되풀이한 고리를 심리학으로 읽어 드려요.
-        </p>
-        <Link href="/analyze" className={startButton}>무료로 1장 읽어 보기</Link>
-        <p className="text-center text-[13px] text-muted-foreground">2분이면 돼요 · 대화는 서버에 저장하지 않아요</p>
+      <Band />
+
+      {/* 모든 콘텐츠: 무료로 바로 해 보는 것들 */}
+      <section className={`${sec} gap-6`}>
+        <div className="flex items-end justify-between gap-4">
+          <SectionHead kicker="무료로 해 보기" title="가볍게 시작해 볼까요" />
+          <MoreLink href="/tests">테스트 전체</MoreLink>
+        </div>
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 md:gap-x-6 md:gap-y-10">
+          {items.map((it) => <ContentTile key={it.href} it={it} />)}
+        </ul>
       </section>
 
       <Band />
@@ -262,7 +237,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <SectionHead kicker="대화 분석" title="노트에는 이런 게 적혀요" />
           <MoreLink href="/sample">예시</MoreLink>
         </div>
-        <div className="pt-3 md:hidden"><AnnotatedChat /></div>
         <ol className="flex flex-col gap-3 md:grid md:grid-cols-3 md:gap-5">
           <NoteCard n={1} title="두 사람의 자리" lead="버림받을까 걱정하는 마음(불안)과 가까워지면 불편한 마음(회피), 두 축 위에서 각자 어디쯤 서 있는지 짚어요.">
             <div className="mx-auto w-full max-w-[300px]">
@@ -299,46 +273,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
         {/* 후기: 3개 이상 모였을 때만 (1~2개를 크게 띄우면 오히려 썰렁해 보인다) */}
         {reviews.length >= 3 && <ReviewQuotes reviews={reviews} title="리포트를 받아 본 사람들" className="md:grid md:grid-cols-1" />}
-      </section>
-
-      <Band />
-
-      {/* 타로 */}
-      <section className={`${sec} gap-5`}>
-        <div className="flex items-end justify-between gap-4">
-          <SectionHead kicker="이별 타로" title="카드에게 물어보고 싶다면" />
-          <MoreLink href="/tarot">전체</MoreLink>
-        </div>
-        <div className="flex flex-col gap-5 md:grid md:grid-cols-2">
-        <Link href="/tarot" className="group overflow-hidden rounded-2xl bg-card ring-1 ring-border">
-          <div className="flex h-[176px] items-center justify-center gap-3 bg-[oklch(0.94_0.025_20)]" aria-hidden>
-            <div className="w-[68px] -rotate-6"><TarotCard n={2} /></div>
-            <div className="w-[68px] -translate-y-2"><TarotCard n={6} /></div>
-            <div className="w-[68px] rotate-6"><TarotCard n={20} /></div>
-          </div>
-          <div className="flex flex-col gap-1 p-5">
-            <span className="text-[13px] text-primary">나 · 그 사람 · 방해하는 것 · 해결책 · 미래</span>
-            <span className="text-[18px] font-semibold leading-snug">우리, 다시 이어질 수 있을까</span>
-            <span className="text-sm leading-6 text-muted-foreground">78장에서 다섯 장, 풀이까지 무료예요. 재미로 보는 콘텐츠예요.</span>
-          </div>
-        </Link>
-        <div className="grid grid-cols-2 gap-3 md:gap-5 md:[&>a>div:first-child]:h-[176px]">
-          {[
-            { t: "그 사람의 마음", s: "지금 나를 어떻게 생각할까", n: 2 },
-            { t: "나를 위한 카드", s: "지금 나는 어떻게 해야 할까", n: 17 },
-          ].map((c) => (
-            <Link key={c.t} href="/tarot" className="flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-border">
-              <div className="flex h-[112px] items-center justify-center bg-band" aria-hidden>
-                <div className="w-[52px] rotate-3"><TarotCard n={c.n} /></div>
-              </div>
-              <div className="flex flex-col gap-0.5 p-4">
-                <span className="text-[13px] text-primary">{c.t}</span>
-                <span className="text-[15px] font-semibold leading-snug">{c.s}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-        </div>
       </section>
 
       <Band />

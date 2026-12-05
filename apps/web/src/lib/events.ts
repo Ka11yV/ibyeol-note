@@ -40,6 +40,7 @@ export const EVENT_STEPS = [
   "test_done",        // 테스트 끝까지 답함 (detail: slug)
   "test_share",       // 결과 공유 (detail: link·threads·image)
   "test_to_analyze",  // 테스트 결과에서 '내 대화로 확인하기' 누름 (detail: slug)
+  "home_card",        // 홈 콘텐츠 목록 썸네일 누름 (detail: 테스트 slug·tarot·sound·guide)
 ] as const;
 export type EventStep = (typeof EVENT_STEPS)[number];
 
